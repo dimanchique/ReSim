@@ -19,9 +19,9 @@ FORCE_INLINE void PerformCall(I8080 &cpu, const bool isConditional = false, cons
     if (!isConditional || conditionFlag) {
         cpu.PushProgramCounterToStack();
         cpu.PC = newPC;
+    } else {
+        ++cpu.cycles;  // not-taken conditional CALL: 11 T-states
     }
-    if (isConditional)
-        ++cpu.cycles;
 }
 
 /**
@@ -33,6 +33,11 @@ FORCE_INLINE void PerformCall(I8080 &cpu, const bool isConditional = false, cons
 void I8080_CALL(I8080 &cpu) {
     PerformCall(cpu);
 }
+
+// Undocumented 8080 aliases of CALL (opcodes 0xDD, 0xED, 0xFD).
+void I8080_CALL_DD(I8080 &cpu) { PerformCall(cpu); }
+void I8080_CALL_ED(I8080 &cpu) { PerformCall(cpu); }
+void I8080_CALL_FD(I8080 &cpu) { PerformCall(cpu); }
 
 /**
  * @brief Call if Carry

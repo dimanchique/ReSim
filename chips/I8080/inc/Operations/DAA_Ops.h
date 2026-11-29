@@ -13,22 +13,18 @@
  * @param cpu I8080 struct instance.
  */
 void I8080_DAA(I8080 &cpu) {
+    const bool incomingAC = cpu.Status.AC;
+    const bool incomingC = cpu.Status.C;
+
     BYTE slice = cpu.A & 0xF;
-    if (slice > 9 || cpu.Status.AC)
-    {
+    cpu.Status.AC = (slice > 9) || incomingAC;
+    if (cpu.Status.AC)
         cpu.A += 6;
-        slice += 6;
-        cpu.Status.AC = slice >> 4;
-    }
 
     slice = (cpu.A >> 4) & 0xF;
-    if (slice > 9 || cpu.Status.C)
-    {
-        slice += 6;
-        cpu.Status.C = slice >> 4;
-        slice &= 0xF;
-        cpu.A &= 0xF;
-        slice <<= 4;
-        cpu.A |= slice;
-    }
+    cpu.Status.C = (slice > 9) || incomingC;
+    if (cpu.Status.C)
+        cpu.A += 0x60;
+
+    cpu.Status.UpdateStatusByValue(cpu.A, I8080_Status_Z | I8080_Status_S | I8080_Status_P);
 }

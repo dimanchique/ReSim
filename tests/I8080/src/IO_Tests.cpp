@@ -35,7 +35,7 @@ TEST_F(I8080_IOFixture, IN_CanReadValue) {
     cpu.SetDataBusInstance(&data_bus);
     data_bus.Attach(&io_device, device_address, device_address);
 
-    cyclesExpected = 7;
+    cyclesExpected = 10;  // IN takes 10 T-states on the 8080
 
     // when:
     cyclesPassed = cpu.Run();
@@ -61,7 +61,7 @@ TEST_F(I8080_IOFixture, OUT_CanWriteValue) {
     cpu.SetDataBusInstance(&data_bus);
     data_bus.Attach(&io_device, device_address, device_address);
 
-    cyclesExpected = 7;
+    cyclesExpected = 10;  // OUT takes 10 T-states on the 8080
 
     // when:
     cyclesPassed = cpu.Run();

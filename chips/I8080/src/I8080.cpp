@@ -12,6 +12,7 @@ void I8080::Reset() noexcept {
     Status.Value = 0;
 
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
+    stop_requested = false;
     cycles = 0;
 }
 
@@ -73,7 +74,9 @@ U32 I8080::Run() {
         total_cycles += cycles;
     } while (decodeSuccess && !stop_requested);
 
-    total_cycles -= 3;  // revert false fetch cycles
-    PC--;               // revert extra PC increment for last instruction fetching
+    if (!decodeSuccess) {
+        total_cycles -= 3;  // revert the fetch of the never-executed opcode
+        PC--;               // revert the extra PC increment
+    }
     return total_cycles;
 }

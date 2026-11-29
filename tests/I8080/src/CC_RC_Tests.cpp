@@ -12,20 +12,29 @@ public:
         mem[0x003C] = canCall == canReturn ? NOP : CMC;
         mem[0x003D] = RC;
 
-        cyclesExpected = 0;
-        cyclesExpected += canCall ? 17 : 11;                        // CC
-        cyclesExpected += canCall ? 4 : 0;                          // NOP/CMC
-        cyclesExpected += canCall ? (canReturn ? 11 : 5) : 0;       // RC
-
         const WORD targetPC = canCall ? (canReturn ? 0x0003 : 0x003E) : 0x0003;
         mem[targetPC] = RET;
 
-        // when:
-        cyclesPassed = cpu.Run();
+        // when/then: check cycles after every instruction. Checking only the
+        // total would let a wrong CALL count be cancelled out by a wrong RET
+        // count (17+11 and 18+10 both add up to 28).
+        U32 cyclesBefore = cpu.cycles;
+        cpu.Step();  // CC
+        EXPECT_EQ(cpu.cycles - cyclesBefore, canCall ? 17U : 11U);
+        EXPECT_EQ(cpu.PC, canCall ? 0x003C : 0x0003);
 
-        // then:
+        if (!canCall)
+            return;
+
+        cyclesBefore = cpu.cycles;
+        cpu.Step();  // NOP/CMC
+        EXPECT_EQ(cpu.cycles - cyclesBefore, 4U);
+        EXPECT_EQ(cpu.PC, 0x003D);
+
+        cyclesBefore = cpu.cycles;
+        cpu.Step();  // RC
+        EXPECT_EQ(cpu.cycles - cyclesBefore, canReturn ? 11U : 5U);
         EXPECT_EQ(cpu.PC, targetPC);
-        CheckCyclesCount();
     }
 };
 

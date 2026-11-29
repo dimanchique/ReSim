@@ -215,6 +215,18 @@ enum I8080_OpCodes_Main : BYTE {
 
 //  No Operation
     NOP = 0x00,
+    NOP_20 = 0x20,  // undocumented 8080 NOP (RIM only exists on 8085)
+    NOP_30 = 0x30,  // undocumented 8080 NOP (SIM only exists on 8085)
+    NOP_08 = 0x08,  // undocumented 8080 NOPs (0x?8 family)
+    NOP_10 = 0x10,
+    NOP_18 = 0x18,
+    NOP_28 = 0x28,
+    NOP_38 = 0x38,
+    JMP_CB = 0xCB,  // undocumented 8080 aliases
+    RET_D9 = 0xD9,
+    CALL_DD = 0xDD,
+    CALL_ED = 0xED,
+    CALL_FD = 0xFD,
 
 //  Logical OR Register or Memory with Accumulator
     ORA_A = 0xB7,

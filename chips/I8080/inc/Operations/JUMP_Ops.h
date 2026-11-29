@@ -25,6 +25,11 @@ void I8080_JMP(I8080 &cpu) {
     PerformJump(cpu);
 }
 
+// Undocumented 8080 alias of JMP (opcode 0xCB).
+void I8080_JMP_CB(I8080 &cpu) {
+    PerformJump(cpu);
+}
+
 /**
  * @brief Jump if Carry
  * @details Conditional JUMP instruction. Performs jump if carry flag is set

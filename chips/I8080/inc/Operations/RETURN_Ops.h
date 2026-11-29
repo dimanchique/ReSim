@@ -10,9 +10,11 @@
  * @param cpu I8080 struct instance.
  * @param conditionFlag Condition flag value if instruction is conditional (default true).
  */
-FORCE_INLINE void PerformReturn(I8080 &cpu, const bool conditionFlag = true) {
+FORCE_INLINE void PerformReturn(I8080 &cpu, const bool conditionFlag = true, const bool isConditional = false) {
     if (conditionFlag)
         cpu.PopProgramCounterFromStack();
+    if (isConditional)
+        ++cpu.cycles;
 }
 
 /**
@@ -24,13 +26,18 @@ void I8080_RET(I8080 &cpu) {
     PerformReturn(cpu);
 }
 
+// Undocumented 8080 alias of RET (opcode 0xD9).
+void I8080_RET_D9(I8080 &cpu) {
+    PerformReturn(cpu);
+}
+
 /**
  * @brief Return if Carry
  * @details Conditional RET instruction. Performs return if carry flag is set
  * @param cpu I8080 struct instance.
  */
 void I8080_RC(I8080 &cpu) {
-    PerformReturn(cpu, cpu.Status.C);
+    PerformReturn(cpu, cpu.Status.C, true);
 }
 
 /**
@@ -39,7 +46,7 @@ void I8080_RC(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RNC(I8080 &cpu) {
-    PerformReturn(cpu, !cpu.Status.C);
+    PerformReturn(cpu, !cpu.Status.C, true);
 }
 
 /**
@@ -48,7 +55,7 @@ void I8080_RNC(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RM(I8080 &cpu) {
-    PerformReturn(cpu, cpu.Status.S);
+    PerformReturn(cpu, cpu.Status.S, true);
 }
 
 /**
@@ -57,7 +64,7 @@ void I8080_RM(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RP(I8080 &cpu) {
-    PerformReturn(cpu, !cpu.Status.S);
+    PerformReturn(cpu, !cpu.Status.S, true);
 }
 
 /**
@@ -66,7 +73,7 @@ void I8080_RP(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RZ(I8080 &cpu) {
-    PerformReturn(cpu, cpu.Status.Z);
+    PerformReturn(cpu, cpu.Status.Z, true);
 }
 
 /**
@@ -75,7 +82,7 @@ void I8080_RZ(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RNZ(I8080 &cpu) {
-    PerformReturn(cpu, !cpu.Status.Z);
+    PerformReturn(cpu, !cpu.Status.Z, true);
 }
 
 /**
@@ -84,7 +91,7 @@ void I8080_RNZ(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RPE(I8080 &cpu) {
-    PerformReturn(cpu, cpu.Status.P);
+    PerformReturn(cpu, cpu.Status.P, true);
 }
 
 /**
@@ -93,5 +100,5 @@ void I8080_RPE(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_RPO(I8080 &cpu) {
-    PerformReturn(cpu, !cpu.Status.P);
+    PerformReturn(cpu, !cpu.Status.P, true);
 }

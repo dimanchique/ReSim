@@ -23,7 +23,7 @@
 - [x] DCX - Decrement Register Pair
 - [x] DI - Disable Interrupts
 - [x] EI - Enable Interrupts
-- [ ] HLT - Halt CPU
+- [x] HLT - Halt CPU
 - [x] IN - Input data to accumulator from outcome device
 - [x] INR - Increment Register or Memory
 - [x] INX - Increment Register Pair
