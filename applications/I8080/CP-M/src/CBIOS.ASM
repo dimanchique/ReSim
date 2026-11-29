@@ -1,6 +1,6 @@
 ;	Skeletal CBIOS for first level of CP/M 2.0 alteration
 ;
-msize	equ	20	;cp/m version memory size in kilobytes
+msize	equ	62	;cp/m version memory size in kilobytes
 ;
 ;	"bias" is address offset from 3400H for memory systems
 ;	than 16K (referred to as "b" throughout the text).
@@ -10,10 +10,9 @@ ccp	equ	3400H+bias	;base of ccp
 bdos	equ	ccp+806h	;base of bdos
 bios	equ	ccp+1600h	;base of bios
 cdisk	equ	0004H	;current disk number 0=A,...,15=P
-iobyte	equ	0003h	;intel i/o byte
+;iobyte	equ	0003h	;defined by CPM22.ASM
 ;
-	org	bios	;origin of this program
-nsects	equ	($-ccp)/128	;warm start sector count
+nsects	equ	($-ccp)/128	;warm start sector count (kept for reference)
 ;
 ;	jump vector for individual subroutines
 	jmp	boot		;cold start
@@ -58,13 +57,8 @@ dpbase:	dw	trans,0000H
 	dw	chk03,all03
 ;
 ;	sector translate vector
-trans:	db	1,7,13,19	;sectors 1,2,3,4
-	db	25,5,11,17	;sectors 5,6,7,8
-	db	23,3,9,15	;sectors 9,10,11,12
-	db	21,2,8,14	;sectors 13,14,15,16
-	db	20,26,6,12	;sectors 17,18,19,20
-	db	18,24,4,10	;sectors 21,22,23,24
-	db	16,22		;sectors 25,26
+; The disk image is flat, so logical and physical sector numbers coincide.
+trans:	db	1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
 ;
 dpblk:	;disk parameter block, common to all disks
 	dw	26		;sectors per track
@@ -87,67 +81,18 @@ boot:	;simplest case is to just perform parameter initialization
 	sta	cdisk		;select disk zero
 	jmp	gocpm		;initialize and go to cp/m
 ;
-wboot:	;simplest case is to read the disk until all sectors loaded
+wboot:	;warm start - must stay exactly 9 bytes long: some transient
+	;programs derive GOCPM as WBOOT+9 from the vector at 0001h.
 	lxi	sp,80h		;use space below buffer for stack
-	mvi	c,0		;select disk 0
-	call	seldsk
-	call	home		;go to track 00
+	xra	a
+	mvi	c,0		;GOCPM forces drive A: anyway
+	jmp	gocpm		;reinstall vectors and re-enter CCP
 ;
-	mvi	b,nsects	;b counts # of sectors to load
-	mvi	c,0		;c has the current track number
-	mvi	d,2		;d has the next sector to read
-;	note that we begin by reading track 0, sector 2 since sector 1
-;	contains the cold start loader, which is skipped in a warm start
-	lxi	h,ccp		;base of cp/m (initial load point)
-load1:	;load one more sector
-	push	b	;save sector count, current track
-	push	d	;save next sector to read
-	push	h	;save dma address
-	mov	c,d	;get sector address to register c
-	call	setsec	;set sector address from register c
-	pop	b	;recall dma address to b,c
-	push	b	;replace on stack for later recall
-	call	setdma	;set dma address from b,c
-;
-;	drive set to 0, track set, sector set, dma address set
-	call	read
-	cpi	00h	;any errors?
-	jnz	wboot	;retry the entire boot if an error occurs
-;
-;	no error, move to next sector
-	pop	h	;recall dma address
-	lxi	d,128	;dma=dma+128
-	dad	d	;new dma address is in h,l
-	pop	d	;recall sector address
-	pop	b	;recall number of sectors remaining, and current trk
-	dcr	b	;sectors=sectors-1
-	jz	gocpm	;transfer to cp/m if all have been loaded
-;
-;	more sectors remain to load, check for track change
-	inr	d
-	mov	a,d	;sector=27?, if so, change tracks
-	cpi	27
-	jc	load1	;carry generated if sector<27
-;
-;	end of current track, go to next track
-	mvi	d,1	;begin with first sector of next track
-	inr	c	;track=track+1
-;
-;	save register state, and change tracks
-	push	b
-	push	d
-	push	h
-	call	settrk	;track address set from register c
-	pop	h
-	pop	d
-	pop	b
-	jmp	load1	;for another sector
-;
-;	end of load operation, set parameters and go to cp/m
+;	end of warm start, set parameters and go to cp/m
 gocpm:
 	mvi	a,0c3h	;c3 is a jmp instruction
 	sta	0	;for jmp to wboot
-	lxi	h,wboote	;wboot entry point
+	lxi	h,wboote	;warm-boot JUMP VECTOR entry (BIOS+3), not the routine!
 	shld	1	;set address field for jmp at 0
 ;
 	sta	5	;for jmp to bdos
@@ -158,8 +103,8 @@ gocpm:
 	call	setdma
 ;
 	ei		;enable the interrupt system
-	lda	cdisk	;get current disk number
-	mov	c,a	;send to the ccp
+	xra	a	;always enter CCP on drive A: - recovering from
+	mov	c,a	;an error on another drive must not loop forever
 	jmp	ccp	;go to cp/m for further processing
 ;
 ;
@@ -168,19 +113,24 @@ gocpm:
 ;	to insert your own code
 ;
 const:	;console status, return 0ffh if character ready, 00h if not
-	ds	10h	;space for status subroutine
-	mvi	a,00h
+	in	0	;keyboard status
 	ret
+	ds	0dh
 ;
 conin:	;console character into register a
-	ds	10h	;space for input routine
+	in	0	;wait for a character
+	ani	01h
+	jz	conin
+	in	1	;keyboard data
 	ani	7fh	;strip parity bit
 	ret
+	ds	06h
 ;
 conout: ;console character output from register c
 	mov	a,c	;get to accumulator
-	ds	10h	;space for output routine
+	out	2	;tty output
 	ret
+	ds	0ch
 ;
 list:	;list character from register c
 	mov	a,c	;character to register a
@@ -218,7 +168,10 @@ seldsk:	;select disk given by register C
 	cpi	4	;must be between 0 and 3
 	rnc		;no carry if 4,5,...
 ;	disk number is in the proper range
-	ds	10	;space for disk select
+	out	15h	;send drive number to emulator
+	in	15h	;0=available, nonzero=unavailable
+	ora	a
+	rnz		;return HL=0000 if drive unavailable
 ;	compute proper disk parameter header address
 	lda	diskno
 	mov	l,a	;L=disk number 0,1,2,3
@@ -244,6 +197,7 @@ setsec:	;set sector given by register c
 	ret
 ;
 sectran:
+sectrn	equ	sectran
 	;translate the sector given by BC using the
 	;translate table given by DE
 	xchg		;HL=.trans
@@ -259,26 +213,41 @@ setdma:	;set dma address given by registers b and c
 	ds	10h	;space for setting the dma address
 	ret
 ;
-read:	;perform read operation (usually this is similar to write
-;	so we will allow space to set up read command, then use
-;	common code in write)
-	ds	10h	;set up read command
+read:	;perform read operation
+	mvi	a,1	;command = READ
+	sta	cmd_byte
 	jmp	waitio	;to perform the actual i/o
 ;
 write:	;perform a write operation
-	ds	10h	;set up write command
+	mvi	a,2	;command = WRITE
+	sta	cmd_byte
 ;
-waitio:	;enter here from read and write to perform the actual i/o 
+waitio:	;enter here from read and write to perform the actual i/o
 ;	operation.  return a 00h in register a if the operation completes
 ;	properly, and 01h if an error occurs during the read or write
 ;
-;	in this case, we have saved the disk number in 'diskno' (0,1)
-;			the track number in 'track' (0-76)
-;			the sector number in 'sector' (1-26)
-;			the dma address in 'dmaad' (0-65535)
-	ds	256	;space reserved for I/O drivers
-	mvi	a,1	;error condition
-	ret		;replaced when filled-in
+;	ports used by the emulator:
+;	  0x10 command (out) / status (in)
+;	  0x11 track, 0x12 sector, 0x13-0x14 dma address
+;
+	lda	track		;send track to device
+	out	11h
+	lda	sector		;send sector to device
+	out	12h
+	lhld	dmaad		;send dma address to device
+	mov	a,l
+	out	13h
+	mov	a,h
+	out	14h
+	lda	cmd_byte	;send command (1=read, 2=write)
+	out	10h
+	in	10h		;read status from device
+	ora	a		;set flags
+	rz			;return if status=0 (success)
+	mvi	a,1		;return error code
+	ret
+cmd_byte:
+	db	0		;storage for read/write command
 ;
 ;	the remainder of the CBIOS is reserved uninitialized
 ;	data area, and does not need to be a part of the

@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <mutex>
 #include <queue>
+#include <cstddef>
 #include "core/compilers_macro.h"
 #include "core/types.h"
 #include "io_device.h"
@@ -49,23 +50,26 @@ public:
 
     Keyboard() = default;
 
+    // Real consoles buffer keystrokes: a burst of typing must not be lost
+    // just because the CPU has not polled CONSTAT yet.
     void set_input(const char ch) {
         std::lock_guard lock(input_mtx);
-        input = ch;
+        if (inputQueue.size() < MAX_PENDING_KEYS)
+            inputQueue.push(ch);
     }
 
     FORCE_INLINE BYTE Read(WORD address) override {
         switch (address) {
             case KEYBOARD_STATUS: {
                 std::lock_guard lock(input_mtx);
-                return (input == '\0') ? 0x00 : 0xFF;
+                return inputQueue.empty() ? 0x00 : 0xFF;
             }
             case KEYBOARD_DATA: {
                 std::lock_guard lock(input_mtx);
-                if (input == '\0') return 0x00;
-                char ch = input;
-                input = '\0';
-                return ch;
+                if (inputQueue.empty()) return 0x00;
+                const char ch = inputQueue.front();
+                inputQueue.pop();
+                return static_cast<BYTE>(ch);
             }
             default:
                 return 0x00;
@@ -75,6 +79,7 @@ public:
     FORCE_INLINE void Write(WORD address, BYTE value) override {}
 
 private:
-    char input = '\0';
+    static constexpr std::size_t MAX_PENDING_KEYS = 64;
+    std::queue<char> inputQueue;
     std::mutex input_mtx;
 };

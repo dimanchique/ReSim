@@ -190,36 +190,6 @@ public:
         return true;
     }
 
-    bool loadCCPFromBinary(const std::filesystem::path &diskPath,
-                           const std::filesystem::path &binaryPath,
-                           size_t ccpOffsetInBinary,
-                           int drive = 0) {
-        std::ifstream bin(binaryPath, std::ios::binary);
-        if (!bin.is_open())
-            return false;
-
-        bin.seekg(0, std::ios::end);
-        size_t binSize = bin.tellg();
-        if (ccpOffsetInBinary >= binSize)
-            return false;
-
-        size_t ccpSize = binSize - ccpOffsetInBinary;
-        bin.seekg(ccpOffsetInBinary);
-
-        std::vector<char> ccpData(ccpSize);
-        bin.read(ccpData.data(), ccpSize);
-
-        std::fstream img(diskPath, std::ios::in | std::ios::out | std::ios::binary);
-        if (!img.is_open())
-            return false;
-
-        size_t imgOffset = SECTOR_SIZE;
-        img.seekp(imgOffset);
-        img.write(ccpData.data(), ccpSize);
-
-        return img.good();
-    }
-
     BYTE Read(WORD address) override {
         Logger *logger = Logger::getLogger();
         std::stringstream ss;

@@ -28,6 +28,7 @@ public:
     }
 
     virtual ~Logger() {
+        Stop();
         if (fileStream.is_open())
             fileStream.close();
     }
@@ -39,7 +40,9 @@ public:
     }
 
     void Stop() {
-        shouldRun = false;
+        shouldRun.store(false);
+        if (loggerTh.joinable())
+            loggerTh.join();
     }
 
 private:
@@ -59,6 +62,8 @@ private:
                 }
                 fileStream.flush();
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            } else {
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
             }
         }
     }
@@ -68,5 +73,5 @@ private:
     std::vector<std::string> buffer;
     std::mutex buffMutex{};
     std::atomic<int> logsCount{0};
-    bool shouldRun = true;
+    std::atomic<bool> shouldRun{true};
 };

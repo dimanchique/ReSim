@@ -45,7 +45,7 @@ DEL	EQU	7FH	;rubout
 	JMP	((MEM-7)*1024) + 1600h	;jump to BIOS entry 0 (BOOT)
 	DB	0			;IOBYTE at address 3
 	DB	0			;CDISK at address 4
-;	Address 5-7 reserved for JMP BDOS (set by GOCPM at runtime)
+; Address 5-7 reserved for JMP BDOS (set by GOCPM at runtime)
 ;
 ; System code starts at CBASE
 	ORG	(MEM-7)*1024
@@ -1316,8 +1316,6 @@ ERROR3	LXI	H,DISKRO	;disk is read only.
 ERROR4	LXI	H,FILERO	;file is read only.
 ;
 ERROR5	CALL	PRTERR
-	XRA	A
-	STA	CDISK	;reset current disk to A: on error reboot
 	JMP	0	;always reboot on these errors.
 ;
 BDOSERR	DB	'Bdos Err On '
@@ -3719,338 +3717,279 @@ CKSUMTBL:DB	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 ;
 	DB	0,0,0,0
 ;
-;	Skeletal CBIOS for first level of CP/M 2.0 alteration
+;	SKELETAL CBIOS FOR FIRST LEVEL OF CP/M 2.0 ALTERATION
 ;
-MSIZE	equ	62	;cp/m version memory size in kilobytes
+MSIZE	EQU	62	;CP/M VERSION MEMORY SIZE IN KILOBYTES
 ;
-;	"bias" is address offset from 3400H for memory systems
-;	than 16K (referred to as "b" throughout the text).
+;	"BIAS" IS ADDRESS OFFSET FROM 3400H FOR MEMORY SYSTEMS
+;	THAN 16K (REFERRED TO AS "B" THROUGHOUT THE TEXT).
 ;
-BIAS equ	(MSIZE-20)*1024
-CCP equ	3400H+BIAS	;base of ccp
-BDOS equ	CCP+806h	;base of bdos
-BIOS equ	CCP+1600h	;base of bios
-CDISK equ	0004H	;current disk number 0=A,...,15=P
-;iobyte	equ	0003h	;intel i/o byte
+BIAS	EQU	(MSIZE-20)*1024
+CCP	EQU	3400H+BIAS	;BASE OF CCP
+BDOS	EQU	CCP+806H	;BASE OF BDOS
+BIOS	EQU	CCP+1600H	;BASE OF BIOS
+CDISK	EQU	0004H	;CURRENT DISK NUMBER 0=A,...,15=P
+;IOBYTE	EQU	0003H	;DEFINED BY CPM22.ASM
 ;
-NSECTS	equ	($-CCP)/128	;warm start sector count
+NSECTS	EQU	($-CCP)/128	;WARM START SECTOR COUNT (KEPT FOR REFERENCE)
 ;
-;	jump vector for individual subroutines
-	jmp	BOOT		;cold start
-WBOOTE:	jmp	WBOOT		;warm start
-	jmp	CONST		;console status
-	jmp	CONIN		;console character in
-	jmp	CONOUT		;console character out
-	jmp	LIST		;list character out
-	jmp	PUNCH		;punch character out
-	jmp	READER		;reader character out
-	jmp	HOME		;move head to home position
-	jmp	SELDSK		;select disk
-	jmp	SETTRK		;set track number
-	jmp	SETSEC		;set sector number
-	jmp	SETDMA		;set dma address
-	jmp	READ		;read disk
-	jmp	WRITE		;write disk
-	jmp	LISTST		;return list status
-	jmp	SECTRAN		;sector translate
+;	JUMP VECTOR FOR INDIVIDUAL SUBROUTINES
+	JMP	BOOT		;COLD START
+WBOOTE:	JMP	WBOOT		;WARM START
+	JMP	CONST		;CONSOLE STATUS
+	JMP	CONIN		;CONSOLE CHARACTER IN
+	JMP	CONOUT		;CONSOLE CHARACTER OUT
+	JMP	LIST		;LIST CHARACTER OUT
+	JMP	PUNCH		;PUNCH CHARACTER OUT
+	JMP	READER		;READER CHARACTER OUT
+	JMP	HOME		;MOVE HEAD TO HOME POSITION
+	JMP	SELDSK		;SELECT DISK
+	JMP	SETTRK		;SET TRACK NUMBER
+	JMP	SETSEC		;SET SECTOR NUMBER
+	JMP	SETDMA		;SET DMA ADDRESS
+	JMP	READ		;READ DISK
+	JMP	WRITE		;WRITE DISK
+	JMP	LISTST		;RETURN LIST STATUS
+	JMP	SECTRAN		;SECTOR TRANSLATE
 ;
-;	fixed data tables for four-drive standard
-;	IBM-compatible 8" disks
-;	disk parameter header for disk 00
-DPBASE:	dw	TRANS,0000H
-	dw	0000H,0000H
-	dw	DIRBF,DPBLK
-	dw	CHK00,ALL00
-;	disk parameter header for disk 01
-	dw	TRANS,0000H
-	dw	0000H,0000H
-	dw	DIRBF,DPBLK
-	dw	CHK01,ALL01
-;	disk parameter header for disk 02
-	dw	TRANS,0000H
-	dw	0000H,0000H
-	dw	DIRBF,DPBLK
-	dw	CHK02,ALL02
-;	disk parameter header for disk 03
-	dw	TRANS,0000H
-	dw	0000H,0000H
-	dw	DIRBF,DPBLK
-	dw	CHK03,ALL03
+;	FIXED DATA TABLES FOR FOUR-DRIVE STANDARD
+;	IBM-COMPATIBLE 8" DISKS
+;	DISK PARAMETER HEADER FOR DISK 00
+DPBASE:	DW	TRANS,0000H
+	DW	0000H,0000H
+	DW	DIRBF,DPBLK
+	DW	CHK00,ALL00
+;	DISK PARAMETER HEADER FOR DISK 01
+	DW	TRANS,0000H
+	DW	0000H,0000H
+	DW	DIRBF,DPBLK
+	DW	CHK01,ALL01
+;	DISK PARAMETER HEADER FOR DISK 02
+	DW	TRANS,0000H
+	DW	0000H,0000H
+	DW	DIRBF,DPBLK
+	DW	CHK02,ALL02
+;	DISK PARAMETER HEADER FOR DISK 03
+	DW	TRANS,0000H
+	DW	0000H,0000H
+	DW	DIRBF,DPBLK
+	DW	CHK03,ALL03
 ;
-;	sector translate vector
-;   IMPORTANT: the emulator image is a FLAT and it's kinda complicated to
-;   implement the same 'real' floppy disk logical sectors approach
-;   so we're patching original code to follow this flat reading pattern
-TRANS:	db	1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
-;TRANS:	db	1,7,13,19	;sectors 1,2,3,4
-;	db	25,5,11,17	;sectors 5,6,7,8
-;	db	23,3,9,15	;sectors 9,10,11,12
-;	db	21,2,8,14	;sectors 13,14,15,16
-;	db	20,26,6,12	;sectors 17,18,19,20
-;	db	18,24,4,10	;sectors 21,22,23,24
-;	db	16,22		;sectors 25,26
+;	SECTOR TRANSLATE VECTOR
+; THE DISK IMAGE IS FLAT, SO LOGICAL AND PHYSICAL SECTOR NUMBERS COINCIDE.
+TRANS:	DB	1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
 ;
-DPBLK:	;disk parameter block, common to all disks
-	dw	26		;sectors per track
-	db	3		;block shift factor
-	db	7		;block mask
-	db	0		;null mask
-	dw	242		;disk size-1
-	dw	63		;directory max
-	db	192		;alloc 0
-	db	0		;alloc 1
-	dw	16		;check size
-	dw	2		;track offset
+DPBLK:	;DISK PARAMETER BLOCK, COMMON TO ALL DISKS
+	DW	26		;SECTORS PER TRACK
+	DB	3		;BLOCK SHIFT FACTOR
+	DB	7		;BLOCK MASK
+	DB	0		;NULL MASK
+	DW	242		;DISK SIZE-1
+	DW	63		;DIRECTORY MAX
+	DB	192		;ALLOC 0
+	DB	0		;ALLOC 1
+	DW	16		;CHECK SIZE
+	DW	2		;TRACK OFFSET
 ;
-;	end of fixed tables
+;	END OF FIXED TABLES
 ;
-;	individual subroutines to perform each function
-BOOT:	;simplest case is to just perform parameter initialization
-	xra	a		;zero in the accum
-	sta	IOBYTE		;clear the iobyte
-	sta	CDISK		;select disk zero
-	jmp	GOCPM		;initialize and go to cp/m
+;	INDIVIDUAL SUBROUTINES TO PERFORM EACH FUNCTION
+BOOT:	;SIMPLEST CASE IS TO JUST PERFORM PARAMETER INITIALIZATION
+	XRA	A		;ZERO IN THE ACCUM
+	STA	IOBYTE		;CLEAR THE IOBYTE
+	STA	CDISK		;SELECT DISK ZERO
+	JMP	GOCPM		;INITIALIZE AND GO TO CP/M
 ;
-WBOOT:	;warm start - reload CCP+BDOS from disk
-	lxi	sp,80h		;use space below buffer for stack
-	mvi	c,0		;select disk 0
-	call	SELDSK
-	call	HOME		;go to track 00
+WBOOT:	;WARM START - MUST STAY EXACTLY 9 BYTES LONG: SOME TRANSIENT
+	;PROGRAMS DERIVE GOCPM AS WBOOT+9 FROM THE VECTOR AT 0001H.
+	LXI	SP,80H		;USE SPACE BELOW BUFFER FOR STACK
+	XRA	A
+	MVI	C,0		;GOCPM FORCES DRIVE A: ANYWAY
+	JMP	GOCPM		;REINSTALL VECTORS AND RE-ENTER CCP
 ;
-	mvi	b,NSECTS	;b counts # of sectors to load
-	mvi	c,0		;c has the current track number
-	mvi	d,2		;d has the next sector to read
-;	note that we begin by reading track 0, sector 2 since sector 1
-;	contains the cold start loader, which is skipped in a warm start
-	lxi	h,CCP		;base of cp/m (initial load point)
-LOAD1:	;load one more sector
-	push	b	;save sector count, current track
-	push	d	;save next sector to read
-	push	h	;save dma address
-	mov	c,d	;get sector address to register c
-	call	SETSEC	;set sector address from register c
-	pop	b	;recall dma address to b,c
-	push	b	;replace on stack for later recall
-	call	SETDMA	;set dma address from b,c
-;
-;	drive set to 0, track set, sector set, dma address set
-	call	READ
-	cpi	00h	;any errors?
-	jnz	WBOOT	;retry the entire boot if an error occurs
-;
-;	no error, move to next sector
-	pop	h	;recall dma address
-	lxi	d,128	;dma=dma+128
-	dad	d	;new dma address is in h,l
-	pop	d	;recall sector address
-	pop	b	;recall number of sectors remaining, and current trk
-	dcr	b	;sectors=sectors-1
-	jz	GOCPM	;transfer to cp/m if all have been loaded
-;
-;	more sectors remain to load, check for track change
-	inr	d
-	mov	a,d	;sector=27?, if so, change tracks
-	cpi	27
-	jc	LOAD1	;carry generated if sector<27
-;
-;	end of current track, go to next track
-	mvi	d,1	;begin with first sector of next track
-	inr	c	;track=track+1
-;
-;	save register state, and change tracks
-	push	b
-	push	d
-	push	h
-	call	SETTRK	;track address set from register c
-	pop	h
-	pop	d
-	pop	b
-	jmp	LOAD1	;for another sector
-;
-;	end of load operation, set parameters and go to cp/m
+;	END OF WARM START, SET PARAMETERS AND GO TO CP/M
 GOCPM:
-	mvi	a,0c3h	;c3 is a jmp instruction
-	sta	0	;for jmp to wboot
-	lxi	h,WBOOT	;wboot entry point
-	shld	1	;set address field for jmp at 0
+	MVI	A,0C3H	;C3 IS A JMP INSTRUCTION
+	STA	0	;FOR JMP TO WBOOT
+	LXI	H,WBOOTE	;WARM-BOOT JUMP VECTOR ENTRY (BIOS+3), NOT THE ROUTINE!
+	SHLD	1	;SET ADDRESS FIELD FOR JMP AT 0
 ;
-	sta	5	;for jmp to bdos
-	lxi	h,BDOS	;bdos entry point
-	shld	6	;address field of jump at 5 to bdos
+	STA	5	;FOR JMP TO BDOS
+	LXI	H,BDOS	;BDOS ENTRY POINT
+	SHLD	6	;ADDRESS FIELD OF JUMP AT 5 TO BDOS
 ;
-	lxi	b,80h	;default dma address is 80h
-	call	SETDMA
+	LXI	B,80H	;DEFAULT DMA ADDRESS IS 80H
+	CALL	SETDMA
 ;
-	ei		;enable the interrupt system
-	xra	a	;clear drive selection
-	mov	c,a	;send to the ccp
-	jmp	CCP	;go to cp/m for further processing
+	EI		;ENABLE THE INTERRUPT SYSTEM
+	XRA	A	;ALWAYS ENTER CCP ON DRIVE A: - RECOVERING FROM
+	MOV	C,A	;AN ERROR ON ANOTHER DRIVE MUST NOT LOOP FOREVER
+	JMP	CCP	;GO TO CP/M FOR FURTHER PROCESSING
 ;
 ;
-;	simple i/o handlers (must be filled in by user)
-;	in each case, the entry point is provided, with space reserved
-;	to insert your own code
+;	SIMPLE I/O HANDLERS (MUST BE FILLED IN BY USER)
+;	IN EACH CASE, THE ENTRY POINT IS PROVIDED, WITH SPACE RESERVED
+;	TO INSERT YOUR OWN CODE
 ;
-CONST:	;console status, return 0FFh if character ready, 00h if not
-	IN	0	;keyboard status
+CONST:	;CONSOLE STATUS, RETURN 0FFH IF CHARACTER READY, 00H IF NOT
+	IN	0	;KEYBOARD STATUS
 	RET
 	DS	0DH
-CONIN:	;console character into register A
-	IN	0	;keyboard status
-	ANI	01H	;character ready?
-	JZ	CONIN	;loop until ready
-	IN	1	;keyboard data
-	ANI	7FH	;strip parity
+;
+CONIN:	;CONSOLE CHARACTER INTO REGISTER A
+	IN	0	;WAIT FOR A CHARACTER
+	ANI	01H
+	JZ	CONIN
+	IN	1	;KEYBOARD DATA
+	ANI	7FH	;STRIP PARITY BIT
 	RET
 	DS	06H
-CONOUT:	;console character output from register C
-	MOV	A,C
-	OUT	2	;TTY output
+;
+CONOUT: ;CONSOLE CHARACTER OUTPUT FROM REGISTER C
+	MOV	A,C	;GET TO ACCUMULATOR
+	OUT	2	;TTY OUTPUT
 	RET
 	DS	0CH
 ;
-LIST:	;list character from register c
-	mov	a,c	;character to register a
-	ret		;null subroutine
+LIST:	;LIST CHARACTER FROM REGISTER C
+	MOV	A,C	;CHARACTER TO REGISTER A
+	RET		;NULL SUBROUTINE
 ;
-LISTST:	;return list status (0 if not ready, 1 if ready)
-	xra	a	;0 is always ok to return
-	ret
+LISTST:	;RETURN LIST STATUS (0 IF NOT READY, 1 IF READY)
+	XRA	A	;0 IS ALWAYS OK TO RETURN
+	RET
 ;
-PUNCH:	;punch character from register c
-	mov	a,c	;character to register a
-	ret		;null subroutine
-;
-;
-READER: ;read character into register a from reader device
-	mvi	a,1ah	;enter end of file for now (replace later)
-	ani	7fh	;remember to strip parity bit
-	ret
+PUNCH:	;PUNCH CHARACTER FROM REGISTER C
+	MOV	A,C	;CHARACTER TO REGISTER A
+	RET		;NULL SUBROUTINE
 ;
 ;
-;	i/o drivers for the disk follow
-;	for now, we will simply store the parameters away for use
-;	in the read and write subroutines
+READER: ;READ CHARACTER INTO REGISTER A FROM READER DEVICE
+	MVI	A,1AH	;ENTER END OF FILE FOR NOW (REPLACE LATER)
+	ANI	7FH	;REMEMBER TO STRIP PARITY BIT
+	RET
 ;
-HOME:	;move to the track 00 position of current drive
-;	translate this call into a settrk call with parameter 00
-	mvi	c,0	;select track 0
-	call	SETTRK
-	ret		;we will move to 00 on first read/write
 ;
-SELDSK:	;select disk given by register C
-	lxi	h,0000h	;error return code
-	mov	a,c
-	sta	DISKNO
-	cpi	4	;must be between 0 and 3
-	rnc		;no carry if 4,5,...
-;	disk number is in the proper range
-	out	0x15	;send drive number to emulator
-	in	0x15	;read back: 0=available, nonzero=unavailable
-	ora	a	;set flags
-	rnz		;return HL=0000 if drive unavailable
-;	compute proper disk parameter header address
-	lda	DISKNO
-	mov	l,a	;L=disk number 0,1,2,3
-	mvi	h,0	;high order zero
-	dad	h	;*2
-	dad	h	;*4
-	dad	h	;*8
-	dad	h	;*16 (size of each header)
-	lxi	d,DPBASE
-	dad	d	;HL=.dpbase(diskno*16)
-	ret
+;	I/O DRIVERS FOR THE DISK FOLLOW
+;	FOR NOW, WE WILL SIMPLY STORE THE PARAMETERS AWAY FOR USE
+;	IN THE READ AND WRITE SUBROUTINES
 ;
-SETTRK:	;set track given by register c
-	mov	a,c
-	sta	TRACK
-	ds	10h	;space for track select
-	ret
+HOME:	;MOVE TO THE TRACK 00 POSITION OF CURRENT DRIVE
+;	TRANSLATE THIS CALL INTO A SETTRK CALL WITH PARAMETER 00
+	MVI	C,0	;SELECT TRACK 0
+	CALL	SETTRK
+	RET		;WE WILL MOVE TO 00 ON FIRST READ/WRITE
 ;
-SETSEC:	;set sector given by register c
-	mov	a,c
-	sta	SECTOR
-	ds	10h	;space for sector select
-	ret
+SELDSK:	;SELECT DISK GIVEN BY REGISTER C
+	LXI	H,0000H	;ERROR RETURN CODE
+	MOV	A,C
+	STA	DISKNO
+	CPI	4	;MUST BE BETWEEN 0 AND 3
+	RNC		;NO CARRY IF 4,5,...
+;	DISK NUMBER IS IN THE PROPER RANGE
+	OUT	15H	;SEND DRIVE NUMBER TO EMULATOR
+	IN	15H	;0=AVAILABLE, NONZERO=UNAVAILABLE
+	ORA	A
+	RNZ		;RETURN HL=0000 IF DRIVE UNAVAILABLE
+;	COMPUTE PROPER DISK PARAMETER HEADER ADDRESS
+	LDA	DISKNO
+	MOV	L,A	;L=DISK NUMBER 0,1,2,3
+	MVI	H,0	;HIGH ORDER ZERO
+	DAD	H	;*2
+	DAD	H	;*4
+	DAD	H	;*8
+	DAD	H	;*16 (SIZE OF EACH HEADER)
+	LXI	D,DPBASE
+	DAD	D	;HL=.DPBASE(DISKNO*16)
+	RET
+;
+SETTRK:	;SET TRACK GIVEN BY REGISTER C
+	MOV	A,C
+	STA	TRACK
+	DS	10H	;SPACE FOR TRACK SELECT
+	RET
+;
+SETSEC:	;SET SECTOR GIVEN BY REGISTER C
+	MOV	A,C
+	STA	SECTOR
+	DS	10H	;SPACE FOR SECTOR SELECT
+	RET
 ;
 SECTRAN:
 SECTRN	EQU	SECTRAN
-	;translate the sector given by BC using the
-	;translate table given by DE
-	xchg		;HL=.trans
-	dad	b	;HL=.trans(sector)
-	mov	l,m	;L = trans(sector)
-	mvi	h,0	;HL= trans(sector)
-	ret		;with value in HL
+	;TRANSLATE THE SECTOR GIVEN BY BC USING THE
+	;TRANSLATE TABLE GIVEN BY DE
+	XCHG		;HL=.TRANS
+	DAD	B	;HL=.TRANS(SECTOR)
+	MOV	L,M	;L = TRANS(SECTOR)
+	MVI	H,0	;HL= TRANS(SECTOR)
+	RET		;WITH VALUE IN HL
 ;
-SETDMA:	;set dma address given by registers b and c
-	mov	l,c	;low order address
-	mov	h,b	;high order address
-	shld	DMAAD	;save the address
-	ds	10h	;space for setting the dma address
-	ret
+SETDMA:	;SET DMA ADDRESS GIVEN BY REGISTERS B AND C
+	MOV	L,C	;LOW ORDER ADDRESS
+	MOV	H,B	;HIGH ORDER ADDRESS
+	SHLD	DMAAD	;SAVE THE ADDRESS
+	DS	10H	;SPACE FOR SETTING THE DMA ADDRESS
+	RET
 ;
-READ:	;perform read operation
-	mvi	a,1	;command = READ
-	sta	CMD_BYTE
-	jmp	WAITIO	;to perform the actual i/o
+READ:	;PERFORM READ OPERATION
+	MVI	A,1	;COMMAND = READ
+	STA	CMD_BYTE
+	JMP	WAITIO	;TO PERFORM THE ACTUAL I/O
 ;
-WRITE:	;perform a write operation
-	mvi	a,2	;command = WRITE
-	sta	CMD_BYTE
+WRITE:	;PERFORM A WRITE OPERATION
+	MVI	A,2	;COMMAND = WRITE
+	STA	CMD_BYTE
 ;
-WAITIO:	;enter here from read and write to perform the actual i/o
-;	operation.  return a 00h in register a if the operation completes
-;	properly, and 01h if an error occurs during the read or write
+WAITIO:	;ENTER HERE FROM READ AND WRITE TO PERFORM THE ACTUAL I/O
+;	OPERATION.  RETURN A 00H IN REGISTER A IF THE OPERATION COMPLETES
+;	PROPERLY, AND 01H IF AN ERROR OCCURS DURING THE READ OR WRITE
 ;
-;	We use I/O ports 0x10-0x14 to communicate with the disk device:
-;	  Port 0x10: Command (write) / Status (read)
-;	  Port 0x11: Track number
-;	  Port 0x12: Sector number
-;	  Port 0x13: DMA address low byte
-;	  Port 0x14: DMA address high byte
+;	PORTS USED BY THE EMULATOR:
+;	  0X10 COMMAND (OUT) / STATUS (IN)
+;	  0X11 TRACK, 0X12 SECTOR, 0X13-0X14 DMA ADDRESS
 ;
-	lda	TRACK		;send track to device
-	out	0x11
-	lda	SECTOR		;send sector to device
-	out	0x12
-	lhld	DMAAD		;send DMA address to device
-	mov	a,l
-	out	0x13
-	mov	a,h
-	out	0x14
-	lda	CMD_BYTE	;send command (1=read, 2=write)
-	out	0x10
-	in	0x10		;read status from device
-	ora	a		;set flags
-	rz			;return if status=0 (success)
-	mvi	a,1		;return error code
-	ret
+	LDA	TRACK		;SEND TRACK TO DEVICE
+	OUT	11H
+	LDA	SECTOR		;SEND SECTOR TO DEVICE
+	OUT	12H
+	LHLD	DMAAD		;SEND DMA ADDRESS TO DEVICE
+	MOV	A,L
+	OUT	13H
+	MOV	A,H
+	OUT	14H
+	LDA	CMD_BYTE	;SEND COMMAND (1=READ, 2=WRITE)
+	OUT	10H
+	IN	10H		;READ STATUS FROM DEVICE
+	ORA	A		;SET FLAGS
+	RZ			;RETURN IF STATUS=0 (SUCCESS)
+	MVI	A,1		;RETURN ERROR CODE
+	RET
 CMD_BYTE:
-	db	0		;storage for read/write command
+	DB	0		;STORAGE FOR READ/WRITE COMMAND
 ;
-;	the remainder of the CBIOS is reserved uninitialized
-;	data area, and does not need to be a part of the
-;	system memory image (the space must be available,
-;	however, between "begdat" and "enddat").
+;	THE REMAINDER OF THE CBIOS IS RESERVED UNINITIALIZED
+;	DATA AREA, AND DOES NOT NEED TO BE A PART OF THE
+;	SYSTEM MEMORY IMAGE (THE SPACE MUST BE AVAILABLE,
+;	HOWEVER, BETWEEN "BEGDAT" AND "ENDDAT").
 ;
-TRACK:	ds	2	;two bytes for expansion
-SECTOR:	ds	2	;two bytes for expansion
-DMAAD:	ds	2	;direct memory address
-DISKNO:	ds	1	;disk number 0-15
+TRACK:	DS	2	;TWO BYTES FOR EXPANSION
+SECTOR:	DS	2	;TWO BYTES FOR EXPANSION
+DMAAD:	DS	2	;DIRECT MEMORY ADDRESS
+DISKNO:	DS	1	;DISK NUMBER 0-15
 ;
-;	scratch ram area for BDOS use
-BEGDAT equ	$	;beginning of data area
-DIRBF:	ds	128	;scratch directory area
-ALL00:	ds	31	;allocation vector 0
-ALL01:	ds	31	;allocation vector 1
-ALL02:	ds	31	;allocation vector 2
-ALL03:	ds	31	;allocation vector 3
-CHK00:	ds	16	;check vector 0
-CHK01:	ds	16	;check vector 1
-CHK02:	ds	16	;check vector 2
-CHK03:	ds	16	;check vector 3
+;	SCRATCH RAM AREA FOR BDOS USE
+BEGDAT	EQU	$	;BEGINNING OF DATA AREA
+DIRBF:	DS	128	;SCRATCH DIRECTORY AREA
+ALL00:	DS	31	;ALLOCATION VECTOR 0
+ALL01:	DS	31	;ALLOCATION VECTOR 1
+ALL02:	DS	31	;ALLOCATION VECTOR 2
+ALL03:	DS	31	;ALLOCATION VECTOR 3
+CHK00:	DS	16	;CHECK VECTOR 0
+CHK01:	DS	16	;CHECK VECTOR 1
+CHK02:	DS	16	;CHECK VECTOR 2
+CHK03:	DS	16	;CHECK VECTOR 3
 ;
-ENDDAT equ	$	;end of data area
-DATSIZ equ	$-BEGDAT;size of data area
-	end
+ENDDAT	EQU	$	;END OF DATA AREA
+DATSIZ	EQU	$-BEGDAT;SIZE OF DATA AREA
+	END

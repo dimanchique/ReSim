@@ -6,18 +6,12 @@
 
 class ImageManager {
 public:
-    static constexpr size_t CCP_OFFSET = 0xDC00;
-
+    // CP/M (CCP + BDOS + BIOS) is loaded into RAM directly from cpm22.bin.
+    // A disk image therefore holds only user files: no system tracks are written.
     static bool createImage(const std::filesystem::path &imagePath,
-                            const std::filesystem::path &ccpBinPath) {
+                            const std::filesystem::path & /*ccpBinPath*/) {
         if (!FloppyDisk::createEmptyDisk(imagePath)) {
             std::cerr << "Failed to create empty disk image" << std::endl;
-            return false;
-        }
-
-        FloppyDisk tempDisk;
-        if (!tempDisk.loadCCPFromBinary(imagePath, ccpBinPath, CCP_OFFSET)) {
-            std::cerr << "Failed to load CCP into image" << std::endl;
             return false;
         }
 
