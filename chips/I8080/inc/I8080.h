@@ -31,7 +31,7 @@ public:
     DECLARE_PAIRED_REG(BYTE, WORD, H, L);   /**< Paired HL Register */
 
     void SetDataBusInstance(Bus<WORD>* new_bus) { dataBus = new_bus; }
-    Bus<WORD>* GetDataBus() { return dataBus; }
+    Bus<WORD>* GetDataBus() const { return dataBus; }
 
     void Reset() noexcept override;
 
@@ -157,5 +157,5 @@ public:
     }
 
 protected:
-    Bus<WORD>* dataBus;
+    Bus<WORD>* dataBus = nullptr;
 };

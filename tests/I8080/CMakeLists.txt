@@ -15,7 +15,7 @@ target_link_libraries(i8080-test
 )
 
 include(GoogleTest)
-gtest_discover_tests(i8080-test)
+gtest_discover_tests(i8080-test PROPERTIES LABELS "functional;isa;i8080")
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/asm")
 add_custom_command(TARGET i8080-test POST_BUILD

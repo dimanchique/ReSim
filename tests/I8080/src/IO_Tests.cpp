@@ -70,3 +70,35 @@ TEST_F(I8080_IOFixture, OUT_CanWriteValue) {
     EXPECT_EQ(io_device.device_value, cpu.A);
     CheckCyclesCount();
 }
+
+TEST_F(I8080_IOFixture, IN_WithoutDataBus_ReturnsFF) {
+    // A missing I/O bus must behave like an open bus, not dereference nullptr.
+    cpu.SetDataBusInstance(nullptr);
+    cpu.A = 0x00;
+
+    mem[0x0000] = IN;
+    mem[0x0001] = 0xAE;
+    mem[0x0002] = RET;
+
+    cyclesExpected = 10;
+    cyclesPassed = cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.A, 0xFF);
+    CheckCyclesCount();
+}
+
+TEST_F(I8080_IOFixture, OUT_WithoutDataBus_IsNoOp) {
+    // A missing I/O bus must not crash and must not change the accumulator.
+    cpu.SetDataBusInstance(nullptr);
+    cpu.A = 0xDA;
+
+    mem[0x0000] = OUT;
+    mem[0x0001] = 0xAE;
+    mem[0x0002] = RET;
+
+    cyclesExpected = 10;
+    cyclesPassed = cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.A, 0xDA);
+    CheckCyclesCount();
+}

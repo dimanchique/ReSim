@@ -1,3 +1,4 @@
+#include <iterator>
 #include "I8080_OpHelpers.h"
 #include "Operations/ADD_Ops.h"
 #include "Operations/ADC_Ops.h"
@@ -72,11 +73,13 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
+static_assert(std::size(Ops) == 256, "opcode table must cover the whole 8-bit space");
+
 StepResult DecodeInstruction(const BYTE opcode, I8080 &cpu) {
     if (opcode == I8080_OpCodes_Main::RET && cpu.SP == 0xFFFF)
         return StepResult::Stopped;
 
-    const OpSignature &instruction = Ops[opcode];
+    const OpSignature instruction = Ops[opcode];
 #ifdef PRINT_DIAGNOSTICS
     std::cout << OpNames[opcode]
     << " ("
@@ -86,7 +89,6 @@ StepResult DecodeInstruction(const BYTE opcode, I8080 &cpu) {
 #endif
     if (instruction == I8080_INVALID_OP)
         return StepResult::InvalidOpcode;
-
     instruction(cpu);
     cpu.cycles++; // additional decode cycle
     return StepResult::Ok;
