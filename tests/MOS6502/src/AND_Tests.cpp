@@ -84,7 +84,7 @@ public:
         mem[effectiveAddress++] = RTS_IMPL;
         mem[0x4402 + affectingRegister] = memoryValue;
 
-        cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
+        cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -101,12 +101,12 @@ TEST_F(MOS6502_ANDFixture, AND_IM_CanDoAND) {
 
 TEST_F(MOS6502_ANDFixture, AND_IM_CanAffectZeroFlag) {
     AND_IM_CanDoAND(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_IM_CanAffectNegativeFlag) {
     AND_IM_CanDoAND(0xFF, 0xFF);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ZP_CanDoAND) {
@@ -115,12 +115,12 @@ TEST_F(MOS6502_ANDFixture, AND_ZP_CanDoAND) {
 
 TEST_F(MOS6502_ANDFixture, AND_ZP_CanAffectZeroFlag) {
     AND_ZP_CanDoAND(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ZP_CanAffectNegativeFlag) {
     AND_ZP_CanDoAND(0xFF, 0xFF);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ZPX_CanDoAND) {
@@ -129,12 +129,12 @@ TEST_F(MOS6502_ANDFixture, AND_ZPX_CanDoAND) {
 
 TEST_F(MOS6502_ANDFixture, AND_ZPX_CanAffectZeroFlag) {
     AND_ZPX_CanDoAND(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ZPX_CanAffectNegativeFlag) {
     AND_ZPX_CanDoAND(0xFF, 0xFF);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABS_CanDoAND) {
@@ -143,12 +143,12 @@ TEST_F(MOS6502_ANDFixture, AND_ABS_CanDoAND) {
 
 TEST_F(MOS6502_ANDFixture, AND_ABS_CanAffectZeroFlag) {
     AND_ABS_CanDoAND(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABS_CanAffectNegativeFlag) {
     AND_ABS_CanDoAND(0xFF, 0xFF);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABSX_CanDoAND) {
@@ -164,13 +164,13 @@ TEST_F(MOS6502_ANDFixture, AND_ABSX_CanDoAND_WithExtraCycleOnPageCrossing) {
 TEST_F(MOS6502_ANDFixture, AND_ABSX_CanAffectZeroFlag) {
     cpu.X = 0x05;
     AND_ABS_CanDoAND(AND_ABSX, 0xFF, 0x0, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABSX_CanAffectNegativeFlag) {
     cpu.X = 0x05;
     AND_ABS_CanDoAND(AND_ABSX, 0xFF, 0xFF, cpu.X);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABSY_CanDoAND) {
@@ -186,13 +186,13 @@ TEST_F(MOS6502_ANDFixture, AND_ABSY_CanDoAND_WithExtraCycleOnPageCrossing) {
 TEST_F(MOS6502_ANDFixture, AND_ABSY_CanAffectZeroFlag) {
     cpu.Y = 0x05;
     AND_ABS_CanDoAND(AND_ABSY, 0xFF, 0x0, cpu.Y);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_ABSY_CanAffectNegativeFlag) {
     cpu.Y = 0x05;
     AND_ABS_CanDoAND(AND_ABSY, 0xFF, 0xFF, cpu.Y);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ANDFixture, AND_INDX_CanDoAND) {
@@ -213,8 +213,8 @@ TEST_F(MOS6502_ANDFixture, AND_INDX_CanDoAND) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 & 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -236,8 +236,8 @@ TEST_F(MOS6502_ANDFixture, AND_INDY_CanDoAND) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 & 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -259,7 +259,7 @@ TEST_F(MOS6502_ANDFixture, AND_INDY_CanDoAND_WithExtraCycleOnPageCrossing) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 & 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }

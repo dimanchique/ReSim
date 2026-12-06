@@ -13,8 +13,8 @@ FORCE_INLINE void PerformCM(MOS6502 &cpu, const BYTE &targetRegister, const MOS6
     const BYTE memoryValue = cpu.GetAddressingModeValue(addressing);
 
     const BYTE compareResult = targetRegister - memoryValue;
-    cpu.Status.UpdateStatusByValue(compareResult, MOS6502_Status_Z | MOS6502_Status_N);
-    cpu.Status.C = targetRegister >= memoryValue;
+    cpu.Status.UpdateZN(compareResult);
+    cpu.Status.C(targetRegister >= memoryValue);
 }
 
 /**

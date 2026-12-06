@@ -24,129 +24,129 @@ TEST_F(MOS6502_ADCFixture, ADC_IM_CanAddValue) {
     ADC_CanAddValue(0x50, 0x10);
 
     EXPECT_EQ(cpu.A, 0x60);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_CanAddValue_WithCarryFlag) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
 
     ADC_CanAddValue(0x50, 0x10);
 
     EXPECT_EQ(cpu.A, 0x61);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_CanAffectNegativeFlag) {
     ADC_CanAddValue(0x00, 0xFF);
 
     EXPECT_EQ(cpu.A, 0xFF);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
-    EXPECT_FALSE(cpu.Status.C);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
+    EXPECT_FALSE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_CanAffectZeroFlag) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     ADC_CanAddValue(0x00, 0xFF);
 
     EXPECT_EQ(cpu.A, 0x00);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_1) {
     ADC_CanAddValue(0x50, 0x10);
 
     EXPECT_EQ(cpu.A, 0x60);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_2) {
     ADC_CanAddValue(0x50, 0x50);
 
     EXPECT_EQ(cpu.A, 0xa0);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_3) {
     ADC_CanAddValue(0x50, 0x90);
 
     EXPECT_EQ(cpu.A, 0xe0);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_4) {
     ADC_CanAddValue(0x50, 0xd0);
 
     EXPECT_EQ(cpu.A, (0xFF) & 0x120);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_5) {
     ADC_CanAddValue(0xd0, 0x10);
 
     EXPECT_EQ(cpu.A, 0xe0);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_6) {
     ADC_CanAddValue(0xd0, 0x50);
 
     EXPECT_EQ(cpu.A, (0xFF) & 0x120);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_7) {
     ADC_CanAddValue(0xd0, 0x90);
 
     EXPECT_EQ(cpu.A, (0xFF) & 0x160);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_8) {
     ADC_CanAddValue(0xd0, 0xd0);
 
     EXPECT_EQ(cpu.A, (0xFF) & 0x1a0);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_IM_StatusFlagTest_9) {
     ADC_CanAddValue(0x80, 0xFF);
 
     EXPECT_EQ(cpu.A, (0xFF) & 0x7F);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.V);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.V());
 }
 
 TEST_F(MOS6502_ADCFixture, ADC_ZP_CanAddValue) {
@@ -164,9 +164,9 @@ TEST_F(MOS6502_ADCFixture, ADC_ZP_CanAddValue) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -186,9 +186,9 @@ TEST_F(MOS6502_ADCFixture, ADC_ZPX_CanAddValue) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -208,9 +208,9 @@ TEST_F(MOS6502_ADCFixture, ADC_ABS_CanAddValue) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -224,16 +224,16 @@ TEST_F(MOS6502_ADCFixture, ADC_ABSX_CanAddValue) {
     mem[0xFF03] = RTS_IMPL;
     mem[0x4402 + cpu.X] = 0x02;
 
-    cyclesExpected = IsPageCrossed(0x4402 + cpu.X, 0x4402) ? 5 : 4;
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.X);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -247,16 +247,16 @@ TEST_F(MOS6502_ADCFixture, ADC_ABSY_CanAddValue) {
     mem[0xFF03] = RTS_IMPL;
     mem[0x4402 + cpu.Y] = 0x02;
 
-    cyclesExpected = IsPageCrossed(0x4402 + cpu.Y, 0x4402) ? 5 : 4;
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.Y);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -279,9 +279,9 @@ TEST_F(MOS6502_ADCFixture, ADC_INDX_CanAddValue) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -303,9 +303,9 @@ TEST_F(MOS6502_ADCFixture, ADC_INDY_CanAddValue) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -327,8 +327,8 @@ TEST_F(MOS6502_ADCFixture, ADC_INDY_CanAddValue_WithExtraCycleOnPageCrossing) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x44);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }

@@ -8,6 +8,11 @@ from typing import Callable
 # Get CPU name from command line arguments or use default
 cpu_name = sys.argv[1] if len(sys.argv) > 1 else "I8086"
 
+if cpu_name == "MOS6502":
+    print("MOS6502 is generated from tools/opcodes/mos6502.csv.")
+    print("Use: python3 tools/gen_mos6502.py [--check]")
+    sys.exit(0)
+
 print()
 print(f"[ReSim instructions table generator. Target CPU: {cpu_name}]")
 
@@ -75,12 +80,18 @@ def scan_regex(path: str, re_exp: str, callback: Callable) -> None:
         callback (callable): Function to call for each regex match. Should
                             accept a re.Match object as parameter.
 
+    Lines whose first non-whitespace characters are "//" are ignored. This
+    matters for the opcode headers, where a commented-out enum entry such as
+    "// GRP1_Eb_Ib = 0x82" must not overwrite a real opcode in the table.
+
     Returns:
         None
     """
     with open(path, "r") as file:
         re_instance = re.compile(re_exp)
         for line in file.readlines():
+            if line.lstrip().startswith("//"):
+                continue
             re_res = re_instance.search(line)
             if re_res:
                 callback(re_res)
@@ -123,7 +134,9 @@ for group_name, group_instructions_file in instructions_targets.items():
         print(f"found {len(op_map)} instructions")
 
     # Create initial opcode table filled with INVALID_OP placeholders
-    ops = ["ADD_CALL(INVALID_OP)"] * (max(list(op_map.values())) + 1)
+    # An 8-bit opcode space is always 256 entries, even when the highest
+    # defined opcode is 0xFE — otherwise Ops[0xFF] reads out of bounds.
+    ops = ["ADD_CALL(INVALID_OP)"] * max(256, max(list(op_map.values())) + 1)
 
     # Replace placeholders with actual instructions that are marked with [x]
     used_instructions = 0

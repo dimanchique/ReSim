@@ -15,7 +15,7 @@ target_link_libraries(mos6502-test
 )
 
 include(GoogleTest)
-gtest_discover_tests(mos6502-test)
+gtest_discover_tests(mos6502-test PROPERTIES LABELS "functional;isa;mos6502")
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/asm")
 add_custom_command(TARGET mos6502-test POST_BUILD
@@ -24,3 +24,5 @@ add_custom_command(TARGET mos6502-test POST_BUILD
         "${CMAKE_CURRENT_BINARY_DIR}/asm/"
 )
 target_compile_definitions(mos6502-test PRIVATE TESTS_SOURCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/asm")
+
+add_subdirectory(klaus)

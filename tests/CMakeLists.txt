@@ -28,5 +28,6 @@ FetchContent_MakeAvailable(googletest)
 add_subdirectory(MOS6502)
 add_subdirectory(I8080)
 add_subdirectory(I8086)
+add_subdirectory(unit)
 
 enable_testing()

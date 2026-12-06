@@ -15,11 +15,19 @@ void MOS6502_JMP_ABS(MOS6502 &cpu) {
  * @brief Jump
  * @addressing Indirect
  * @details Sets the program counter to the address specified by the operand.
+ * @note Replicates the NMOS 6502 page-wrap bug: the high byte is fetched from
+ * the same page as the pointer's low byte.
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_JMP_IND(MOS6502 &cpu) {
+    // The NMOS 6502 has a hardware bug: the high byte is fetched from the
+    // same 256-byte page as the low byte (JMP ($12FF) reads $12FF/$1200).
     const WORD targetAddress = cpu.FetchWord();
-    cpu.PC = cpu.ReadWord(targetAddress);
+    const BYTE low = cpu.ReadByte(targetAddress);
+    const WORD highAddress = static_cast<WORD>(
+        (targetAddress & 0xFF00) | ((targetAddress + 1) & 0x00FF));
+    const BYTE high = cpu.ReadByte(highAddress);
+    cpu.PC = static_cast<WORD>(low | (high << 8));
 }
 
 /**
@@ -54,15 +62,10 @@ void MOS6502_RTS_IMPL(MOS6502 &cpu) {
  * @details The BRK instruction forces the generation of an interrupt request.
  * The program counter and processor status are pushed on the stack
  * then the IRQ interrupt vector at $FFFE/FFFF is loaded into the PC and the break flag in the status set to one.
- * @todo fix cycles count mismatch
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BRK_IMPL(MOS6502 &cpu) {
-    cpu.PushProgramCounterToStack();
-    cpu.PushStatusToStack();
-    cpu.PC = cpu.ReadWord(0xFFFE);
-    cpu.Status.B = true;
-    cpu.cycles--; // temporary fix extra cycle
+    cpu.TakeBrk();
 }
 
 /**
@@ -70,12 +73,16 @@ void MOS6502_BRK_IMPL(MOS6502 &cpu) {
  * @addressing Implied
  * @details The RTI instruction is used at the end of an interrupt processing routine.
  * It pulls the processor flags from the stack followed by the program counter.
- * @todo fix cycles count mismatch
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_RTI_IMPL(MOS6502 &cpu) {
+    // RTI is 6 cycles: one opcode fetch (already counted by Step()), three
+    // stack reads and two internal cycles. PopStatusFromStack() charges 3,
+    // the remaining two reads charge 2, so the handler adds 5 in total.
     cpu.PopStatusFromStack();
-    cpu.PC = cpu.PopAddressFromStack();
-    cpu.Status.B = false;
-    cpu.cycles--; // temporary fix extra cycle
+    cpu.SP++;
+    const BYTE low = cpu.ReadByte(cpu.StackPointerToAddress());
+    cpu.SP++;
+    const BYTE high = cpu.ReadByte(cpu.StackPointerToAddress());
+    cpu.PC = static_cast<WORD>(low | (high << 8));
 }

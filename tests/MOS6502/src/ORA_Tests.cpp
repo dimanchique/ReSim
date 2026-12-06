@@ -83,7 +83,7 @@ public:
         mem[effectiveAddress++] = RTS_IMPL;
         mem[0x4402 + affectingRegister] = memoryValue;
 
-        cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
+        cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -100,12 +100,12 @@ TEST_F(MOS6502_ORAFixture, ORA_IM_CanDoOR) {
 
 TEST_F(MOS6502_ORAFixture, ORA_IM_CanAffectZeroFlag) {
     ORA_IM_CanDoOR(0x0, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_IM_CanAffectNegativeFlag) {
     ORA_IM_CanDoOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ZP_CanDoOR) {
@@ -114,12 +114,12 @@ TEST_F(MOS6502_ORAFixture, ORA_ZP_CanDoOR) {
 
 TEST_F(MOS6502_ORAFixture, ORA_ZP_CanAffectZeroFlag) {
     ORA_ZP_CanDoOR(0x0, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ZP_CanAffectNegativeFlag) {
     ORA_ZP_CanDoOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ZPX_CanDoOR) {
@@ -128,12 +128,12 @@ TEST_F(MOS6502_ORAFixture, ORA_ZPX_CanDoOR) {
 
 TEST_F(MOS6502_ORAFixture, ORA_ZPX_CanAffectZeroFlag) {
     ORA_ZPX_CanDoOR(0x0, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ZPX_CanAffectNegativeFlag) {
     ORA_ZPX_CanDoOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABS_CanDoOR) {
@@ -142,12 +142,12 @@ TEST_F(MOS6502_ORAFixture, ORA_ABS_CanDoOR) {
 
 TEST_F(MOS6502_ORAFixture, ORA_ABS_CanAffectZeroFlag) {
     ORA_ABS_CanDoOR(0x0, 0x0);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABS_CanAffectNegativeFlag) {
     ORA_ABS_CanDoOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABSX_CanDoOR) {
@@ -163,13 +163,13 @@ TEST_F(MOS6502_ORAFixture, ORA_ABSX_CanDoOR_WithExtraCycleOnPageCrossing) {
 TEST_F(MOS6502_ORAFixture, ORA_ABSX_CanAffectZeroFlag) {
     cpu.X = 0x05;
     ORA_ABS_CanDoOR(ORA_ABSX, 0x0, 0x0, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABSX_CanAffectNegativeFlag) {
     cpu.X = 0x05;
     ORA_ABS_CanDoOR(ORA_ABSX, 0xFF, 0x0, cpu.X);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABSY_CanDoOR) {
@@ -185,13 +185,13 @@ TEST_F(MOS6502_ORAFixture, ORA_ABSY_CanDoOR_WithExtraCycleOnPageCrossing) {
 TEST_F(MOS6502_ORAFixture, ORA_ABSY_CanAffectZeroFlag) {
     cpu.Y = 0x05;
     ORA_ABS_CanDoOR(ORA_ABSY, 0x0, 0x0, cpu.Y);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_ABSY_CanAffectNegativeFlag) {
     cpu.Y = 0x05;
     ORA_ABS_CanDoOR(ORA_ABSY, 0xFF, 0x0, cpu.Y);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ORAFixture, ORA_INDX_CanDoOR) {
@@ -212,8 +212,8 @@ TEST_F(MOS6502_ORAFixture, ORA_INDX_CanDoOR) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 | 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -235,8 +235,8 @@ TEST_F(MOS6502_ORAFixture, ORA_INDY_CanDoOR) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 | 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -258,7 +258,7 @@ TEST_F(MOS6502_ORAFixture, ORA_INDY_CanDoOR_WithExtraCycleOnPageCrossing) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 | 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }

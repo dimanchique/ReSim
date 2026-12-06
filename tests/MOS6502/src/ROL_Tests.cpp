@@ -9,7 +9,7 @@ public:
         mem[effectiveAddress++] = RTS_IMPL;
 
         cyclesExpected = 2;
-        BYTE OldCarry = cpu.Status.C;
+        BYTE OldCarry = cpu.Status.C();
         BYTE NewCarry = (value >> 7) & 1;
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
@@ -18,7 +18,7 @@ public:
 
         // then:
         EXPECT_EQ(cpu.A, NewA);
-        EXPECT_EQ(cpu.Status.C, NewCarry);
+        EXPECT_EQ(cpu.Status.C(), NewCarry);
         CheckCyclesCount();
     }
 
@@ -30,7 +30,7 @@ public:
         mem[0x0042] = value;
 
         cyclesExpected = 5;
-        BYTE OldCarry = cpu.Status.C;
+        BYTE OldCarry = cpu.Status.C();
         BYTE NewCarry = (value >> 7) & 1;
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
@@ -39,7 +39,7 @@ public:
 
         // then:
         EXPECT_EQ(mem[0x0042], NewA);
-        EXPECT_EQ(cpu.Status.C, NewCarry);
+        EXPECT_EQ(cpu.Status.C(), NewCarry);
         CheckCyclesCount();
     }
 
@@ -52,7 +52,7 @@ public:
         mem[(0x42 + cpu.X) & 0xFF] = value;
 
         cyclesExpected = 6;
-        BYTE OldCarry = cpu.Status.C;
+        BYTE OldCarry = cpu.Status.C();
         BYTE NewCarry = (value >> 7) & 1;
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
@@ -61,7 +61,7 @@ public:
 
         // then:
         EXPECT_EQ(mem[(0x42 + cpu.X) & 0xFF], NewA);
-        EXPECT_EQ(cpu.Status.C, NewCarry);
+        EXPECT_EQ(cpu.Status.C(), NewCarry);
         CheckCyclesCount();
     }
 
@@ -74,7 +74,7 @@ public:
         mem[0x4401] = value;
 
         cyclesExpected = 6;
-        BYTE OldCarry = cpu.Status.C;
+        BYTE OldCarry = cpu.Status.C();
         BYTE NewCarry = (value >> 7) & 1;
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
@@ -83,7 +83,7 @@ public:
 
         // then:
         EXPECT_EQ(mem[0x4401], NewA);
-        EXPECT_EQ(cpu.Status.C, NewCarry);
+        EXPECT_EQ(cpu.Status.C(), NewCarry);
         CheckCyclesCount();
     }
 
@@ -99,7 +99,7 @@ public:
         mem[displacedAddress] = value;
 
         cyclesExpected = 7;
-        BYTE OldCarry = cpu.Status.C;
+        BYTE OldCarry = cpu.Status.C();
         BYTE NewCarry = (value >> 7) & 1;
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
@@ -108,64 +108,64 @@ public:
 
         // then:
         EXPECT_EQ(mem[displacedAddress], NewA);
-        EXPECT_EQ(cpu.Status.C, NewCarry);
+        EXPECT_EQ(cpu.Status.C(), NewCarry);
         CheckCyclesCount();
     }
 };
 
 TEST_F(MOS6502_ROLFixture, ROL_ACC_CanRollLeft) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     ROL_ACC_CanRollLeft(0xFF);
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ACC_CanAffectZeroFlag) {
-    cpu.Status.C = 0;
+    cpu.Status.C(false);
     ROL_ACC_CanRollLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ZP_CanRollLeft) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     ROL_ZP_CanRollLeft(0xFF);
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ZP_CanAffectZeroFlag) {
-    cpu.Status.C = 0;
+    cpu.Status.C(false);
     ROL_ZP_CanRollLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ZPX_CanRollLeft) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     ROL_ZPX_CanRollLeft(0xFF);
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ZPX_CanAffectZeroFlag) {
-    cpu.Status.C = 0;
+    cpu.Status.C(false);
     ROL_ZPX_CanRollLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ABS_CanRollLeft) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     ROL_ABS_CanRollLeft(0xFF);
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ABS_CanAffectZeroFlag) {
-    cpu.Status.C = 0;
+    cpu.Status.C(false);
     ROL_ABS_CanRollLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ABSX_CanRollLeft) {
-    cpu.Status.C = 1;
+    cpu.Status.C(true);
     cpu.X = 0x05;
     ROL_ABS_CanRollLeft(ROL_ABSX, 0xFF, cpu.X);
 }
 
 TEST_F(MOS6502_ROLFixture, ROL_ABSX_CanAffectZeroFlag) {
-    cpu.Status.C = 0;
+    cpu.Status.C(false);
     cpu.X = 0x05;
     ROL_ABS_CanRollLeft(ROL_ABSX, 0x80, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }

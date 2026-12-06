@@ -4,31 +4,31 @@ class MOS6502_CPYFixture : public MOS6502_CMFixture {};
 
 TEST_F(MOS6502_CPYFixture, CPY_IM_CanCompare) {
     CM_IM_CanCompare(CPY_IM, cpu.Y, 0x10, 0x4);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_CPYFixture, CPY_IM_CanAffectZeroFlag) {
     CM_IM_CanCompare(CPY_IM, cpu.Y, 0x10, 0x10);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_CPYFixture, CPY_IM_CanAffectNegativeFlag) {
     CM_IM_CanCompare(CPY_IM, cpu.Y, 0x10, 0x11);
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_CPYFixture, CPY_ZP_CanCompare) {
     CM_ZP_CanCompare(CPY_ZP, cpu.Y, 0x10, 0x4);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_CPYFixture, CPY_ABS_CanCompare) {
     CM_ABS_CanCompare(CPY_ABS, cpu.Y, 0x10, 0x4);
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.Z());
 }

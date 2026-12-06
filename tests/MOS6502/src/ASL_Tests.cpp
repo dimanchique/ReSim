@@ -99,13 +99,13 @@ TEST_F(MOS6502_ASLFixture, ASL_ACC_CanDoShiftLeft) {
 
 TEST_F(MOS6502_ASLFixture, ASL_ACC_CanAffectZeroFlag) {
     ASL_ACC_CanDoShiftLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ACC_CanAffectNegativeFlag) {
     ASL_ACC_CanDoShiftLeft(0x40);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ZP_CanDoShiftLeft) {
@@ -114,13 +114,13 @@ TEST_F(MOS6502_ASLFixture, ASL_ZP_CanDoShiftLeft) {
 
 TEST_F(MOS6502_ASLFixture, ASL_ZP_CanAffectZeroFlag) {
     ASL_ZP_CanDoShiftLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ZP_CanAffectNegativeFlag) {
     ASL_ZP_CanDoShiftLeft(0x40);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ZPX_CanDoShiftLeft) {
@@ -129,13 +129,13 @@ TEST_F(MOS6502_ASLFixture, ASL_ZPX_CanDoShiftLeft) {
 
 TEST_F(MOS6502_ASLFixture, ASL_ZPX_CanAffectZeroFlag) {
     ASL_ZPX_CanDoShiftLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ZPX_CanAffectNegativeFlag) {
     ASL_ZPX_CanDoShiftLeft(0x40);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ABS_CanDoShiftLeft) {
@@ -144,13 +144,13 @@ TEST_F(MOS6502_ASLFixture, ASL_ABS_CanDoShiftLeft) {
 
 TEST_F(MOS6502_ASLFixture, ASL_ABS_CanAffectZeroFlag) {
     ASL_ABS_CanDoShiftLeft(0x80);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ABS_CanAffectNegativeFlag) {
     ASL_ABS_CanDoShiftLeft(0x40);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ABSX_CanDoShiftLeft) {
@@ -161,12 +161,12 @@ TEST_F(MOS6502_ASLFixture, ASL_ABSX_CanDoShiftLeft) {
 TEST_F(MOS6502_ASLFixture, ASL_ABSX_CanAffectZeroFlag) {
     cpu.X = 0x05;
     ASL_ABS_CanDoShiftLeft(ASL_ABSX, 0x80, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.C);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.C());
 }
 
 TEST_F(MOS6502_ASLFixture, ASL_ABSX_CanAffectNegativeFlag) {
     cpu.X = 0x05;
     ASL_ABS_CanDoShiftLeft(ASL_ABSX, 0x40, cpu.X);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }

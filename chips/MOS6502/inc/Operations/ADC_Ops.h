@@ -11,84 +11,32 @@
  */
 FORCE_INLINE void PerformADC(MOS6502 &cpu, const MOS6502_AddressingMode addressing) {
     const BYTE value = cpu.GetAddressingModeValue(addressing);
-    const WORD sum = cpu.A + value + cpu.Status.C;
+    const BYTE accumulator = cpu.A;
+    const BYTE carryIn = cpu.Status.C();
+
+    if (cpu.Status.D()) {
+        // Binary-coded decimal add. The low nibble is corrected first, then the
+        // high nibble; the final carry is set when the BCD result exceeds $99.
+        WORD adjusted = static_cast<WORD>(accumulator) + value + carryIn;
+        if (((accumulator & 0x0F) + (value & 0x0F) + carryIn) > 9)
+            adjusted += 0x06;
+        if (adjusted > 0x99)
+            adjusted += 0x60;
+
+        const BYTE result = static_cast<BYTE>(adjusted);
+        cpu.Status.UpdateZN(result);
+        cpu.Status.C(adjusted > 0x99);
+        cpu.Status.V(((accumulator ^ result) & (value ^ result) & 0x80) != 0);
+        cpu.A = result;
+        return;
+    }
+
+    const WORD sum = accumulator + value + carryIn;
     const BYTE result = static_cast<BYTE>(sum);
 
-    cpu.Status.UpdateStatusByValue(result, MOS6502_Status_Z | MOS6502_Status_N);
-    cpu.Status.C = sum > 0xFF;
-    cpu.Status.V = ((cpu.A ^ result) & (value ^ result) & 0x80) != 0;
+    cpu.Status.UpdateZN(result);
+    cpu.Status.C(sum > 0xFF);
+    cpu.Status.V(((accumulator ^ result) & (value ^ result) & 0x80) != 0);
 
     cpu.A = result;
-}
-
-/**
- * @brief Add with Carry
- * @addressing Immediate
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_IM(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Immediate);
-}
-
-/**
- * @brief Add with Carry
- * @addressing Zero Page
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_ZP(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::ZeroPage);
-}
-
-/**
- * @brief Add with Carry
- * @addressing Zero Page,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_ZPX(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::ZeroPage_X);
-}
-
-/**
- * @brief Add with Carry
- * @addressing Absolute
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_ABS(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Absolute);
-}
-
-/**
- * @brief Add with Carry
- * @addressing Absolute,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_ABSX(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Absolute_X);
-}
-
-/**
- * @brief Add with Carry
- * @addressing Absolute,Y
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_ABSY(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Absolute_Y);
-}
-
-/**
- * @brief Add with Carry
- * @addressing (Indirect,X)
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_INDX(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Indirect_X);
-}
-
-/**
- * @brief Add with Carry
- * @addressing (Indirect),Y
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ADC_INDY(MOS6502 &cpu) {
-    PerformADC(cpu, MOS6502_AddressingMode::Indirect_Y);
 }

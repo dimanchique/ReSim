@@ -84,7 +84,7 @@ public:
         mem[effectiveAddress++] = RTS_IMPL;
         mem[0x4402 + affectingRegister] = memoryValue;
 
-        cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
+        cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -101,12 +101,12 @@ TEST_F(MOS6502_EORFixture, EOR_IM_CanDoExclusiveOR) {
 
 TEST_F(MOS6502_EORFixture, EOR_IM_CanAffectZeroFlag) {
     EOR_IM_CanDoExclusiveOR(0xF, 0xF);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_IM_CanAffectNegativeFlag) {
     EOR_IM_CanDoExclusiveOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ZP_CanDoExclusiveOR) {
@@ -115,12 +115,12 @@ TEST_F(MOS6502_EORFixture, EOR_ZP_CanDoExclusiveOR) {
 
 TEST_F(MOS6502_EORFixture, EOR_ZP_CanAffectZeroFlag) {
     EOR_ZP_CanDoExclusiveOR(0xF, 0xF);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ZP_CanAffectNegativeFlag) {
     EOR_ZP_CanDoExclusiveOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ZPX_CanDoExclusiveOR) {
@@ -129,12 +129,12 @@ TEST_F(MOS6502_EORFixture, EOR_ZPX_CanDoExclusiveOR) {
 
 TEST_F(MOS6502_EORFixture, EOR_ZPX_CanAffectZeroFlag) {
     EOR_ZPX_CanDoExclusiveOR(0xF, 0xF);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ZPX_CanAffectNegativeFlag) {
     EOR_ZPX_CanDoExclusiveOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABS_CanDoExclusiveOR) {
@@ -143,12 +143,12 @@ TEST_F(MOS6502_EORFixture, EOR_ABS_CanDoExclusiveOR) {
 
 TEST_F(MOS6502_EORFixture, EOR_ABS_CanAffectZeroFlag) {
     EOR_ABS_CanDoExclusiveOR(0xF, 0xF);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABS_CanAffectNegativeFlag) {
     EOR_ABS_CanDoExclusiveOR(0xFF, 0x0);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABSX_CanDoExclusiveOR) {
@@ -164,13 +164,13 @@ TEST_F(MOS6502_EORFixture, EOR_ABSX_CanDoExclusiveOR_WithExtraCycleOnPageCrossin
 TEST_F(MOS6502_EORFixture, EOR_ABSX_CanAffectZeroFlag) {
     cpu.X = 0x05;
     EOR_ABS_CanDoExclusiveOR(EOR_ABSX, 0xF, 0xF, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABSX_CanAffectNegativeFlag) {
     cpu.X = 0x05;
     EOR_ABS_CanDoExclusiveOR(EOR_ABSX, 0xFF, 0x0, cpu.X);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABSY_CanDoExclusiveOR) {
@@ -186,13 +186,13 @@ TEST_F(MOS6502_EORFixture, EOR_ABSY_CanDoExclusiveOR_WithExtraCycleOnPageCrossin
 TEST_F(MOS6502_EORFixture, EOR_ABSY_CanAffectZeroFlag) {
     cpu.Y = 0x05;
     EOR_ABS_CanDoExclusiveOR(EOR_ABSY, 0xF, 0xF, cpu.Y);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_ABSY_CanAffectNegativeFlag) {
     cpu.Y = 0x05;
     EOR_ABS_CanDoExclusiveOR(EOR_ABSY, 0xFF, 0x0, cpu.Y);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.N());
 }
 
 TEST_F(MOS6502_EORFixture, EOR_INDX_CanDoExclusiveOR) {
@@ -213,8 +213,27 @@ TEST_F(MOS6502_EORFixture, EOR_INDX_CanDoExclusiveOR) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 ^ 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
+    CheckCyclesCount();
+}
+
+TEST_F(MOS6502_EORFixture, EOR_INDY_AddsCycleOnPageCross) {
+    // Pointer $12FF + Y=1 -> $1300, a page crossing.
+    cpu.A = 0x00;
+    cpu.Y = 0x01;
+    mem[effectiveAddress++] = EOR_INDY;
+    mem[effectiveAddress++] = 0x02;
+    mem[effectiveAddress++] = RTS_IMPL;
+    mem[0x0002] = 0xFF;
+    mem[0x0003] = 0x12;
+    mem[0x1300] = 0x42;
+
+    cyclesExpected = 6;
+
+    cyclesPassed = cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.A, 0x42);
     CheckCyclesCount();
 }
 
@@ -236,7 +255,7 @@ TEST_F(MOS6502_EORFixture, EOR_INDY_CanDoExclusiveOR) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x37 ^ 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }

@@ -13,7 +13,7 @@ FORCE_INLINE void PerformLD(MOS6502 &cpu, BYTE &targetRegister, const MOS6502_Ad
     const BYTE value = cpu.GetAddressingModeValue(addressing);
 
     targetRegister = value;
-    cpu.Status.UpdateStatusByValue(targetRegister, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(targetRegister);
 }
 
 /**

@@ -17,43 +17,7 @@ FORCE_INLINE void PerformDEC(MOS6502 &cpu, const MOS6502_AddressingMode addressi
     memoryValue--;
     ++cpu.cycles;
     cpu.WriteByte(memoryValue, address);
-    cpu.Status.UpdateStatusByValue(memoryValue, MOS6502_Status_Z | MOS6502_Status_N);
-}
-
-/**
- * @brief Decrement Memory
- * @addressing Zero Page
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_DEC_ZP(MOS6502 &cpu) {
-    PerformDEC(cpu, MOS6502_AddressingMode::ZeroPage);
-}
-
-/**
- * @brief Decrement Memory
- * @addressing Zero Page,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_DEC_ZPX(MOS6502 &cpu) {
-    PerformDEC(cpu, MOS6502_AddressingMode::ZeroPage_X);
-}
-
-/**
- * @brief Decrement Memory
- * @addressing Absolute
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_DEC_ABS(MOS6502 &cpu) {
-    PerformDEC(cpu, MOS6502_AddressingMode::Absolute);
-}
-
-/**
- * @brief Decrement Memory
- * @addressing Absolute,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_DEC_ABSX(MOS6502 &cpu) {
-    PerformDEC(cpu, MOS6502_AddressingMode::Absolute_X, false);
+    cpu.Status.UpdateZN(memoryValue);
 }
 
 /**
@@ -65,7 +29,7 @@ void MOS6502_DEC_ABSX(MOS6502 &cpu) {
 void MOS6502_DEX_IMPL(MOS6502 &cpu) {
     cpu.X--;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(cpu.X, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(cpu.X);
 }
 
 /**
@@ -77,5 +41,5 @@ void MOS6502_DEX_IMPL(MOS6502 &cpu) {
 void MOS6502_DEY_IMPL(MOS6502 &cpu) {
     cpu.Y--;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(cpu.Y, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(cpu.Y);
 }

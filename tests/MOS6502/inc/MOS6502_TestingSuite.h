@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 #include "MOS6502_OpCodes_Main.h"
 #include "MOS6502.h"
+#include "MOS6502_CycleReference.h"
 
 class MOS6502_TestFixture : public testing::Test {
 public:
@@ -9,8 +10,8 @@ public:
     MOS6502 cpu{};
     Bus<WORD> bus{};
 
-    U32 cyclesPassed;
-    U32 cyclesExpected;
+    U32 cyclesPassed = 0;
+    U32 cyclesExpected = 0;
 
     WORD effectiveAddress = 0xFF00;
 
@@ -24,9 +25,7 @@ public:
         mem[0xFFFD] = (effectiveAddress >> 8) & 0xFF;
     }
 
-    void TearDown() override {
-        std::printf("Cycles passed %d expected %d\n", cyclesPassed, cyclesExpected);
-    }
+    void TearDown() override {}
 
     void CheckCyclesCount() const noexcept {
         EXPECT_EQ(cyclesPassed, cyclesExpected);

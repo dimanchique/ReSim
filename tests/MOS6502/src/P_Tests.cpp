@@ -50,7 +50,9 @@ TEST_F(MOS6502_PFixture, PHP_IMPL_CanPushStatusRegister) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(mem[cpu.StackPointerToAddress()], 0x42);
+    // PHP pushes B=1 and the unused bit 5=1, regardless of the stored value.
+    EXPECT_EQ(mem[cpu.StackPointerToAddress()],
+              0x42 | MOS6502_Status_B | MOS6502_Status_UNUSED);
     CheckCyclesCount();
 }
 
@@ -69,7 +71,8 @@ TEST_F(MOS6502_PFixture, PHP_IMPL_CanPushAndPullAccumulator) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.A, 0x42);
+    // PLA reads the byte pushed by PHP, which includes B and bit 5.
+    EXPECT_EQ(cpu.A, 0x42 | MOS6502_Status_B | MOS6502_Status_UNUSED);
     EXPECT_EQ(cpu.Status.Value, 0x00);
     CheckCyclesCount();
 }

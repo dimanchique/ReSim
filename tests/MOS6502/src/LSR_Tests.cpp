@@ -99,7 +99,7 @@ TEST_F(MOS6502_LSRFixture, LSR_ACC_CanShiftRight) {
 
 TEST_F(MOS6502_LSRFixture, LSR_ACC_CanAffectZeroFlag) {
     LSR_ACC_CanShiftRight(0x01);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_LSRFixture, LSR_ZP_CanShiftRight) {
@@ -108,7 +108,7 @@ TEST_F(MOS6502_LSRFixture, LSR_ZP_CanShiftRight) {
 
 TEST_F(MOS6502_LSRFixture, LSR_ZP_CanAffectZeroFlag) {
     LSR_ZP_CanShiftRight(0x01);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_LSRFixture, LSR_ZPX_CanShiftRight) {
@@ -117,7 +117,7 @@ TEST_F(MOS6502_LSRFixture, LSR_ZPX_CanShiftRight) {
 
 TEST_F(MOS6502_LSRFixture, LSR_ZPX_CanAffectZeroFlag) {
     LSR_ZPX_CanShiftRight(0x01);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_LSRFixture, LSR_ABS_CanShiftRight) {
@@ -126,7 +126,7 @@ TEST_F(MOS6502_LSRFixture, LSR_ABS_CanShiftRight) {
 
 TEST_F(MOS6502_LSRFixture, LSR_ABS_CanAffectZeroFlag) {
     LSR_ABS_CanShiftRight(0x01);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_LSRFixture, LSR_ABSX_CanShiftRight) {
@@ -137,5 +137,5 @@ TEST_F(MOS6502_LSRFixture, LSR_ABSX_CanShiftRight) {
 TEST_F(MOS6502_LSRFixture, LSR_ABSX_CanAffectZeroFlag) {
     cpu.X = 0x05;
     LSR_ABS_CanShiftRight(LSR_ABSX, 0x01, cpu.X);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }

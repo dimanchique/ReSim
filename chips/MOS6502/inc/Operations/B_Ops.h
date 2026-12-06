@@ -28,7 +28,7 @@ FORCE_INLINE void PerformB(MOS6502 &cpu, const BYTE checkFlag, const bool expect
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BCC_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.C, false);
+    PerformB(cpu, cpu.Status.C(), false);
 }
 
 /**
@@ -39,7 +39,7 @@ void MOS6502_BCC_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BCS_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.C, true);
+    PerformB(cpu, cpu.Status.C(), true);
 }
 
 /**
@@ -50,7 +50,7 @@ void MOS6502_BCS_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BEQ_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.Z, true);
+    PerformB(cpu, cpu.Status.Z(), true);
 }
 
 /**
@@ -61,7 +61,7 @@ void MOS6502_BEQ_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BNE_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.Z, false);
+    PerformB(cpu, cpu.Status.Z(), false);
 }
 
 /**
@@ -72,7 +72,7 @@ void MOS6502_BNE_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BMI_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.N, true);
+    PerformB(cpu, cpu.Status.N(), true);
 }
 
 /**
@@ -83,7 +83,7 @@ void MOS6502_BMI_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BPL_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.N, false);
+    PerformB(cpu, cpu.Status.N(), false);
 }
 
 /**
@@ -94,7 +94,7 @@ void MOS6502_BPL_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BVC_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.V, false);
+    PerformB(cpu, cpu.Status.V(), false);
 }
 
 /**
@@ -105,5 +105,5 @@ void MOS6502_BVC_REL(MOS6502 &cpu) {
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_BVS_REL(MOS6502 &cpu) {
-    PerformB(cpu, cpu.Status.V, true);
+    PerformB(cpu, cpu.Status.V(), true);
 }

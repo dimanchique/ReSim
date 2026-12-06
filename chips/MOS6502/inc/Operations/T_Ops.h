@@ -12,7 +12,7 @@
 FORCE_INLINE void PerformT(const BYTE sourceRegister, BYTE &destinationRegister, MOS6502 &cpu) {
     destinationRegister = sourceRegister;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(destinationRegister, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(destinationRegister);
 }
 
 /**
@@ -79,9 +79,11 @@ void MOS6502_TSX_IMPL(MOS6502 &cpu) {
  * @brief Transfer X to Stack Pointer
  * @addressing Implied
  * @details Copies the current contents of the X register into the stack register.
+ * @note Unlike TSX, TXS does not affect the N/Z flags.
  * @short S = X
  * @param cpu MOS6502 struct instance.
  */
 void MOS6502_TXS_IMPL(MOS6502 &cpu) {
-    PerformT(cpu.X, cpu.SP, cpu);
+    cpu.SP = cpu.X;
+    ++cpu.cycles;
 }

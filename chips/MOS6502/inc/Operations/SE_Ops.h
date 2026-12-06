@@ -8,7 +8,7 @@
  * @param statusFlag Status flag to set.
  */
 FORCE_INLINE void GenericSE(MOS6502 &cpu, const BYTE statusFlag) {
-    cpu.Status.Value |= statusFlag;
+    cpu.Status.SetBits(statusFlag);
     ++cpu.cycles;
 }
 

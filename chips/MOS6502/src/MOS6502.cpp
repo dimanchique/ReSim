@@ -4,14 +4,83 @@
 void MOS6502::Reset() noexcept {
     SP = 0xFF;
 
-    Status.Value = 0;
+    Status.Value = MOS6502_Status_I;
     A = X = Y = 0;
     cycles = 0;
+
+    if (bus)
+        PC = static_cast<WORD>(bus->Read(0xFFFC) | (bus->Read(0xFFFD) << 8));
+
+    irqLine = false;
+    nmiLine = false;
+    nmiPending = false;
+    trapRequested = false;
+    stop_requested = false;
 }
 
 StepResult MOS6502::Step() {
+    // A host-requested trap is checked before the opcode fetch, so PC and
+    // cycles describe the instruction that was *not* executed.
+    if (trapRequested) {
+        trapRequested = false;
+        if (trapHandler)
+            trapHandler(*this);
+        return StepResult::Trap;
+    }
+
+    if (ServicePendingInterrupt())
+        return StepResult::Ok;
+
     const BYTE opCode = FetchByte();
     return DecodeInstruction(opCode, *this);
+}
+
+void MOS6502::PushInterruptFrame(const WORD returnPC, const bool isBrk) {
+    const BYTE pushedStatus = static_cast<BYTE>(
+        (Status.Value & ~MOS6502_Status_B) |
+        MOS6502_Status_UNUSED |
+        (isBrk ? MOS6502_Status_B : 0));
+
+    bus->Write(StackPointerToAddress(), static_cast<BYTE>(returnPC >> 8));
+    --SP;
+    bus->Write(StackPointerToAddress(), static_cast<BYTE>(returnPC));
+    --SP;
+    bus->Write(StackPointerToAddress(), pushedStatus);
+    --SP;
+}
+
+WORD MOS6502::ReadVector(const WORD address) const {
+    return static_cast<WORD>(
+        bus->Read(address) | (bus->Read(static_cast<WORD>(address + 1)) << 8));
+}
+
+void MOS6502::TakeInterrupt(const WORD vector) {
+    PushInterruptFrame(PC, false);
+    PC = ReadVector(vector);
+    Status.I(true);
+    cycles += 7;
+}
+
+void MOS6502::TakeBrk() {
+    PushInterruptFrame(static_cast<WORD>(PC + 1), true);
+    PC = ReadVector(0xFFFE);
+    Status.I(true);
+    cycles += 6;  // the BRK opcode fetch already cost one cycle
+}
+
+bool MOS6502::ServicePendingInterrupt() {
+    if (nmiPending) {
+        nmiPending = false;
+        TakeInterrupt(0xFFFA);
+        return true;
+    }
+
+    if (irqLine && !Status.I()) {
+        TakeInterrupt(0xFFFE);
+        return true;
+    }
+
+    return false;
 }
 
 U32 MOS6502::RunImpl(const RunMode mode) {
@@ -27,7 +96,15 @@ U32 MOS6502::RunImpl(const RunMode mode) {
         const StepResult result = Step();
         total_cycles += cycles;
 
+        // Trap is a host breakpoint: no opcode was fetched, so PC/cycles must
+        // be left exactly as they were.
+        if (result == StepResult::Trap)
+            break;
+
         if (result != StepResult::Ok) {
+            // InvalidOpcode and the RTS sentinel both fetched one byte that
+            // was not executed. Keep the historical Run() contract: refund
+            // that fetch and rewind PC so the caller sees the stopping opcode.
             if (total_cycles > 0)
                 --total_cycles;
             --PC;
@@ -40,6 +117,7 @@ U32 MOS6502::RunImpl(const RunMode mode) {
         if (paced)
             Pace(cycles);
     }
+
     return total_cycles;
 }
 

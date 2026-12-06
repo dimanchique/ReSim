@@ -16,43 +16,7 @@ FORCE_INLINE void PerformINC(MOS6502 &cpu, const MOS6502_AddressingMode addressi
     memoryValue++;
     ++cpu.cycles;
     cpu.WriteByte(memoryValue, address);
-    cpu.Status.UpdateStatusByValue(memoryValue, MOS6502_Status_Z | MOS6502_Status_N);
-}
-
-/**
- * @brief Increment Memory
- * @addressing Zero Page
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_INC_ZP(MOS6502 &cpu) {
-    PerformINC(cpu, MOS6502_AddressingMode::ZeroPage);
-}
-
-/**
- * @brief Increment Memory
- * @addressing Zero Page,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_INC_ZPX(MOS6502 &cpu) {
-    PerformINC(cpu, MOS6502_AddressingMode::ZeroPage_X);
-}
-
-/**
- * @brief Increment Memory
- * @addressing Absolute
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_INC_ABS(MOS6502 &cpu) {
-    PerformINC(cpu, MOS6502_AddressingMode::Absolute);
-}
-
-/**
- * @brief Increment Memory
- * @addressing Absolute,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_INC_ABSX(MOS6502 &cpu) {
-    PerformINC(cpu, MOS6502_AddressingMode::Absolute_X, false);
+    cpu.Status.UpdateZN(memoryValue);
 }
 
 /**
@@ -64,7 +28,7 @@ void MOS6502_INC_ABSX(MOS6502 &cpu) {
 void MOS6502_INX_IMPL(MOS6502 &cpu) {
     cpu.X++;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(cpu.X, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(cpu.X);
 }
 
 /**
@@ -76,5 +40,5 @@ void MOS6502_INX_IMPL(MOS6502 &cpu) {
 void MOS6502_INY_IMPL(MOS6502 &cpu) {
     cpu.Y++;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(cpu.Y, MOS6502_Status_Z | MOS6502_Status_N);
+    cpu.Status.UpdateZN(cpu.Y);
 }

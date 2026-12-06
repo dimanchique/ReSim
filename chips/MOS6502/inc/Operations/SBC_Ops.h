@@ -13,81 +13,28 @@
 FORCE_INLINE void PerformSBC(MOS6502 &cpu, const MOS6502_AddressingMode addressing) {
     const BYTE value = cpu.GetAddressingModeValue(addressing);
     const BYTE originalValue = cpu.A;
-    const WORD subRes = cpu.A - value - (1 - cpu.Status.C);
-    cpu.A = subRes;
-    cpu.Status.UpdateStatusByValue(cpu.A, MOS6502_Status_Z | MOS6502_Status_N);
-    cpu.Status.C = subRes <= 0xFF;
-    cpu.Status.V = ((originalValue ^ value) & (originalValue ^ cpu.A) & MOS6502_Status_N) != 0;
-}
+    const int borrow = cpu.Status.C() ? 0 : 1;
 
-/**
- * @brief Subtract with Carry
- * @addressing Immediate
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_IM(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Immediate);
-}
+    if (cpu.Status.D()) {
+        // Binary-coded decimal subtract. Correct the low nibble first, then
+        // the high nibble; C is cleared when a borrow was needed.
+        int adjusted = static_cast<int>(originalValue) - value - borrow;
+        if (((originalValue & 0x0F) - borrow - (value & 0x0F)) < 0)
+            adjusted -= 0x06;
+        if (adjusted < 0)
+            adjusted -= 0x60;
 
-/**
- * @brief Subtract with Carry
- * @addressing Zero Page
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_ZP(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::ZeroPage);
-}
+        const BYTE result = static_cast<BYTE>(adjusted);
+        cpu.A = result;
+        cpu.Status.UpdateZN(result);
+        cpu.Status.C(adjusted >= 0);
+        cpu.Status.V(((originalValue ^ value) & (originalValue ^ result) & MOS6502_Status_N) != 0);
+        return;
+    }
 
-/**
- * @brief Subtract with Carry
- * @addressing Zero Page,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_ZPX(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::ZeroPage_X);
-}
-
-/**
- * @brief Subtract with Carry
- * @addressing Absolute
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_ABS(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Absolute);
-}
-
-/**
- * @brief Subtract with Carry
- * @addressing Absolute,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_ABSX(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Absolute_X);
-}
-
-/**
- * @brief Subtract with Carry
- * @addressing Absolute,Y
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_ABSY(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Absolute_Y);
-}
-
-/**
- * @brief Subtract with Carry
- * @addressing (Indirect,X)
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_INDX(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Indirect_X);
-}
-
-/**
- * @brief Subtract with Carry
- * @addressing (Indirect),Y
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_SBC_INDY(MOS6502 &cpu) {
-    PerformSBC(cpu, MOS6502_AddressingMode::Indirect_Y);
+    const WORD subRes = static_cast<WORD>(originalValue) - value - borrow;
+    cpu.A = static_cast<BYTE>(subRes);
+    cpu.Status.UpdateZN(cpu.A);
+    cpu.Status.C(subRes <= 0xFF);
+    cpu.Status.V(((originalValue ^ value) & (originalValue ^ cpu.A) & MOS6502_Status_N) != 0);
 }

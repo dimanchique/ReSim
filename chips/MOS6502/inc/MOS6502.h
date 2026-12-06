@@ -1,18 +1,30 @@
 #pragma once
 
+#include <cassert>
+
 #include "compute.h"
 #include "core/compilers_macro.h"
 #include "MOS6502_Status.h"
 #include "MOS6502_AddressingMode.h"
 #include "core/macro.h"
 
-#define PAGE_SIZE 0xFF /**< MOS6502 default page size */
-#define IsPageCrossed(src, dst) (((src) ^ (dst)) >= PAGE_SIZE) /**< Memory page is crossed when it bounds PAGE_SIZE */
+/**
+ * @brief Check whether two addresses belong to different 256-byte pages.
+ * @details A page is 256 bytes, so only a change in the upper address byte
+ * counts as a crossing. Comparing the XOR against 0xFF is not enough: a
+ * same-page pair such as 0x12FF/0x1200 also has XOR 0x00FF.
+ * @param src First address.
+ * @param dst Second address.
+ * @return True if the upper address byte differs.
+ */
+[[nodiscard]] constexpr bool IsPageCrossed(const WORD src, const WORD dst) noexcept {
+    return ((src ^ dst) & 0xFF00) != 0;
+}
 
 /**
  * @class MOS6502
  * @brief MOS6502 CPU implementation
- * @details MOS6502 (Launch: 1975) is an 8-bit microprocessor with 55 supported instructions and 8 addressing modes.
+ * @details MOS6502 (Launch: 1975) is an 8-bit microprocessor with 56 documented instructions and 13 addressing modes.
  * Registers:
  * - Program Counter register (PC)
  * - Stack Pointer register (SP)
@@ -35,9 +47,70 @@ public:
     void Reset() noexcept override;
 
     U32 RunImpl(RunMode mode) override;
-    double DefaultClockHz() const override;
+    [[nodiscard]] double DefaultClockHz() const override;
 
+    /**
+     * @brief Execute one instruction or service a pending interrupt.
+     * @return Ok on success, InvalidOpcode for an unimplemented opcode,
+     * Trap for a host-requested trap, or Stopped for the RTS sentinel.
+     */
     StepResult Step() override;
+
+    /** @name Interrupt lines
+     *  IRQ is level-sensitive and masked by the I flag. NMI is edge-triggered
+     *  and is serviced regardless of I. Assert/Clear correspond to the
+     *  active-low hardware pins; the emulator stores the logical state.
+     *  @{
+     */
+    void AssertIRQ() noexcept { irqLine = true; }
+    void ClearIRQ() noexcept { irqLine = false; }
+
+    void AssertNMI() noexcept {
+        if (!nmiLine)
+            nmiPending = true;  // NMI is triggered by a falling edge
+        nmiLine = true;
+    }
+
+    void ClearNMI() noexcept { nmiLine = false; }
+
+    [[nodiscard]] bool IsIRQPending() const noexcept { return irqLine && !Status.I(); }
+    [[nodiscard]] bool IsNMIPending() const noexcept { return nmiPending; }
+    /** @} */
+
+    using InvalidOpcodeHandler = void (*)(MOS6502 &, BYTE);
+    using TrapHandler = void (*)(MOS6502 &);
+
+    /** @name Host error hooks
+     *  Called from the cold path only when an invalid opcode is decoded or a
+     *  host-requested trap is taken.
+     *  @{
+     */
+    void SetInvalidOpcodeHandler(const InvalidOpcodeHandler handler) noexcept {
+        invalidOpcodeHandler = handler;
+    }
+
+    void SetTrapHandler(const TrapHandler handler) noexcept {
+        trapHandler = handler;
+    }
+
+    void RequestTrap() noexcept { trapRequested = true; }
+    /** @} */
+
+    /**
+     * @brief Invoke the invalid-opcode handler, if installed.
+     * @param opcode Opcode that could not be decoded.
+     */
+    void NotifyInvalidOpcode(const BYTE opcode) noexcept {
+        if (invalidOpcodeHandler)
+            invalidOpcodeHandler(*this, opcode);
+    }
+
+    /**
+     * @brief Execute the BRK sequence.
+     * @details Pushes PC+1 (skipping the signature byte), sets B in the
+     * pushed status, loads the IRQ/BRK vector and sets the I flag.
+     */
+    void TakeBrk();
 
     /**
      * @brief Fetch byte from a bus using address PC points to.
@@ -124,7 +197,7 @@ public:
 
     /**
      * @brief Pop an address from stack.
-     * @note Increments cycles count by 2. Increments the Stack Pointer by 2.
+     * @note Increments cycles count by 4. Increments the Stack Pointer by 2.
      * @see PopWordFromStack
      * @return Popped address.
      */
@@ -138,7 +211,11 @@ public:
      * @see WriteByte
      */
     FORCE_INLINE void PushStatusToStack() {
-        WriteByte(Status.Value, StackPointerToAddress());
+        // PHP/BRK push B=1 and the unused bit 5 as 1. B is not a real
+        // register bit, so it is forced here instead of stored in Status.
+        const BYTE pushedStatus = static_cast<BYTE>(
+            Status.Value | MOS6502_Status_UNUSED | MOS6502_Status_B);
+        WriteByte(pushedStatus, StackPointerToAddress());
         SP--;
         ++cycles;
     }
@@ -151,7 +228,11 @@ public:
     FORCE_INLINE void PopStatusFromStack() {
         SP++;
         ++cycles;
-        Status.Value = ReadByte(StackPointerToAddress());
+        // B and the unused bit 5 are not real status bits; ignore whatever
+        // was left in the stack frame.
+        Status.Value = static_cast<BYTE>(
+            ReadByte(StackPointerToAddress()) &
+            ~(MOS6502_Status_B | MOS6502_Status_UNUSED));
         ++cycles;
     }
 
@@ -206,8 +287,8 @@ public:
     }
 
     /**
-     * @brief Convert Stack Pointer register to address.
-     * @return Converted address.
+     * @brief Convert Stack Pointer register to a full 16-bit stack address.
+     * @return 0x0100 + SP.
      */
     [[nodiscard]] FORCE_INLINE WORD StackPointerToAddress() const noexcept {
         return 0x100 + SP;
@@ -260,8 +341,14 @@ public:
                 return GetIndXAddress();
             case MOS6502_AddressingMode::Indirect_Y:
                 return GetIndYAddress(shouldCheckPageCross);
+            case MOS6502_AddressingMode::Accumulator:
+                // Accumulator operations are handled directly by OpASL/OpLSR/
+                // OpROL/OpROR and never ask for a memory address.
+                assert(false && "accumulator has no memory address");
+                return 0;
         }
-        RESIM_THROW;
+        assert(false && "unreachable addressing mode");
+        return 0;
     }
 
     /**
@@ -277,6 +364,33 @@ public:
     }
 
 private:
+
+    /**
+     * @brief Push the interrupt frame: PCH, PCL, status.
+     * @param returnPC Address placed in the frame (PC or PC+1 for BRK).
+     * @param isBrk Whether the B flag is set in the pushed status.
+     * @note This helper performs raw bus writes; the caller accounts for the
+     * interrupt-sequence cycles explicitly.
+     */
+    void PushInterruptFrame(WORD returnPC, bool isBrk);
+
+    /**
+     * @brief Service an IRQ/NMI: push the frame, load the vector, set I.
+     * @param vector $FFFE for IRQ/BRK, $FFFA for NMI.
+     * @note Adds the 7 cycles of the hardware interrupt sequence.
+     */
+    void TakeInterrupt(WORD vector);
+
+    /**
+     * @brief Service a pending NMI or an unmasked IRQ, if any.
+     * @return True if an interrupt was serviced instead of an opcode fetch.
+     */
+    bool ServicePendingInterrupt();
+
+    /**
+     * @brief Read a little-endian vector without charging bus cycles.
+     */
+    [[nodiscard]] WORD ReadVector(WORD address) const;
 
     /**
      * @brief Get Indexed ZeroPage addressing mode address (Generic).
@@ -297,13 +411,15 @@ private:
     /**
      * @brief Get Indexed Absolute addressing mode address (Generic).
      * @note Fetch word. Add offset to fetched word to get effective address.
-     * @attention Increments cycles count by 2. Increments PC by 2.
-     * Extra cycles count increment if a page cross is detected.
-     * Extra cycles is not applied for ASL/DEC/INC/LSR/ROR/ROL/STA.
+     * @attention FetchWord costs 2 cycles. If shouldCheckPageCross is true,
+     * one extra cycle is added only when the effective address crosses a page.
+     * Operations whose base timing already includes that cycle pass
+     * shouldCheckPageCross=false, in which case the extra cycle is always added.
      * @addressing Absolute,X
      * Absolute,Y
      * @see FetchWord
      * @param offsetValue Address offset value.
+     * @param shouldCheckPageCross Whether to add the page-cross cycle conditionally.
      * @return Absolute Indexed address.
      */
     FORCE_INLINE WORD GetAbsIndexedAddress(const BYTE offsetValue, bool shouldCheckPageCross = true) {
@@ -317,36 +433,51 @@ private:
     }
 
     /**
+     * @brief Read a little-endian word from the zero page.
+     * @details The pointer wraps inside the zero page: a pointer at $FF reads
+     * its high byte from $00, not $0100.
+     * @param address Zero-page address of the low byte.
+     * @return Little-endian word.
+     */
+    FORCE_INLINE WORD ReadWordZeroPage(const BYTE address) {
+        const BYTE low = ReadByte(address);
+        const BYTE high = ReadByte(static_cast<BYTE>(address + 1));
+        return static_cast<WORD>(low | (high << 8));
+    }
+
+    /**
      * @brief Get (Indirect,X) addressing mode address.
      * @details Fetch byte. Add X to the fetched value.
      * Read word using this value to get (Indirect,X) address.
-     * @attention Increments cycles count by 4. Increments PC.
+     * @attention Increments cycles count by 4. Increments PC by 1.
      * @addressing (Indirect,X)
      * @see FetchByte
-     * @see ReadWord
+     * @see ReadWordZeroPage
      * @return (Indirect,X) address.
      */
     FORCE_INLINE WORD GetIndXAddress() {
         const BYTE baseAddress = FetchByte() + X;
         ++cycles;
-        return ReadWord(baseAddress);
+        return ReadWordZeroPage(baseAddress);
     }
 
     /**
      * @brief Get (Indirect),Y addressing mode address.
      * @details Fetch byte. Read word using fetched byte to get effective address.
      * Add Y to the effective address to get (Indirect),Y address.
-     * @attention Increments cycles count by 3. Increments PC.
-     * Extra cycles count increment if a page cross is detected.
-     * Extra cycles is not applied for EOR/STA instructions
+     * @attention FetchByte and the zero-page pointer read cost 3 cycles.
+     * If shouldCheckPageCross is true, one extra cycle is added when the
+     * effective address crosses a page. STA passes false because its base
+     * timing already includes that cycle.
      * @addressing (Indirect),Y
      * @see FetchByte
-     * @see ReadWord
+     * @see ReadWordZeroPage
+     * @param shouldCheckPageCross Whether to add the page-cross cycle.
      * @return (Indirect),Y address.
      */
     FORCE_INLINE WORD GetIndYAddress(bool shouldCheckPageCross = true) {
         const BYTE baseAddressPtr = FetchByte();
-        const WORD baseAddress = ReadWord(baseAddressPtr);
+        const WORD baseAddress = ReadWordZeroPage(baseAddressPtr);
         const WORD effectiveAddress = baseAddress + Y;
         if (shouldCheckPageCross && IsPageCrossed(effectiveAddress, baseAddress))
             ++cycles;
@@ -354,4 +485,14 @@ private:
     }
 
 /** @} */ // end of addressing
+
+    // Interrupt line state. IRQ is level-sensitive; NMI is latched on a
+    // falling edge and is independent of the I flag.
+    bool irqLine = false;
+    bool nmiLine = false;
+    bool nmiPending = false;
+
+    InvalidOpcodeHandler invalidOpcodeHandler = nullptr;
+    TrapHandler trapHandler = nullptr;
+    bool trapRequested = false;
 };

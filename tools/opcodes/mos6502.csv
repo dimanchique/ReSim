@@ -1,0 +1,152 @@
+opcode,mnemonic,mode,bytes,base_cycles,page_cross,branch_taken,description
+0x69,ADC,Immediate,2,2,0,0,Add with Carry
+0x65,ADC,ZeroPage,2,3,0,0,Add with Carry
+0x75,ADC,ZeroPage_X,2,4,0,0,Add with Carry
+0x6D,ADC,Absolute,3,4,0,0,Add with Carry
+0x7D,ADC,Absolute_X,3,4,1,0,Add with Carry
+0x79,ADC,Absolute_Y,3,4,1,0,Add with Carry
+0x61,ADC,Indirect_X,2,6,0,0,Add with Carry
+0x71,ADC,Indirect_Y,2,5,1,0,Add with Carry
+0x29,AND,Immediate,2,2,0,0,Logical AND
+0x25,AND,ZeroPage,2,3,0,0,Logical AND
+0x35,AND,ZeroPage_X,2,4,0,0,Logical AND
+0x2D,AND,Absolute,3,4,0,0,Logical AND
+0x3D,AND,Absolute_X,3,4,1,0,Logical AND
+0x39,AND,Absolute_Y,3,4,1,0,Logical AND
+0x21,AND,Indirect_X,2,6,0,0,Logical AND
+0x31,AND,Indirect_Y,2,5,1,0,Logical AND
+0x0A,ASL,Accumulator,1,2,0,0,Arithmetic Shift Left
+0x06,ASL,ZeroPage,2,5,0,0,Arithmetic Shift Left
+0x16,ASL,ZeroPage_X,2,6,0,0,Arithmetic Shift Left
+0x0E,ASL,Absolute,3,6,0,0,Arithmetic Shift Left
+0x1E,ASL,Absolute_X,3,7,0,0,Arithmetic Shift Left
+0x4A,LSR,Accumulator,1,2,0,0,Logical Shift Right
+0x46,LSR,ZeroPage,2,5,0,0,Logical Shift Right
+0x56,LSR,ZeroPage_X,2,6,0,0,Logical Shift Right
+0x4E,LSR,Absolute,3,6,0,0,Logical Shift Right
+0x5E,LSR,Absolute_X,3,7,0,0,Logical Shift Right
+0x24,BIT,ZeroPage,2,3,0,0,Bit Test
+0x2C,BIT,Absolute,3,4,0,0,Bit Test
+0x90,BCC,Relative,2,2,1,1,Branch if Carry Clear
+0xB0,BCS,Relative,2,2,1,1,Branch if Carry Set
+0xF0,BEQ,Relative,2,2,1,1,Branch if Equal
+0x30,BMI,Relative,2,2,1,1,Branch if Minus
+0xD0,BNE,Relative,2,2,1,1,Branch if Not Equal
+0x10,BPL,Relative,2,2,1,1,Branch if Positive
+0x50,BVC,Relative,2,2,1,1,Branch if Overflow Clear
+0x70,BVS,Relative,2,2,1,1,Branch if Overflow Set
+0x00,BRK,Implied,1,7,0,0,Force Interrupt
+0x18,CLC,Implied,1,2,0,0,Clear Carry Flag
+0xD8,CLD,Implied,1,2,0,0,Clear Decimal Mode
+0x58,CLI,Implied,1,2,0,0,Clear Interrupt Disable
+0xB8,CLV,Implied,1,2,0,0,Clear Overflow Flag
+0xC9,CMP,Immediate,2,2,0,0,Compare
+0xC5,CMP,ZeroPage,2,3,0,0,Compare
+0xD5,CMP,ZeroPage_X,2,4,0,0,Compare
+0xCD,CMP,Absolute,3,4,0,0,Compare
+0xDD,CMP,Absolute_X,3,4,1,0,Compare
+0xD9,CMP,Absolute_Y,3,4,1,0,Compare
+0xC1,CMP,Indirect_X,2,6,0,0,Compare
+0xD1,CMP,Indirect_Y,2,5,1,0,Compare
+0xE0,CPX,Immediate,2,2,0,0,Compare X Register
+0xE4,CPX,ZeroPage,2,3,0,0,Compare X Register
+0xEC,CPX,Absolute,3,4,0,0,Compare X Register
+0xC0,CPY,Immediate,2,2,0,0,Compare Y Register
+0xC4,CPY,ZeroPage,2,3,0,0,Compare Y Register
+0xCC,CPY,Absolute,3,4,0,0,Compare Y Register
+0xC6,DEC,ZeroPage,2,5,0,0,Decrement Memory
+0xD6,DEC,ZeroPage_X,2,6,0,0,Decrement Memory
+0xCE,DEC,Absolute,3,6,0,0,Decrement Memory
+0xDE,DEC,Absolute_X,3,7,0,0,Decrement Memory
+0xCA,DEX,Implied,1,2,0,0,Decrement X Register
+0x88,DEY,Implied,1,2,0,0,Decrement Y Register
+0xE6,INC,ZeroPage,2,5,0,0,Increment Memory
+0xF6,INC,ZeroPage_X,2,6,0,0,Increment Memory
+0xEE,INC,Absolute,3,6,0,0,Increment Memory
+0xFE,INC,Absolute_X,3,7,0,0,Increment Memory
+0xE8,INX,Implied,1,2,0,0,Increment X Register
+0xC8,INY,Implied,1,2,0,0,Increment Y Register
+0x49,EOR,Immediate,2,2,0,0,Exclusive OR
+0x45,EOR,ZeroPage,2,3,0,0,Exclusive OR
+0x55,EOR,ZeroPage_X,2,4,0,0,Exclusive OR
+0x4D,EOR,Absolute,3,4,0,0,Exclusive OR
+0x5D,EOR,Absolute_X,3,4,1,0,Exclusive OR
+0x59,EOR,Absolute_Y,3,4,1,0,Exclusive OR
+0x41,EOR,Indirect_X,2,6,0,0,Exclusive OR
+0x51,EOR,Indirect_Y,2,5,1,0,Exclusive OR
+0x4C,JMP,Absolute,3,3,0,0,Jump
+0x6C,JMP,Indirect,3,5,0,0,Jump
+0x20,JSR,Absolute,3,6,0,0,Jump to Subroutine
+0xA9,LDA,Immediate,2,2,0,0,Load Accumulator
+0xA5,LDA,ZeroPage,2,3,0,0,Load Accumulator
+0xB5,LDA,ZeroPage_X,2,4,0,0,Load Accumulator
+0xAD,LDA,Absolute,3,4,0,0,Load Accumulator
+0xBD,LDA,Absolute_X,3,4,1,0,Load Accumulator
+0xB9,LDA,Absolute_Y,3,4,1,0,Load Accumulator
+0xA1,LDA,Indirect_X,2,6,0,0,Load Accumulator
+0xB1,LDA,Indirect_Y,2,5,1,0,Load Accumulator
+0xA2,LDX,Immediate,2,2,0,0,Load X Register
+0xA6,LDX,ZeroPage,2,3,0,0,Load X Register
+0xB6,LDX,ZeroPage_Y,2,4,0,0,Load X Register
+0xAE,LDX,Absolute,3,4,0,0,Load X Register
+0xBE,LDX,Absolute_Y,3,4,1,0,Load X Register
+0xA0,LDY,Immediate,2,2,0,0,Load Y Register
+0xA4,LDY,ZeroPage,2,3,0,0,Load Y Register
+0xB4,LDY,ZeroPage_X,2,4,0,0,Load Y Register
+0xAC,LDY,Absolute,3,4,0,0,Load Y Register
+0xBC,LDY,Absolute_X,3,4,1,0,Load Y Register
+0xEA,NOP,Implied,1,2,0,0,No Operation
+0x09,ORA,Immediate,2,2,0,0,Logical Inclusive OR
+0x05,ORA,ZeroPage,2,3,0,0,Logical Inclusive OR
+0x15,ORA,ZeroPage_X,2,4,0,0,Logical Inclusive OR
+0x0D,ORA,Absolute,3,4,0,0,Logical Inclusive OR
+0x1D,ORA,Absolute_X,3,4,1,0,Logical Inclusive OR
+0x19,ORA,Absolute_Y,3,4,1,0,Logical Inclusive OR
+0x01,ORA,Indirect_X,2,6,0,0,Logical Inclusive OR
+0x11,ORA,Indirect_Y,2,5,1,0,Logical Inclusive OR
+0x48,PHA,Implied,1,3,0,0,Push Accumulator
+0x08,PHP,Implied,1,3,0,0,Push Processor Status
+0x68,PLA,Implied,1,4,0,0,Pull Accumulator
+0x28,PLP,Implied,1,4,0,0,Pull Processor Status
+0x2A,ROL,Accumulator,1,2,0,0,Rotate Left
+0x26,ROL,ZeroPage,2,5,0,0,Rotate Left
+0x36,ROL,ZeroPage_X,2,6,0,0,Rotate Left
+0x2E,ROL,Absolute,3,6,0,0,Rotate Left
+0x3E,ROL,Absolute_X,3,7,0,0,Rotate Left
+0x6A,ROR,Accumulator,1,2,0,0,Rotate Right
+0x66,ROR,ZeroPage,2,5,0,0,Rotate Right
+0x76,ROR,ZeroPage_X,2,6,0,0,Rotate Right
+0x6E,ROR,Absolute,3,6,0,0,Rotate Right
+0x7E,ROR,Absolute_X,3,7,0,0,Rotate Right
+0x40,RTI,Implied,1,6,0,0,Return from Interrupt
+0x60,RTS,Implied,1,6,0,0,Return from Subroutine
+0xE9,SBC,Immediate,2,2,0,0,Subtract with Carry
+0xE5,SBC,ZeroPage,2,3,0,0,Subtract with Carry
+0xF5,SBC,ZeroPage_X,2,4,0,0,Subtract with Carry
+0xED,SBC,Absolute,3,4,0,0,Subtract with Carry
+0xFD,SBC,Absolute_X,3,4,1,0,Subtract with Carry
+0xF9,SBC,Absolute_Y,3,4,1,0,Subtract with Carry
+0xE1,SBC,Indirect_X,2,6,0,0,Subtract with Carry
+0xF1,SBC,Indirect_Y,2,5,1,0,Subtract with Carry
+0x38,SEC,Implied,1,2,0,0,Set Carry Flag
+0xF8,SED,Implied,1,2,0,0,Set Decimal Flag
+0x78,SEI,Implied,1,2,0,0,Set Interrupt Disable
+0x85,STA,ZeroPage,2,3,0,0,Store Accumulator
+0x95,STA,ZeroPage_X,2,4,0,0,Store Accumulator
+0x8D,STA,Absolute,3,4,0,0,Store Accumulator
+0x9D,STA,Absolute_X,3,5,0,0,Store Accumulator
+0x99,STA,Absolute_Y,3,5,0,0,Store Accumulator
+0x81,STA,Indirect_X,2,6,0,0,Store Accumulator
+0x91,STA,Indirect_Y,2,6,0,0,Store Accumulator
+0x86,STX,ZeroPage,2,3,0,0,Store X Register
+0x96,STX,ZeroPage_Y,2,4,0,0,Store X Register
+0x8E,STX,Absolute,3,4,0,0,Store X Register
+0x84,STY,ZeroPage,2,3,0,0,Store Y Register
+0x94,STY,ZeroPage_X,2,4,0,0,Store Y Register
+0x8C,STY,Absolute,3,4,0,0,Store Y Register
+0xAA,TAX,Implied,1,2,0,0,Transfer Accumulator to X
+0xA8,TAY,Implied,1,2,0,0,Transfer Accumulator to Y
+0xBA,TSX,Implied,1,2,0,0,Transfer Stack Pointer to X
+0x8A,TXA,Implied,1,2,0,0,Transfer X to Accumulator
+0x9A,TXS,Implied,1,2,0,0,Transfer X to Stack Pointer
+0x98,TYA,Implied,1,2,0,0,Transfer Y to Accumulator

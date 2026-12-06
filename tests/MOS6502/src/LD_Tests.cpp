@@ -32,8 +32,8 @@ void MOS6502_LDFixture::LD_IM_CanAffectZeroFlag(MOS6502_OpCodes_Main opcode) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -49,8 +49,8 @@ void MOS6502_LDFixture::LD_IM_CanAffectNegativeFlag(MOS6502_OpCodes_Main opcode)
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -68,8 +68,8 @@ void MOS6502_LDFixture::LD_ZP_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &ta
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -87,8 +87,8 @@ void MOS6502_LDFixture::LD_ZP_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &ta
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -107,8 +107,8 @@ void MOS6502_LDFixture::LD_ABS_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &t
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -120,14 +120,14 @@ void MOS6502_LDFixture::LD_ABS_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &t
     mem[effectiveAddress++] = RTS_IMPL;
     mem[0x4402 + affectingRegister] = 0x37;
 
-    cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.N());
     CheckCyclesCount();
 }

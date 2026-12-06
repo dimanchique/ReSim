@@ -16,8 +16,8 @@ public:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        EXPECT_EQ(cpu.Status.V, (targetValue >> 6) & 1);
-        EXPECT_EQ(cpu.Status.N, (targetValue >> 7) & 1);
+        EXPECT_EQ(cpu.Status.V(), (targetValue >> 6) & 1);
+        EXPECT_EQ(cpu.Status.N(), (targetValue >> 7) & 1);
         CheckCyclesCount();
     }
 
@@ -36,28 +36,28 @@ public:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        EXPECT_EQ(cpu.Status.V, (targetValue >> 6) & 1);
-        EXPECT_EQ(cpu.Status.N, (targetValue >> 7) & 1);
+        EXPECT_EQ(cpu.Status.V(), (targetValue >> 6) & 1);
+        EXPECT_EQ(cpu.Status.N(), (targetValue >> 7) & 1);
         CheckCyclesCount();
     }
 };
 
 TEST_F(MOS6502_BITFixture, BIT_ZP_CanTestmemoryValue) {
     BIT_ZP_CanTestMemoryValue(0x42, 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
+    EXPECT_FALSE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_BITFixture, BIT_ZP_CanAffectZeroValue) {
     BIT_ZP_CanTestMemoryValue(0x42, 0x00);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_BITFixture, BIT_ABS_CanTestmemoryValue) {
     BIT_ABS_CanTestMemoryValue(0x42, 0x42);
-    EXPECT_FALSE(cpu.Status.Z);
+    EXPECT_FALSE(cpu.Status.Z());
 }
 
 TEST_F(MOS6502_BITFixture, BIT_ABS_CanAffectZeroValue) {
     BIT_ABS_CanTestMemoryValue(0x42, 0x00);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }

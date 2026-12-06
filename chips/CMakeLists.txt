@@ -11,7 +11,17 @@ foreach(chipdir ${subdirs})
         message(STATUS "found chipdir: ${chipdir_name}")
         if(EXISTS "${chipdir}/CMakeLists.txt")
             add_subdirectory(${chipdir_name})
-            execute_process(COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/code_gen.py ${chipdir_name})
+            if(chipdir_name STREQUAL "MOS6502")
+                execute_process(
+                    COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/gen_mos6502.py
+                    RESULT_VARIABLE mos6502_codegen_result
+                )
+                if(NOT mos6502_codegen_result EQUAL 0)
+                    message(FATAL_ERROR "MOS6502 code generation failed")
+                endif()
+            else()
+                execute_process(COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/code_gen.py ${chipdir_name})
+            endif()
         else ()
             message(WARNING "${chipdir_name} found but doesn't contain CMakeLists.txt")
         endif()

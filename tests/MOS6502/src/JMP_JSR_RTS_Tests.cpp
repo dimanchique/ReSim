@@ -37,8 +37,8 @@ TEST_F(MOS6502_JSRFixture, JSR_ABS_CanExecuteNextOpCode) {
 
     // then:
     EXPECT_EQ(cpu.A, 0x84);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.N);
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.N());
     CheckCyclesCount();
 }
 
@@ -172,16 +172,19 @@ TEST_F(MOS6502_JMPFixture, JMP_IND_CanJump) {
     CheckCyclesCount();
 }
 
-TEST_F(MOS6502_JMPFixture, BRK_IND_CanGoToInterruptAndGoBack) {
+TEST_F(MOS6502_JMPFixture, BRK_CanGoToInterruptAndGoBack) {
     // given:
     mem[0xFFFE] = 0x00; // Set interrupt vector
     mem[0xFFFF] = 0x80;
-    mem[effectiveAddress++] = BRK_IMPL;
-    mem[effectiveAddress++] = LDA_IM;
-    mem[effectiveAddress++] = 0x80;
-    mem[effectiveAddress++] = RTS_IMPL;
-    mem[0x8000] = RTI_IMPL;
+    mem[effectiveAddress++] = BRK_IMPL; // 0xFF00
+    mem[effectiveAddress++] = 0xEA;     // 0xFF01: BRK signature/padding byte
+    mem[effectiveAddress++] = RTS_IMPL; // 0xFF02: BRK returns here
+    mem[0x8000] = LDA_IM;
+    mem[0x8001] = 0x80;
+    mem[0x8002] = RTI_IMPL;
 
+    // BRK 7 + LDA #$80 2 + RTI 6 = 15; the terminating RTS fetch is reverted
+    // by Run().
     cyclesExpected = 7 + 2 + 6;
 
     // when:

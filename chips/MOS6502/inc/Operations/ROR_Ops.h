@@ -5,6 +5,7 @@
  * @brief Rotate Right Implementation
  * @details Move each of the bits in either A or M one place to the right.
  * Bit 7 is filled with the current value of the carry flag whilst the old bit 0 becomes the new carry flag value.
+ * @short A,C,Z,N = (C<<7)|(A>>1) or M,C,Z,N = (C<<7)|(M>>1)
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
@@ -15,11 +16,11 @@ FORCE_INLINE void PerformROR(MOS6502 &cpu, const MOS6502_AddressingMode addressi
     BYTE memoryValue = cpu.ReadByte(address);
     const bool carry = memoryValue & 1;
     memoryValue >>= 1;
-    memoryValue |= cpu.Status.C << 7;
+    memoryValue |= cpu.Status.C() << 7;
     ++cpu.cycles;
     cpu.WriteByte(memoryValue, address);
-    cpu.Status.UpdateStatusByValue(memoryValue, MOS6502_Status_Z | MOS6502_Status_N);
-    cpu.Status.C = carry;
+    cpu.Status.UpdateZN(memoryValue);
+    cpu.Status.C(carry);
 }
 
 /**
@@ -27,47 +28,11 @@ FORCE_INLINE void PerformROR(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @details Same as PerformROR, but with Accumulator as target.
  * @param cpu MOS6502 struct instance.
  */
-void MOS6502_ROR_ACC(MOS6502 &cpu) {
+FORCE_INLINE void PerformROR_ACC(MOS6502 &cpu) {
     const bool carry = cpu.A & 1;
     cpu.A >>= 1;
-    cpu.A |= cpu.Status.C << 7;
+    cpu.A |= cpu.Status.C() << 7;
     ++cpu.cycles;
-    cpu.Status.UpdateStatusByValue(cpu.A, MOS6502_Status_Z | MOS6502_Status_N);
-    cpu.Status.C = carry;
-}
-
-/**
- * @brief Rotate Right
- * @addressing Zero Page
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ROR_ZP(MOS6502 &cpu) {
-    PerformROR(cpu, MOS6502_AddressingMode::ZeroPage);
-}
-
-/**
- * @brief Rotate Right
- * @addressing Zero Page,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ROR_ZPX(MOS6502 &cpu) {
-    PerformROR(cpu, MOS6502_AddressingMode::ZeroPage_X);
-}
-
-/**
- * @brief Rotate Right
- * @addressing Absolute
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ROR_ABS(MOS6502 &cpu) {
-    PerformROR(cpu, MOS6502_AddressingMode::Absolute);
-}
-
-/**
- * @brief Rotate Right
- * @addressing Absolute,X
- * @param cpu MOS6502 struct instance.
- */
-void MOS6502_ROR_ABSX(MOS6502 &cpu) {
-    PerformROR(cpu, MOS6502_AddressingMode::Absolute_X, false);
+    cpu.Status.UpdateZN(cpu.A);
+    cpu.Status.C(carry);
 }

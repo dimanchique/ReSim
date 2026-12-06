@@ -7,7 +7,7 @@ TEST_F(MOS6502_TYAFixture, TYA_IMPL_CanTransferValue) {
     T_IMPL_CanTransferValue(TYA_IMPL, cpu.Y, cpu.A);
 }
 
-TEST_F(MOS6502_TYAFixture, TAY_IMPL_CanAffectNegativeFlag) {
+TEST_F(MOS6502_TYAFixture, TYA_IMPL_CanAffectNegativeFlag) {
     T_IMPL_CanAffectNegativeFlag(TYA_IMPL, cpu.Y, cpu.A);
 }
 
