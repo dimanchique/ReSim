@@ -21,3 +21,22 @@ TEST_F(I8086_XLAT_Fixture, XLAT) {
     // then:
     EXPECT_EQ(cpu.AL, 0xDD);
 }
+
+// XLAT honours a segment override prefix
+TEST_F(I8086_XLAT_Fixture, XLAT_SegmentOverride) {
+    cpu.DS = 0xF000;
+    cpu.ES = 0x3000;
+    cpu.BX = 0x0040;
+    cpu.AL = 0x0F;
+
+    mem[EFFECTIVE_ADDRESS(0x004F, cpu.DS)] = 0xEE;
+    mem[EFFECTIVE_ADDRESS(0x004F, cpu.ES)] = 0xDD;
+
+    mem[effectiveAddress++] = ES;
+    mem[effectiveAddress++] = XLAT;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cyclesPassed = cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.AL, 0xDD);
+}

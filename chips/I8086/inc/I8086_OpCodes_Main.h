@@ -73,7 +73,8 @@ enum I8086_OpCodes_Main : BYTE {
 //  Group
     GRP1_Eb_Ib = 0x80,
     GRP1_Ev_Iv = 0x81,
-    // GRP1_Eb_Ib = 0x82,   //duplicated 0x80 ???
+    // 0x82 is an undocumented alias of 0x80 on the 8086. It is deliberately
+    // left INVALID_OP; do not add a named enum entry for it here.
     GRP1_Ev_Ib = 0x83,
     GRP2_Eb_1 = 0xD0,
     GRP2_Ev_1 = 0xD1,
@@ -282,6 +283,16 @@ enum I8086_OpCodes_Main : BYTE {
 
 //  Wait While TEST pin not Asserted
     WAIT = 0x9B,
+
+//  8087 escape (coprocessor instruction, no 8087 present -> consume ModRM only)
+    ESC_D8 = 0xD8,
+    ESC_D9 = 0xD9,
+    ESC_DA = 0xDA,
+    ESC_DB = 0xDB,
+    ESC_DC = 0xDC,
+    ESC_DD = 0xDD,
+    ESC_DE = 0xDE,
+    ESC_DF = 0xDF,
 
 //  Exchange
     XCHG_Gb_Eb = 0x86,

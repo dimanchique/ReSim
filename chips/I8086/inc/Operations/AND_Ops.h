@@ -13,8 +13,8 @@ void PerformAND(I8086 &cpu, InstructionResult<T> &result) {
 }
 
 template<typename T>
-void I8086_EGx_EGx_AND(I8086 &cpu) {
-    I8086_EGx_EGx<T>(cpu, &PerformAND, InstructionDirection::MemReg_Reg, RightToLeft);
+void I8086_EGx_EGx_AND(I8086 &cpu, const InstructionDirection direction = InstructionDirection::MemReg_Reg) {
+    I8086_EGx_EGx<T>(cpu, &PerformAND, direction, RightToLeft);
 }
 
 //  Mem8 <-- Mem8 AND Reg8
@@ -30,13 +30,13 @@ void I8086_AND_Ev_Gv(BYTE, I8086 &cpu) {
 //  Reg8 <-- Reg8 AND Reg8
 //  Reg8 <-- Reg8 AND Mem8
 void I8086_AND_Gb_Eb(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_AND<BYTE>(cpu);
+    I8086_EGx_EGx_AND<BYTE>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  Reg16 <-- Reg16 AND Reg16
 //  Reg16 <-- Reg16 AND Mem16
 void I8086_AND_Gv_Ev(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_AND<WORD>(cpu);
+    I8086_EGx_EGx_AND<WORD>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  AL <-- AL AND Immediate8

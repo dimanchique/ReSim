@@ -98,11 +98,10 @@ TEST_F(I8086_MOV_Ex_Ix_Fixture, MOV_AX_Iv) {
     WORD initialValue = 0x60;
     cpu.AX = initialValue;
 
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0xCCDA;
 
-    TestImmediateInstruction<WORD>(MOV_Ev_Iv, modReg, memValue, 16);
+    TestImmediateInstruction<WORD>(MOV_Ev_Iv, modReg, memValue);
 
     EXPECT_EQ(cpu.AX, memValue);
 }
@@ -118,11 +117,10 @@ TEST_F(I8086_MOV_Ex_Ix_Fixture, MOV_DX_Iv) {
     WORD initialValue = 0x60;
     cpu.DX = initialValue;
 
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0xCCDA;
 
-    TestImmediateInstruction<WORD>(MOV_Ev_Iv, modReg, memValue, 16);
+    TestImmediateInstruction<WORD>(MOV_Ev_Iv, modReg, memValue);
 
     EXPECT_EQ(cpu.DX, memValue);
 }

@@ -52,7 +52,7 @@ TEST_F(I8086_XCHG_Fixture, XCHG_Gv_Ev_AX_BX) {
     const BYTE leftReg = wAX;
     const BYTE rightReg = wBX;
 
-    TestRegRegInstruction<WORD>(&leftReg, &rightReg, XCHG_Gv_Ev, 16);
+    TestRegRegInstruction<WORD>(&leftReg, &rightReg, XCHG_Gv_Ev);
     EXPECT_EQ(cpu.AX, value2);
     EXPECT_EQ(cpu.BX, value1);
 }
@@ -65,7 +65,7 @@ TEST_F(I8086_XCHG_Fixture, XCHG_Gb_Eb_BL_BX) {
     const BYTE leftReg = bBL;
     const BYTE rightReg = bDL;
 
-    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, XCHG_Gb_Eb, 16);
+    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, XCHG_Gb_Eb);
     EXPECT_EQ(cpu.BL, value2);
     EXPECT_EQ(cpu.DL, value1);
 }
@@ -86,10 +86,9 @@ TEST_F(I8086_XCHG_Fixture, XCHG_Gv_Ev_BX_Addressed_AX) {
     cpu.DH = refValue;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
-    cyclesExpected = 16 + 5;
 
     const DWORD memAddress = cpu.BX + (cpu.DS << 4);
-    TestMemRegInstruction(memAddress, memValue, XCHG_Gb_Eb, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, XCHG_Gb_Eb, modReg);
 
     WORD result = mem[memAddress];
     EXPECT_EQ(result, refValue);
@@ -114,10 +113,9 @@ TEST_F(I8086_XCHG_Fixture, OR_Gv_Ev_BXSI_Addressed_WithDisp_AX) {
     cpu.BX = 0x8000;
     cpu.SI = 0x1000;
     cpu.DS = 0x2000;
-    cyclesExpected = 16 + 11;
 
     const DWORD memAddress = cpu.BX + cpu.SI + modReg.leftOp.memData.dispValue + (cpu.DS << 4);
-    TestMemRegInstruction(memAddress, memValue, XCHG_Gv_Ev, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, XCHG_Gv_Ev, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);

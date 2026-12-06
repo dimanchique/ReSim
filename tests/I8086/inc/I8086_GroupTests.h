@@ -5,8 +5,10 @@ class I8086_GroupFixture : public I8086_TestFixture {
 public:
 
     template<typename T>
-    void TestMemoryInstruction(DWORD memAddress, T memValue, I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, BYTE regOverride, WORD executeCyclesExpected) {
+    void TestMemoryInstruction(DWORD memAddress, T memValue, I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, BYTE regOverride) {
         // given:
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         mem[memAddress] = memValue & 0xFF;
         if (std::is_same_v<T, WORD>)
             mem[memAddress + 1] = (memValue >> 8) & 0xFF;
@@ -32,19 +34,20 @@ public:
         }
 
         mem[effectiveAddress++] = I8086_STOP_OPCODE;
-        cyclesExpected = executeCyclesExpected;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 
     template<typename T>
-    void TestRegisterInstruction(T* regValue, T refValue, I8086_OpCodes_Main opCode, const BYTE* reg, BYTE regOverride, WORD executeCyclesExpected) {
+    void TestRegisterInstruction(T* regValue, T refValue, I8086_OpCodes_Main opCode, const BYTE* reg, BYTE regOverride) {
         // given:
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         ModRegByteConstructor modReg;
 
         modReg.leftOp.archetype = OperandArchetype::Reg;
@@ -63,14 +66,13 @@ public:
         mem[effectiveAddress++] = modRegByte;
 
         mem[effectiveAddress++] = I8086_STOP_OPCODE;
-        cyclesExpected = executeCyclesExpected;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
 
         // Result of ExGx is always in memory
         EXPECT_EQ((T)(*regValue), (T)(refValue));

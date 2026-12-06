@@ -16,13 +16,12 @@ TEST_F(I8086_INC_DEC_Fixture, INC_Eb_Addressed_Mem) {
     cpu.AX = 0x0060;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
-    cyclesExpected = 16 + 5;
 
     const BYTE memValue = 0b01010101;
     const DWORD memAddress = cpu.BX + (cpu.DS << 4);
     const BYTE refValue = 0b01010110;
 
-    TestMemoryInstruction(memAddress, memValue, GRP4_Eb, modReg, GRP4_INC, 16);
+    TestMemoryInstruction(memAddress, memValue, GRP4_Eb, modReg, GRP4_INC);
 
     BYTE result = mem[memAddress];
     EXPECT_EQ(result, refValue);
@@ -34,7 +33,7 @@ TEST_F(I8086_INC_DEC_Fixture, INC_Eb_BH_Reg) {
     cpu.BH = 0b01010101;
     const BYTE refValue = 0b01010110;
 
-    TestRegisterInstruction(&cpu.BH, refValue, GRP4_Eb, &reg, GRP4_INC, 16);
+    TestRegisterInstruction(&cpu.BH, refValue, GRP4_Eb, &reg, GRP4_INC);
 }
 
 TEST_F(I8086_INC_DEC_Fixture, DEC_Eb_AH_Reg) {
@@ -43,7 +42,7 @@ TEST_F(I8086_INC_DEC_Fixture, DEC_Eb_AH_Reg) {
     cpu.AH = 0b10000000;
     const BYTE refValue = 0b01111111;
 
-    TestRegisterInstruction(&cpu.AH, refValue, GRP4_Eb, &reg, GRP4_DEC, 16);
+    TestRegisterInstruction(&cpu.AH, refValue, GRP4_Eb, &reg, GRP4_DEC);
 }
 
 /**
@@ -59,7 +58,8 @@ TEST_F(I8086_INC_DEC_Word_Fixture, INC_AX) {
 
     TestImpliedInstruction(INC_AX);
     EXPECT_EQ(cpu.AX, refValue);
-    EXPECT_TRUE(cpu.Status.O);
+    // Unsigned wraparound is not a signed overflow.
+    EXPECT_FALSE(cpu.Status.O);
 }
 
 TEST_F(I8086_INC_DEC_Word_Fixture, DEC_BX) {
@@ -69,7 +69,59 @@ TEST_F(I8086_INC_DEC_Word_Fixture, DEC_BX) {
 
     TestImpliedInstruction(DEC_BX);
     EXPECT_EQ(cpu.BX, refValue);
+    EXPECT_FALSE(cpu.Status.O);
+}
+
+// Hardware OF is signed overflow: only 0x7FFF->0x8000 (INC) and
+// 0x8000->0x7FFF (DEC) set it. AF is the low-nibble carry/borrow.
+TEST_F(I8086_INC_DEC_Word_Fixture, INC_AX_SignedOverflowAndAuxCarry) {
+    cpu.Status.O = 0;
+    cpu.Status.A = 0;
+    cpu.Status.C = 1;
+    cpu.AX = 0x7FFF;
+
+    TestImpliedInstruction(INC_AX);
+    EXPECT_EQ(cpu.AX, 0x8000);
     EXPECT_TRUE(cpu.Status.O);
+    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_TRUE(cpu.Status.C); // INC must not touch CF
+}
+
+TEST_F(I8086_INC_DEC_Word_Fixture, DEC_BX_SignedOverflowAndAuxBorrow) {
+    cpu.Status.O = 0;
+    cpu.Status.A = 0;
+    cpu.Status.C = 1;
+    cpu.BX = 0x8000;
+
+    TestImpliedInstruction(DEC_BX);
+    EXPECT_EQ(cpu.BX, 0x7FFF);
+    EXPECT_TRUE(cpu.Status.O);
+    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_TRUE(cpu.Status.C); // DEC must not touch CF
+}
+
+TEST_F(I8086_INC_DEC_Fixture, INC_Eb_AuxCarry) {
+    const BYTE reg = bBL;
+    cpu.BL = 0x0F;
+    cpu.Status.A = 0;
+    cpu.Status.O = 0;
+    const BYTE refValue = 0x10;
+
+    TestRegisterInstruction(&cpu.BL, refValue, GRP4_Eb, &reg, GRP4_INC);
+    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_FALSE(cpu.Status.O);
+}
+
+TEST_F(I8086_INC_DEC_Fixture, DEC_Eb_AuxBorrow) {
+    const BYTE reg = bBL;
+    cpu.BL = 0x10;
+    cpu.Status.A = 0;
+    cpu.Status.O = 0;
+    const BYTE refValue = 0x0F;
+
+    TestRegisterInstruction(&cpu.BL, refValue, GRP4_Eb, &reg, GRP4_DEC);
+    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_FALSE(cpu.Status.O);
 }
 
 TEST_F(I8086_INC_DEC_Word_Fixture, INC_SP) {

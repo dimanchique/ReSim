@@ -1,4 +1,6 @@
+#include <iterator>
 #include "I8086.h"
+#include "I8086_OpCodes_Main.h"
 #include "Operations/ADD_Ops.h"
 #include "Operations/SBB_Ops.h"
 #include "Operations/CMP_Ops.h"
@@ -24,6 +26,11 @@
 #include "Operations/DAA_DAS_Ops.h"
 #include "Operations/AA_Ops.h"
 #include "Operations/MISC_Ops.h"
+#include "Operations/RET_Ops.h"
+#include "Operations/INT_Ops.h"
+#include "Operations/STRING_Ops.h"
+#include "Operations/PORT_Ops.h"
+#include "Operations/ESC_Ops.h"
 
 static void I8086_INVALID_OP(BYTE, I8086&) {}
 
@@ -39,13 +46,22 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
-StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
-    if (opcode == I8086_STOP_OPCODE)
-        return StepResult::Stopped;
+static_assert(std::size(Ops) == 256, "opcode table must cover the whole 8-bit space");
 
-    const OpSignature &instruction = Ops[opcode];
-    if (instruction == I8086_INVALID_OP)
+StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
+    if (opcode == I8086_STOP_OPCODE) {
+        // HLT is a deliberate stop, not an invalid opcode.
+        cpu.Stop();
+        return StepResult::Stopped;
+    }
+
+    const OpSignature instruction = Ops[opcode];
+    if (instruction == I8086_INVALID_OP) {
+        // Invalid opcodes stop the run loop as well, but are reported
+        // separately so a host can log/diagnose them.
+        cpu.Stop();
         return StepResult::InvalidOpcode;
+    }
 
     instruction(opcode, cpu);
     return StepResult::Ok;

@@ -4,6 +4,7 @@
 #include "I8086_OpCodes_Main.h"
 #include "ModRegConstructor.h"
 #include "I8086.h"
+#include "I8086_CycleReference.h"
 
 class I8086_TestFixture : public testing::Test {
 public:
@@ -26,7 +27,9 @@ public:
     }
 
     void TearDown() override {
-        std::printf("Cycles passed %d expected %d\n", cyclesPassed, cyclesExpected);
+        // Silent by design: CheckCyclesCount() already reports any mismatch.
+        // Most fixtures do not assert cycles at all, so printing here would
+        // flood the output with meaningless values.
     }
 
     void CheckCyclesCount() const noexcept {

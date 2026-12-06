@@ -13,8 +13,8 @@ void PerformXOR(I8086 &cpu, InstructionResult<T> &result) {
 }
 
 template<typename T>
-void I8086_EGx_EGx_XOR(I8086 &cpu) {
-    I8086_EGx_EGx<T>(cpu, &PerformXOR, InstructionDirection::MemReg_Reg, RightToLeft);
+void I8086_EGx_EGx_XOR(I8086 &cpu, const InstructionDirection direction = InstructionDirection::MemReg_Reg) {
+    I8086_EGx_EGx<T>(cpu, &PerformXOR, direction, RightToLeft);
 }
 
 //  Mem8 <-- Mem8 XOR Reg8
@@ -30,13 +30,13 @@ void I8086_XOR_Ev_Gv(BYTE, I8086 &cpu) {
 //  Reg8 <-- Reg8 XOR Reg8
 //  Reg8 <-- Reg8 XOR Mem8
 void I8086_XOR_Gb_Eb(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_XOR<BYTE>(cpu);
+    I8086_EGx_EGx_XOR<BYTE>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  Reg16 <-- Reg16 XOR Reg16
 //  Reg16 <-- Reg16 XOR Mem16
 void I8086_XOR_Gv_Ev(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_XOR<WORD>(cpu);
+    I8086_EGx_EGx_XOR<WORD>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  AL <-- AL XOR Immediate8

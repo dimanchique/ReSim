@@ -111,6 +111,7 @@
 - [x] JG_Jb
 - [x] GRP1_Eb_Ib
 - [x] GRP1_Ev_Iv
+- [x] GRP1_Ev_Ib
 - [x] TEST_Gb_Eb
 - [x] TEST_Gv_Ev
 - [x] XCHG_Gb_Eb
@@ -145,16 +146,16 @@
 - [x] MOV_Ov_AX
 - [x] MOVSB
 - [x] MOVSW
-- [ ] CMPSB
-- [ ] CMPSW
+- [x] CMPSB
+- [x] CMPSW
 - [x] TEST_AL_Ib
 - [x] TEST_AX_Iv
-- [ ] STOSB
-- [ ] STOSW
-- [ ] LODSB
-- [ ] LODSW
-- [ ] SCASB
-- [ ] SCASW
+- [x] STOSB
+- [x] STOSW
+- [x] LODSB
+- [x] LODSW
+- [x] SCASB
+- [x] SCASW
 - [x] MOV_AL_Ib
 - [x] MOV_CL_Ib
 - [x] MOV_DL_Ib
@@ -171,18 +172,18 @@
 - [x] MOV_BP_Iv
 - [x] MOV_SI_Iv
 - [x] MOV_DI_Iv
-- [ ] RET_Iw
-- [ ] RET
+- [x] RET_Iw
+- [x] RET
 - [x] LES_Gv_Mp
 - [x] LDS_Gv_Mp
 - [x] MOV_Eb_Ib
 - [x] MOV_Ev_Iv
-- [ ] RETF_Iw
-- [ ] RETF
-- [ ] INT_3
-- [ ] INT_Ib
-- [ ] INTO
-- [ ] IRET
+- [x] RETF_Iw
+- [x] RETF
+- [x] INT_3
+- [x] INT_Ib
+- [x] INTO
+- [x] IRET
 - [x] GRP2_Eb_1
 - [x] GRP2_Ev_1
 - [x] GRP2_Eb_CL
@@ -194,21 +195,21 @@
 - [x] LOOPZ_Jb
 - [x] LOOP_Jb
 - [x] JCXZ_Jb
-- [ ] IN_AL_Ib
-- [ ] IN_AX_Ib
-- [ ] OUT_Ib_AL
-- [ ] OUT_Ib_AX
+- [x] IN_AL_Ib
+- [x] IN_AX_Ib
+- [x] OUT_Ib_AL
+- [x] OUT_Ib_AX
 - [x] CALL_Jv
 - [x] JMP_Jv
 - [x] JMP_Ap
 - [x] JMP_Jb
-- [ ] IN_AL_DX
-- [ ] IN_AX_DX
-- [ ] OUT_DX_AL
-- [ ] OUT_DX_AX
-- [ ] LOCK
-- [ ] REPNZ
-- [ ] REPZ
+- [x] IN_AL_DX
+- [x] IN_AX_DX
+- [x] OUT_DX_AL
+- [x] OUT_DX_AX
+- [x] LOCK
+- [x] REPNZ
+- [x] REPZ
 - [x] HLT
 - [x] CMC
 - [x] GRP3a_Eb
@@ -220,4 +221,12 @@
 - [x] CLD
 - [x] STD
 - [x] GRP4_Eb
-- [x] GRP5_E
+- [x] GRP5_Ev
+- [x] ESC_D8
+- [x] ESC_D9
+- [x] ESC_DA
+- [x] ESC_DB
+- [x] ESC_DC
+- [x] ESC_DD
+- [x] ESC_DE
+- [x] ESC_DF

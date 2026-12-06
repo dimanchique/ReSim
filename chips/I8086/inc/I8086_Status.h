@@ -44,13 +44,15 @@ struct I8086_Status {
             S = (checkValue & 1 << bitCheck) > 0;
         }
         if (mask & I8086_Status_P) {
+            // The 8086 parity flag reflects only the low byte of the result,
+            // even for word operations. Z/S above still use the full value.
+            const BYTE lowByte = checkValue & 0xFF;
             BYTE bitCount = 0;
-            BYTE operandSize = sizeof(OperandType) * 8;
-            for (BYTE idx = 0; idx < operandSize; ++idx) {
-                if ((checkValue >> idx) & 0x1)
+            for (BYTE idx = 0; idx < 8; ++idx) {
+                if ((lowByte >> idx) & 0x1)
                     bitCount++;
             }
-            P = ~(bitCount & 0x1);
+            P = (bitCount & 0x1) == 0;
         }
     }
 };

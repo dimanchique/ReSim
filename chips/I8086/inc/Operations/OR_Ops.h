@@ -13,8 +13,8 @@ void PerformOR(I8086 &cpu, InstructionResult<T> &result) {
 }
 
 template<typename T>
-void I8086_EGx_EGx_OR(I8086 &cpu) {
-    I8086_EGx_EGx<T>(cpu, &PerformOR, InstructionDirection::MemReg_Reg, RightToLeft);
+void I8086_EGx_EGx_OR(I8086 &cpu, const InstructionDirection direction = InstructionDirection::MemReg_Reg) {
+    I8086_EGx_EGx<T>(cpu, &PerformOR, direction, RightToLeft);
 }
 
 //  Mem8 <-- Mem8 OR Reg8
@@ -30,13 +30,13 @@ void I8086_OR_Ev_Gv(BYTE, I8086 &cpu) {
 //  Reg8 <-- Reg8 OR Reg8
 //  Reg8 <-- Reg8 OR Mem8
 void I8086_OR_Gb_Eb(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_OR<BYTE>(cpu);
+    I8086_EGx_EGx_OR<BYTE>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  Reg16 <-- Reg16 OR Reg16
 //  Reg16 <-- Reg16 OR Mem16
 void I8086_OR_Gv_Ev(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_OR<WORD>(cpu);
+    I8086_EGx_EGx_OR<WORD>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  AL <-- AL OR Immediate8

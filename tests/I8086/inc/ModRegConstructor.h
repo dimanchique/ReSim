@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstring>
+
 #include "core/types.h"
 #include "I8086_Addressing.h"
 
@@ -29,7 +31,7 @@ enum class InstructionType {
 
 
 struct OperandConstructor {
-    OperandArchetype archetype{};
+    OperandArchetype archetype = Mem;
 
     union {
         BYTE regData;
@@ -40,6 +42,12 @@ struct OperandConstructor {
             AddressMode mode;
         } memData;
     };
+
+    // MakeModByte() reads whichever union member matches the archetype. Never
+    // leave those bytes indeterminate — tests must not depend on stack garbage.
+    OperandConstructor() {
+        std::memset(&memData, 0, sizeof(memData));
+    }
 };
 
 

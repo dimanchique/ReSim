@@ -5,8 +5,10 @@ class I8086_DoubleOpFixture : public I8086_TestFixture {
 public:
 
     template<typename T>
-    void TestMemRegInstruction(DWORD memAddress, T memValue, I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, WORD executeCyclesExpected) {
+    void TestMemRegInstruction(DWORD memAddress, T memValue, I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor) {
         // given:
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         mem[memAddress] = memValue & 0xFF;
         if (std::is_same_v<T, WORD>)
             mem[memAddress + 1] = (memValue >> 8) & 0xFF;
@@ -31,19 +33,20 @@ public:
         }
 
         mem[effectiveAddress++] = I8086_STOP_OPCODE;
-        cyclesExpected = executeCyclesExpected;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 
     template<typename T>
-    void TestRegRegInstruction(const BYTE *leftReg, const BYTE *rightReg, I8086_OpCodes_Main opCode, WORD executeCyclesExpected) {
+    void TestRegRegInstruction(const BYTE *leftReg, const BYTE *rightReg, I8086_OpCodes_Main opCode) {
         // given:
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         ModRegByteConstructor modReg;
 
         if (std::is_same_v<T, WORD>)
@@ -67,13 +70,12 @@ public:
         mem[effectiveAddress++] = modReg.MakeModByte();
 
         mem[effectiveAddress++] = I8086_STOP_OPCODE;
-        cyclesExpected = executeCyclesExpected;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 };

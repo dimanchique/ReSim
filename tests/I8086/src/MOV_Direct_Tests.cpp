@@ -51,3 +51,54 @@ TEST_F(I8086_MOV_Direct_Fixture, MOV_Ov_AX) {
     EXPECT_EQ(mem[EFFECTIVE_ADDRESS(targetAddress, cpu.DS)], cpu.AX & 0xFF);
     EXPECT_EQ(mem[EFFECTIVE_ADDRESS(targetAddress, cpu.DS) + 1], (cpu.AX >> 8) & 0xFF);
 }
+
+// MOV moffs honours a segment override prefix (read)
+TEST_F(I8086_MOV_Direct_Fixture, MOV_AL_Ob_SegmentOverride) {
+    cpu.DS = 0x2000;
+    cpu.ES = 0x3000;
+    const WORD targetAddress = 0xAABB;
+
+    mem[EFFECTIVE_ADDRESS(targetAddress, cpu.DS)] = 0xEE;
+    mem[EFFECTIVE_ADDRESS(targetAddress, cpu.ES)] = 0x5A;
+
+    mem[effectiveAddress++] = ES;
+    mem[effectiveAddress++] = MOV_AL_Ob;
+    mem[effectiveAddress++] = targetAddress & 0xFF;
+    mem[effectiveAddress++] = (targetAddress >> 8) & 0xFF;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.AL, 0x5A);
+}
+
+// MOV moffs honours a segment override prefix (write)
+TEST_F(I8086_MOV_Direct_Fixture, MOV_Ob_AL_SegmentOverride) {
+    cpu.DS = 0x2000;
+    cpu.ES = 0x3000;
+    cpu.AL = 0x5A;
+    const WORD targetAddress = 0xAABB;
+
+    mem[EFFECTIVE_ADDRESS(targetAddress, cpu.DS)] = 0xEE;
+    mem[EFFECTIVE_ADDRESS(targetAddress, cpu.ES)] = 0xEE;
+
+    mem[effectiveAddress++] = ES;
+    mem[effectiveAddress++] = MOV_Ob_AL;
+    mem[effectiveAddress++] = targetAddress & 0xFF;
+    mem[effectiveAddress++] = (targetAddress >> 8) & 0xFF;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(mem[EFFECTIVE_ADDRESS(targetAddress, cpu.ES)], 0x5A);
+    EXPECT_EQ(mem[EFFECTIVE_ADDRESS(targetAddress, cpu.DS)], 0xEE);
+}
+
+// MOV moffs must not touch the flags
+TEST_F(I8086_MOV_Direct_Fixture, MOV_Direct_DoesNotModifyFlags) {
+    cpu.Status.Value = 0x0801;
+
+    TestMovImmediateData(MOV_AL_Ob, 0xAABB, BYTE(0x5A));
+
+    EXPECT_EQ(cpu.Status.Value, 0x0801);
+}

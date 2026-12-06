@@ -20,14 +20,19 @@ namespace NOT_NEG {
     }
 }
 
+// NEG is 0 - operand: CF is set unless the operand was zero, OF is set only
+// for the most-negative operand (0x80 / 0x8000), and AF is the borrow out of
+// bit 3. PF/SF/ZF are updated from the result as usual.
 template<typename T>
 T PerformNEG(I8086 &cpu, T value) {
-    T cached = value;
-    value = -value;
+    const T cached = value;
+    value = static_cast<T>(-static_cast<int>(value));
 
     cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
+    const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
     cpu.Status.C = (cached != 0);
-# warning TODO: add Overflow and Auxiliary Carry check
+    cpu.Status.O = (cached == signBit);
+    cpu.Status.A = ((cached ^ value) & 0x10) != 0;
     return value;
 }
 

@@ -69,13 +69,30 @@ protected:
         mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
         mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-        cyclesExpected = condition ? 16 : 4; // Taken: 16, Not taken: 4
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        EXPECT_EQ(cpu.PC, initialPC + (condition ? 0x12 : 0x02));
+        // PC points just past the fetched HLT byte (Run() no longer rewinds PC).
+        EXPECT_EQ(cpu.PC, initialPC + (condition ? 0x13 : 0x03));
+    }
+
+    // TestJump() sets C and Z together for JBE/JA, so it cannot distinguish
+    // which flag caused the branch. This helper takes them independently.
+    void TestCombinedJump(BYTE opcode, bool carry, bool zero, bool taken) {
+        const DWORD initialPC = cpu.PC;
+        cpu.Status.Value = 0;
+        cpu.Status.C = carry;
+        cpu.Status.Z = zero;
+
+        mem[effectiveAddress++] = opcode;
+        mem[effectiveAddress++] = 0x10;  // +16 displacement
+        mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+        cyclesPassed = cpu.RunUnpaced();
+        EXPECT_EQ(cpu.PC, initialPC + (taken ? 0x13 : 0x03));
     }
 };
 
@@ -97,13 +114,13 @@ TEST_F(I8086_JMP_Fixture, JZ_NotTaken)  { TestJump(JZ_Jb, false); }
 TEST_F(I8086_JMP_Fixture, JNZ_Taken)    { TestJump(JNZ_Jb, true); }
 TEST_F(I8086_JMP_Fixture, JNZ_NotTaken) { TestJump(JNZ_Jb, false); }
 
-// Combined flag jumps
-TEST_F(I8086_JMP_Fixture, JBE_Taken_Carry)    { TestJump(JBE_Jb, true); }
-TEST_F(I8086_JMP_Fixture, JBE_Taken_Zero)     { TestJump(JBE_Jb, true); }
+// Combined flag jumps, with C and Z set independently (see helper above).
+TEST_F(I8086_JMP_Fixture, JBE_Taken_Carry)    { TestCombinedJump(JBE_Jb, true,  false, true); }
+TEST_F(I8086_JMP_Fixture, JBE_Taken_Zero)     { TestCombinedJump(JBE_Jb, false, true,  true); }
 TEST_F(I8086_JMP_Fixture, JBE_NotTaken)       { TestJump(JBE_Jb, false); }
 TEST_F(I8086_JMP_Fixture, JA_Taken)           { TestJump(JA_Jb, true); }
-TEST_F(I8086_JMP_Fixture, JA_NotTaken_Carry)  { TestJump(JA_Jb, false); }
-TEST_F(I8086_JMP_Fixture, JA_NotTaken_Zero)   { TestJump(JA_Jb, false); }
+TEST_F(I8086_JMP_Fixture, JA_NotTaken_Carry)  { TestCombinedJump(JA_Jb, true,  false, false); }
+TEST_F(I8086_JMP_Fixture, JA_NotTaken_Zero)   { TestCombinedJump(JA_Jb, false, true,  false); }
 
 // Signed jumps
 TEST_F(I8086_JMP_Fixture, JL_Taken)      { TestJump(JL_Jb, true); }
@@ -138,13 +155,12 @@ TEST_F(I8086_JMP_Fixture, JumpBackwards) {
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFD; // -3 displacement
     mem[effectiveAddress] = I8086_STOP_OPCODE;
-    cyclesExpected = 16;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.PC, initialPC - 1);
+    EXPECT_EQ(cpu.PC, initialPC);
 }
 
 // Negative displacement
@@ -156,13 +172,12 @@ TEST_F(I8086_JMP_Fixture, JumpBackwardsNotTaken) {
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFC; // -4 displacement
     mem[effectiveAddress] = I8086_STOP_OPCODE;
-    cyclesExpected = 16;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.PC, initialPC + 2);
+    EXPECT_EQ(cpu.PC, initialPC + 3);
 }
 
 TEST_F(I8086_JMP_Fixture, JMP_Ap) {
@@ -180,7 +195,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Ap) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.PC, 0x0100);
+    EXPECT_EQ(cpu.PC, 0x0101);
 }
 
 TEST_F(I8086_JMP_Fixture, JMP_Jb) {
@@ -196,7 +211,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.PC, 0x1052);
+    EXPECT_EQ(cpu.PC, 0x1053);
 }
 
 TEST_F(I8086_JMP_Fixture, JMP_Jv) {
@@ -213,7 +228,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.PC, 0x1103);
+    EXPECT_EQ(cpu.PC, 0x1104);
 }
 
 TEST_F(I8086_JMP_Fixture, JMP_GRP5_MP_FarIndirect_Address) {
@@ -230,13 +245,16 @@ TEST_F(I8086_JMP_Fixture, JMP_GRP5_MP_FarIndirect_Address) {
     cpu.DS = 0x2000;
     cpu.BX = 0x3000;
     mem[0x23000] = 0x78;
-    mem[0x23001] = 0x56; // Offset
+    mem[0x23001] = 0x56; // Offset = 0x5678
+    mem[0x23002] = 0x00;
+    mem[0x23003] = 0x20; // New CS = 0x2000
 
-    mem[0x15678] = I8086_STOP_OPCODE;
+    mem[EFFECTIVE_ADDRESS(0x5678, 0x2000)] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.PC, 0x5678);
+    EXPECT_EQ(cpu.PC, 0x5679);
+    EXPECT_EQ(cpu.CS, 0x2000);
 }
 
 // Backward unconditional jumps
@@ -250,7 +268,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb_Backwards) {
     mem[EFFECTIVE_ADDRESS(0x0FFE, cpu.CS)] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
-    EXPECT_EQ(cpu.PC, 0x0FFE);
+    EXPECT_EQ(cpu.PC, 0x0FFF);
 }
 
 TEST_F(I8086_JMP_Fixture, JMP_Jv_Backwards) {
@@ -264,5 +282,5 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv_Backwards) {
     mem[EFFECTIVE_ADDRESS(0x0F03, cpu.CS)] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
-    EXPECT_EQ(cpu.PC, 0x0F03);
+    EXPECT_EQ(cpu.PC, 0x0F04);
 }

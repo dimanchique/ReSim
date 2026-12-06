@@ -20,13 +20,12 @@ TEST_F(I8086_MOV_Fixture, MOV_Ev_Gv_BX_Addressed_AX) {
     cpu.AX = 0x0060;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = cpu.BX + (cpu.DS << 4);
     const WORD refValue = cpu.AX;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -45,13 +44,12 @@ TEST_F(I8086_MOV_Fixture, MOV_Ev_Gv_Direct_Addressed_BX) {
     modReg.rightOp.regData = wBX;
 
     cpu.BX = 0x0060;
-    cyclesExpected = 16 + 6;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = 0x1000;
     const WORD refValue = cpu.BX;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -72,13 +70,12 @@ TEST_F(I8086_MOV_Fixture, MOV_Ev_Gv_BP_Addressed_WithDisp_DX) {
 
     cpu.DX = 0x0060;
     cpu.SS = 0x2000; // BP is force-replacing by SS
-    cyclesExpected = 16 + 9;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = modReg.leftOp.memData.dispValue + (cpu.SS << 4);
     const WORD refValue = cpu.DX;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -101,13 +98,12 @@ TEST_F(I8086_MOV_Fixture, MOV_Ev_Gv_BXSI_Addressed_WithDisp_AX) {
     cpu.BX = 0x8000;
     cpu.SI = 0x1000;
     cpu.DS = 0x2000;
-    cyclesExpected = 16 + 11;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = cpu.BX + cpu.SI + modReg.leftOp.memData.dispValue + (cpu.DS << 4);
     const WORD refValue = cpu.AX;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -125,12 +121,11 @@ TEST_F(I8086_MOV_Fixture, MOV_Ew_Sw_Direct_Addressed_DS) {
     modReg.rightOp.archetype = OperandArchetype::SReg;
     modReg.rightOp.regData = swDS;
 
-    cyclesExpected = 16 + 6;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = 0x1000;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Ew_Sw, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Ew_Sw, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -149,13 +144,12 @@ TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_Direct_Addressed_DS) {
     modReg.rightOp.memData.dispValue = 0xAD;
     modReg.rightOp.memData.mode = modeBXpSI;
 
-    cyclesExpected = 16 + 6;
 
     cpu.BX = 0x8000;
     const WORD memValue = 0x12C;
     const DWORD memAddress = cpu.BX + modReg.rightOp.memData.dispValue;
 
-    TestMemRegInstruction(memAddress, memValue, MOV_Sw_Ew, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, MOV_Sw_Ew, modReg);
 
     EXPECT_EQ(cpu.DS, memValue);
 }
@@ -168,7 +162,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Gv_Ev_AX_BX) {
     const BYTE rightReg = wBX;
     const WORD refValue = cpu.BX;
 
-    TestRegRegInstruction<WORD>(&leftReg, &rightReg, MOV_Gv_Ev, 16);
+    TestRegRegInstruction<WORD>(&leftReg, &rightReg, MOV_Gv_Ev);
 
     EXPECT_EQ(cpu.AX, refValue);
 }
@@ -181,7 +175,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Gv_Ev_BX_DI) {
     const BYTE rightReg = wDI;
     const WORD refValue = cpu.DI;
 
-    TestRegRegInstruction<WORD>(&leftReg, &rightReg, MOV_Gv_Ev, 16);
+    TestRegRegInstruction<WORD>(&leftReg, &rightReg, MOV_Gv_Ev);
 
     EXPECT_EQ(cpu.BX, refValue);
 }
@@ -194,7 +188,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Gb_Eb_AL_BH) {
     const BYTE rightReg = bBH;
     const BYTE refValue = cpu.BH;
 
-    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, MOV_Gb_Eb, 16);
+    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, MOV_Gb_Eb);
 
     EXPECT_EQ(cpu.AL, refValue);
 }
@@ -207,7 +201,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Gb_Eb_BL_CL) {
     const BYTE rightReg = bCL;
     const BYTE refValue = cpu.CL;
 
-    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, MOV_Gb_Eb, 16);
+    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, MOV_Gb_Eb);
 
     EXPECT_EQ(cpu.BL, refValue);
 }
@@ -266,4 +260,111 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSW) {
         EXPECT_EQ(mem[dst + 2*i], data[i] & 0x0F);
         EXPECT_EQ(mem[dst + 2*i + 1], (data[i] >> 8) & 0x0F);
     }
+}
+
+// 88 C7 = MOV BH, AL: reg=AL (source), r/m=BH (destination)
+TEST_F(I8086_MOV_Fixture, MOV_Eb_Gb_RegReg_WritesRm) {
+    cpu.AL = 0x5A;
+    cpu.BH = 0x12;
+    const BYTE regField = bAL;
+    const BYTE rmField = bBH;
+
+    TestRegRegInstruction<BYTE>(&regField, &rmField, MOV_Eb_Gb);
+
+    EXPECT_EQ(cpu.BH, 0x5A);
+    EXPECT_EQ(cpu.AL, 0x5A); // source is unchanged
+}
+
+// 8B 07 = MOV AX, [BX]: reg=AX (destination), r/m=[BX] (source)
+TEST_F(I8086_MOV_Fixture, MOV_Gv_Ev_Mem_WritesReg) {
+    ModRegByteConstructor modReg;
+
+    modReg.leftOp.archetype = OperandArchetype::Mem;
+    modReg.leftOp.memData.dispSize = 0;
+    modReg.leftOp.memData.mode = modeBX;
+
+    modReg.rightOp.archetype = OperandArchetype::Reg;
+    modReg.rightOp.regData = wAX;
+
+    cpu.AX = 0x1111;
+    cpu.BX = 0x009A;
+    cpu.DS = 0x4000;
+
+    const WORD memValue = 0x2222;
+    const DWORD memAddress = EFFECTIVE_ADDRESS(cpu.BX, cpu.DS);
+
+    TestMemRegInstruction(memAddress, memValue, MOV_Gv_Ev, modReg);
+
+    EXPECT_EQ(cpu.AX, memValue);
+    EXPECT_EQ(mem[memAddress], memValue & 0xFF);
+    EXPECT_EQ(mem[memAddress + 1], (memValue >> 8) & 0xFF);
+}
+
+// MOV must not touch any flags (89 C0 = MOV AX, AX)
+TEST_F(I8086_MOV_Fixture, MOV_DoesNotModifyFlags) {
+    cpu.AX = 0x1357;
+    cpu.Status.Value = 0x0801; // carry + overflow + reserved bits
+
+    mem[effectiveAddress++] = MOV_Ev_Gv;
+    mem[effectiveAddress++] = 0xC0;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.AX, 0x1357);
+    EXPECT_EQ(cpu.Status.Value, 0x0801);
+}
+
+// C7 C0 = MOV AX, imm16 must not touch flags either
+TEST_F(I8086_MOV_Fixture, MOV_Immediate_DoesNotModifyFlags) {
+    cpu.Status.Value = 0x0801;
+
+    mem[effectiveAddress++] = MOV_Ev_Iv;
+    mem[effectiveAddress++] = 0xC0;
+    mem[effectiveAddress++] = 0x34;
+    mem[effectiveAddress++] = 0x12;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.AX, 0x1234);
+    EXPECT_EQ(cpu.Status.Value, 0x0801);
+}
+
+// 89 02 = MOV [BP+SI], AX uses SS by default (DS != SS)
+TEST_F(I8086_MOV_Fixture, MOV_BPSI_UsesSSByDefault) {
+    cpu.AX = 0x1234;
+    cpu.BP = 0x0020;
+    cpu.SI = 0x0004;
+    cpu.DS = 0x1000;
+    cpu.SS = 0x2000;
+
+    const DWORD ssAddr = EFFECTIVE_ADDRESS(0x0024, 0x2000);
+    const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0024, 0x1000);
+    cpu.Write<WORD>(ssAddr, 0x0000);
+    cpu.Write<WORD>(dsAddr, 0x0000);
+
+    mem[effectiveAddress++] = MOV_Ev_Gv;
+    mem[effectiveAddress++] = 0x02; // mod=00, reg=AX, rm=[BP+SI]
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.Read<WORD>(ssAddr), 0x1234);
+    EXPECT_NE(cpu.Read<WORD>(dsAddr), 0x1234);
+}
+
+// 8E C8 = MOV CS, AX is invalid on the 8086; CS must be left alone
+TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_CannotWriteCS) {
+    cpu.AX = 0xBEEF;
+    cpu.CS = 0x1000;
+
+    mem[effectiveAddress++] = MOV_Sw_Ew;
+    mem[effectiveAddress++] = 0xC8; // mod=11, reg=CS (1), rm=AX (0)
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[EFFECTIVE_ADDRESS(0x1002, 0xBEEF)] = I8086_STOP_OPCODE; // safety net
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.CS, 0x1000);
 }

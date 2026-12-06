@@ -142,3 +142,78 @@ TEST_F(I8086_Prefix_Fixture, SegmentOverrideRevertsAfterOneInstruction) {
     // Second instruction (no prefix) → went to DS
     EXPECT_EQ(cpu.Read<WORD>(dsAddr), 0xAAAA);
 }
+
+// -------------------------------------------------------------------
+// BP-based addressing defaults to SS, but a segment override wins
+// -------------------------------------------------------------------
+
+TEST_F(I8086_Prefix_Fixture, MOV_BPSI_AX_UsesSSByDefault) {
+    cpu.AX = 0x1234;
+    cpu.BP = 0x0020;
+    cpu.SI = 0x0004;
+    cpu.DS = 0x1000;
+    cpu.SS = 0x2000;
+
+    const DWORD ssAddr = EFFECTIVE_ADDRESS(0x0024, 0x2000);
+    const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0024, 0x1000);
+    cpu.Write<WORD>(ssAddr, 0x0000);
+    cpu.Write<WORD>(dsAddr, 0x0000);
+
+    // MOV [BP+SI], AX
+    mem[effectiveAddress++] = 0x89;
+    mem[effectiveAddress++] = 0x02; // mod=00, reg=AX, rm=[BP+SI]
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.Read<WORD>(ssAddr), 0x1234);
+    EXPECT_NE(cpu.Read<WORD>(dsAddr), 0x1234);
+}
+
+TEST_F(I8086_Prefix_Fixture, MOV_BPDI_AX_UsesSSByDefault) {
+    cpu.AX = 0x5678;
+    cpu.BP = 0x0030;
+    cpu.DI = 0x0006;
+    cpu.DS = 0x1000;
+    cpu.SS = 0x2000;
+
+    const DWORD ssAddr = EFFECTIVE_ADDRESS(0x0036, 0x2000);
+    const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0036, 0x1000);
+    cpu.Write<WORD>(ssAddr, 0x0000);
+    cpu.Write<WORD>(dsAddr, 0x0000);
+
+    // MOV [BP+DI], AX
+    mem[effectiveAddress++] = 0x89;
+    mem[effectiveAddress++] = 0x03; // mod=00, reg=AX, rm=[BP+DI]
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.Read<WORD>(ssAddr), 0x5678);
+    EXPECT_NE(cpu.Read<WORD>(dsAddr), 0x5678);
+}
+
+TEST_F(I8086_Prefix_Fixture, ES_Override_BeatsSSForBPSI) {
+    cpu.AX = 0x9ABC;
+    cpu.BP = 0x0020;
+    cpu.SI = 0x0004;
+    cpu.DS = 0x1000;
+    cpu.SS = 0x2000;
+    cpu.ES = 0x3000;
+
+    const DWORD esAddr = EFFECTIVE_ADDRESS(0x0024, 0x3000);
+    const DWORD ssAddr = EFFECTIVE_ADDRESS(0x0024, 0x2000);
+    cpu.Write<WORD>(esAddr, 0x0000);
+    cpu.Write<WORD>(ssAddr, 0x0000);
+
+    // ES: MOV [BP+SI], AX
+    mem[effectiveAddress++] = ES;
+    mem[effectiveAddress++] = 0x89;
+    mem[effectiveAddress++] = 0x02;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.Read<WORD>(esAddr), 0x9ABC);
+    EXPECT_NE(cpu.Read<WORD>(ssAddr), 0x9ABC);
+}

@@ -9,7 +9,7 @@ TEST_F(I8086_LAHF_SAHF_Fixture, SAHF_CanStoreAH_1) {
     EXPECT_TRUE(cpu.Status.C);
     EXPECT_TRUE(cpu.Status.P);
     EXPECT_TRUE(cpu.Status.A);
-    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_TRUE(cpu.Status.Z);
     EXPECT_TRUE(cpu.Status.S);
 }
 
@@ -20,7 +20,7 @@ TEST_F(I8086_LAHF_SAHF_Fixture, SAHF_CanStoreAH_2) {
     EXPECT_TRUE(cpu.Status.C);
     EXPECT_TRUE(cpu.Status.P);
     EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.A);
+    EXPECT_FALSE(cpu.Status.Z);
     EXPECT_FALSE(cpu.Status.S);
 }
 
@@ -31,7 +31,7 @@ TEST_F(I8086_LAHF_SAHF_Fixture, SAHF_CanStoreAH_3) {
     EXPECT_FALSE(cpu.Status.C);
     EXPECT_FALSE(cpu.Status.P);
     EXPECT_TRUE(cpu.Status.A);
-    EXPECT_TRUE(cpu.Status.A);
+    EXPECT_TRUE(cpu.Status.Z);
     EXPECT_TRUE(cpu.Status.S);
 }
 

@@ -10,7 +10,8 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpTaken) {
     mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
-    EXPECT_EQ(cpu.PC, 0x1012);
+    // PC points past the HLT byte: Run() no longer rewinds it at stop.
+    EXPECT_EQ(cpu.PC, 0x1013);
 }
 
 TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpNotTaken) {
@@ -21,7 +22,7 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpNotTaken) {
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
-    EXPECT_EQ(cpu.PC, 0x1002);
+    EXPECT_EQ(cpu.PC, 0x1003);
 }
 
 TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpBackwards) {
@@ -34,5 +35,5 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpBackwards) {
     mem[EFFECTIVE_ADDRESS(0x0FFF, cpu.CS)] = I8086_STOP_OPCODE;
 
     cyclesPassed = cpu.RunUnpaced();
-    EXPECT_EQ(cpu.PC, 0x0FFF);
+    EXPECT_EQ(cpu.PC, 0x1000);
 }

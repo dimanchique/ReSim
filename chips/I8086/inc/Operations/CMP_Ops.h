@@ -19,8 +19,8 @@ void PerformCMP(I8086 &cpu, InstructionResult<T> &result) {
 }
 
 template<typename T>
-void I8086_EGx_EGx_CMP(I8086 &cpu) {
-    I8086_EGx_EGx<T>(cpu, &PerformCMP, InstructionDirection::MemReg_Reg, RightToLeft, false);
+void I8086_EGx_EGx_CMP(I8086 &cpu, const InstructionDirection direction = InstructionDirection::MemReg_Reg) {
+    I8086_EGx_EGx<T>(cpu, &PerformCMP, direction, RightToLeft, false);
 }
 
 // Mem8 <-- Mem8 - Reg8 (flags only, no write)
@@ -35,12 +35,12 @@ void I8086_CMP_Ev_Gv(BYTE, I8086 &cpu) {
 
 // Reg8 <-- Reg8 - Reg8/Mem8 (flags only, no write)
 void I8086_CMP_Gb_Eb(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_CMP<BYTE>(cpu);
+    I8086_EGx_EGx_CMP<BYTE>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 // Reg16 <-- Reg16 - Reg16/Mem16 (flags only, no write)
 void I8086_CMP_Gv_Ev(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_CMP<WORD>(cpu);
+    I8086_EGx_EGx_CMP<WORD>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 // Immediate variants

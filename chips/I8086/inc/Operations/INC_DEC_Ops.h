@@ -17,9 +17,10 @@ namespace INC_DEC {
                                                                                  InstructionDirection::MemReg_Imm,
                                                                                  modReg);
 
-        if (instructionData.leftOp.type == OperandType::Reg && std::is_same_v<T, WORD>)
-            RESIM_THROW;
-
+        // With MemReg_Imm the ModRM.reg field is the group opcode extension and
+        // the operand is r/m, so a word register operand (e.g. FF C0 = INC AX)
+        // is perfectly valid here. The old RESIM_THROW dated from the time the
+        // helper wrongly treated REG as the operand.
         const T operand = instructionData.leftOp.get(cpu);
         T opRes = callback(cpu, operand);
         instructionData.leftOp.set(cpu, opRes);
@@ -32,23 +33,34 @@ namespace INC_DEC {
     }
 }
 
+// INC/DEC do not affect CF. OF reports signed overflow, AF reports a carry
+// out of bit 3 (INC) / a borrow into bit 3 (DEC). Both use the shared
+// (old ^ new) & 0x10 test, which is width-independent for the low nibble.
+template<typename T>
+static inline void UpdateIncDecStatus(I8086 &cpu, const T oldValue, const T newValue) {
+    cpu.Status.UpdateStatusByValue<T>(newValue, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
+    cpu.Status.A = ((oldValue ^ newValue) & 0x10) != 0;
+}
+
 template<typename T>
 T PerformINC(I8086 &cpu, T value) {
-    T cached = value++;
+    const T cached = value;
+    ++value;
 
-    cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
-    cpu.Status.O = cached > value; // 0xFFFF + 1 = 0x0000 ?
-# warning TODO: add Auxiliary Carry check
+    UpdateIncDecStatus(cpu, cached, value);
+    const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
+    cpu.Status.O = cached == static_cast<T>(signBit - 1); // 0x7F->0x80 / 0x7FFF->0x8000
     return value;
 }
 
 template<typename T>
 T PerformDEC(I8086 &cpu, T value) {
-    T cached = value--;
+    const T cached = value;
+    --value;
 
-    cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
-    cpu.Status.O = cached < value; // 0x0000 - 1 = 0xFFFF ?
-# warning TODO: add Auxiliary Carry check
+    UpdateIncDecStatus(cpu, cached, value);
+    const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
+    cpu.Status.O = cached == signBit; // 0x80->0x7F / 0x8000->0x7FFF
     return value;
 }
 

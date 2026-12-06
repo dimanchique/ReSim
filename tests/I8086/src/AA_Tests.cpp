@@ -103,7 +103,7 @@ TEST_F(I8086_AA_Fixture, AAS_ZeroNoAdjust) {
 TEST_F(I8086_AA_Fixture, AAM_Simple) {
     cpu.AL = 0x3A;
 
-    TestImpliedInstruction(AAM);
+    TestImpliedInstructionWithImmediate(AAM, 0x0A);
 
     EXPECT_EQ(cpu.AH, 0x05);
     EXPECT_EQ(cpu.AL, 0x08);
@@ -115,7 +115,7 @@ TEST_F(I8086_AA_Fixture, AAM_Simple) {
 TEST_F(I8086_AA_Fixture, AAM_Zero) {
     cpu.AL = 0x00;
 
-    TestImpliedInstruction(AAM);
+    TestImpliedInstructionWithImmediate(AAM, 0x0A);
 
     EXPECT_EQ(cpu.AH, 0x00);
     EXPECT_EQ(cpu.AL, 0x00);
@@ -127,7 +127,7 @@ TEST_F(I8086_AA_Fixture, AAM_Zero) {
 TEST_F(I8086_AA_Fixture, AAM_SmallValue) {
     cpu.AL = 0x05;
 
-    TestImpliedInstruction(AAM);
+    TestImpliedInstructionWithImmediate(AAM, 0x0A);
 
     EXPECT_EQ(cpu.AH, 0x00);
     EXPECT_EQ(cpu.AL, 0x05);
@@ -140,7 +140,7 @@ TEST_F(I8086_AA_Fixture, AAD_Simple) {
     cpu.AH = 0x03;
     cpu.AL = 0x05;
 
-    TestImpliedInstruction(AAD);
+    TestImpliedInstructionWithImmediate(AAD, 0x0A);
 
     EXPECT_EQ(cpu.AL, 0x23);
     EXPECT_EQ(cpu.AH, 0x00);
@@ -153,7 +153,7 @@ TEST_F(I8086_AA_Fixture, AAD_Zero) {
     cpu.AH = 0x00;
     cpu.AL = 0x00;
 
-    TestImpliedInstruction(AAD);
+    TestImpliedInstructionWithImmediate(AAD, 0x0A);
 
     EXPECT_EQ(cpu.AL, 0x00);
     EXPECT_EQ(cpu.AH, 0x00);
@@ -166,11 +166,38 @@ TEST_F(I8086_AA_Fixture, AAD_NegativeResult) {
     cpu.AH = 0x10;
     cpu.AL = 0x09;
 
-    TestImpliedInstruction(AAD);
+    TestImpliedInstructionWithImmediate(AAD, 0x0A);
 
     EXPECT_EQ(cpu.AL, 0xA9);
     EXPECT_EQ(cpu.AH, 0x00);
     EXPECT_EQ(cpu.Status.S, 1);
     EXPECT_EQ(cpu.Status.Z, 0);
     EXPECT_EQ(cpu.Status.P, 1);
+}
+
+// The encoded imm8 is the divisor/multiplier — 10 is only the usual value.
+TEST_F(I8086_AA_Fixture, AAM_UsesEncodedDivisor) {
+    cpu.AL = 0x3A; // 58 / 7 = 8 remainder 2
+
+    TestImpliedInstructionWithImmediate(AAM, 0x07);
+    EXPECT_EQ(cpu.AH, 0x08);
+    EXPECT_EQ(cpu.AL, 0x02);
+}
+
+TEST_F(I8086_AA_Fixture, AAD_UsesEncodedMultiplier) {
+    cpu.AH = 0x03;
+    cpu.AL = 0x05; // 3 * 5 + 5 = 20
+
+    TestImpliedInstructionWithImmediate(AAD, 0x05);
+    EXPECT_EQ(cpu.AL, 0x14);
+    EXPECT_EQ(cpu.AH, 0x00);
+}
+
+TEST_F(I8086_AA_Fixture, AAM_ConsumesImmediateByte) {
+    cpu.AL = 0x3A;
+    const WORD pcBefore = cpu.PC;
+
+    TestImpliedInstructionWithImmediate(AAM, 0x0A);
+    // opcode + imm8 + HLT: PC ends up just past the HLT byte.
+    EXPECT_EQ(cpu.PC, pcBefore + 3);
 }

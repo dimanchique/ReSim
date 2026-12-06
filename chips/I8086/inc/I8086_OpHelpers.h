@@ -7,9 +7,11 @@ class I8086;
 
 /**
  * @brief Instruction decoder.
- * @details Returns Stopped for HLT, InvalidOpcode for an unimplemented
- * instruction, and Ok after a handler has executed.
+ * @details Looking for instruction in the instruction table using given OpCode.
+ * @details Returns Stopped for I8086_STOP_OPCODE (HLT), InvalidOpcode for an
+ * unimplemented opcode, and Ok after a handler has executed.
  * @param opcode Instruction opcode to look for.
+ * @param memory Memory struct instance.
  * @param cpu I8086 struct instance.
  * @return Execution result.
  */

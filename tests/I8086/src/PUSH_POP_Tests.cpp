@@ -28,7 +28,6 @@ TEST_F(I8086_PUSH_POP_Fixture, PUSH_AX_BX_CX_DX_POP_AX_BX_CX_DX) {
     mem[effectiveAddress++] = POP_DX;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesExpected = 4;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -61,7 +60,6 @@ TEST_F(I8086_PUSH_POP_Fixture, PUSH_ES_SS_DS_POP_ES_SS_DS) {
     mem[0x5FFD + (0xCAFE << 4)] = 0xB0;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesExpected = 4;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -86,12 +84,11 @@ TEST_F(I8086_PUSH_Ev_Fixture, PUSH_Ev) {
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
     cpu.SP = 0x6000;
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0b00000000'01010101;
     const DWORD memAddress = cpu.BX + (cpu.DS << 4);
 
-    TestMemoryInstruction(memAddress, memValue, GRP5_Ev, modReg, GRP5_PUSH, 16);
+    TestMemoryInstruction(memAddress, memValue, GRP5_Ev, modReg, GRP5_PUSH);
 
     WORD result = cpu.PopDataFromStack();
     EXPECT_EQ(result, memValue);
@@ -111,12 +108,11 @@ TEST_F(I8086_POP_Ev_Fixture, POP_Ev) {
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
     cpu.SP = 0x6000;
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0xCCDA;
 
     cpu.PushDataToStack(memValue);
-    TestImpliedInstruction(POP_Ev, modReg, 16);
+    TestImpliedInstruction(POP_Ev, modReg);
 
     DWORD newStackAddress = EFFECTIVE_ADDRESS(cpu.SP, cpu.SS);
     WORD result = mem[newStackAddress - 2];
@@ -141,7 +137,6 @@ TEST_F(I8086_PUSH_POP_F_Fixture, PushPopFlag) {
     mem[effectiveAddress++] = POPF;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesExpected = 4;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();

@@ -5,6 +5,12 @@
 template<typename T>
 using InstructionCallback = void(I8086 &, InstructionResult<T> &);
 
+// Defined in TEST_Ops.h. Forward declared here so the shared Ex/Ix helper
+// can recognise the flags-only TEST callback (F6/F7 /0) and avoid writing its
+// result back to the operand. CMP already passes shouldStoreResult=false.
+template<typename T>
+void PerformTEST(I8086 &cpu, InstructionResult<T> &result);
+
 // Generic version of execution default instruction
 // Works with Ex,Gx/Gx,Ex instructions
 // Result will be stored in left operand on instruction
@@ -51,6 +57,19 @@ FORCE_INLINE void I8086_Ex_Ix(I8086 &cpu,
 
     callback(cpu, instructionResult);
 
-    if (shouldStoreResult)
+    // TEST (F6/F7 /0) computes its AND result only for the flags and must not
+    // modify the operand. Keep this guard in the shared helper so callers
+    // still using the old default cannot corrupt the operand; new callers
+    // should use I8086_Ex_Ix_NoStore() / pass shouldStoreResult = false.
+    const bool isFlagsOnlyTest = (callback == &PerformTEST<T>);
+    if (shouldStoreResult && !isFlagsOnlyTest)
         instructionData.leftOp.set(cpu, instructionResult.leftOp.after);
+}
+
+// Explicit non-storing form for flags-only group instructions (TEST, CMP).
+template<typename T>
+FORCE_INLINE void I8086_Ex_Ix_NoStore(I8086 &cpu,
+                                     const ModRegByte modRegByte,
+                                     InstructionCallback<T> *callback) {
+    I8086_Ex_Ix<T>(cpu, modRegByte, callback, false);
 }

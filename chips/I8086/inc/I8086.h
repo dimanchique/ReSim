@@ -3,8 +3,10 @@
 #include <cassert>
 #include "core/macro.h"
 #include "compute.h"
+#include "io_device.h"
 #include "I8086_Status.h"
 #include "I8086_Addressing.h"
+#include "I8086_Cycles.h"
 
 #define I8086_STOP_OPCODE I8086_OpCodes_Main::HLT // HLT instruction is pretty OK to use as a STOP opcode
 
@@ -33,6 +35,27 @@ public:
 
     WORD PC;    // Program Counter
 
+    // Last repeat prefix consumed by Step() (0 = none, otherwise 0xF2/0xF3).
+    // Reset at the start of every Step().
+    BYTE repeatPrefix = 0;
+
+    // Step() fetches the ModRM byte once and caches it here. Handlers then use
+    // FetchModRM() instead of performing a second bus read of the same byte.
+    BYTE fetchedModRM = 0;
+    bool modRMReady = false;
+
+    // Observable interrupt/debug state. Kept per CPU instance so multiple
+    // emulated CPUs and parallel tests never share trap records or counters.
+    // lastTrapVector: 0xFFFF = none, 0xFFFE = IRET.
+    WORD lastTrapVector = 0xFFFF;
+    bool trapOccurred = false;
+    U32 escCount = 0;
+
+    void ResetTrapRecord() noexcept {
+        lastTrapVector = 0xFFFF;
+        trapOccurred = false;
+    }
+
     WORD *currentSegment = &DS;
     void PerformSegmentOverriding(BYTE opCode);
 
@@ -43,15 +66,18 @@ public:
 
     StepResult Step() override;
 
+    // Cycle accounting is performed once per instruction by Step(), from the
+    // documented 8086 base table plus EA/branch/repeat extras. The data-movement
+    // helpers below deliberately do NOT touch `cycles`.
+    FORCE_INLINE void AddCycles(const U32 n) { cycles += n; }
+
     FORCE_INLINE BYTE FetchByte() {
         const DWORD EffectiveAddress = EFFECTIVE_ADDRESS(PC++, CS);
-        ++cycles;
         return bus->Read(EffectiveAddress);
     }
 
     template<typename T>
     FORCE_INLINE T Fetch() {
-        ++cycles;
         const BYTE ll = FetchByte();
         if (std::is_same_v<T, BYTE>)
             return ll;
@@ -59,8 +85,16 @@ public:
         return (hh << 8) | ll;
     }
 
+    // Return the ModRM byte cached by Step(). Falls back to a normal fetch for
+    // callers that execute a handler without going through Step().
+    FORCE_INLINE BYTE FetchModRM() {
+        if (!modRMReady)
+            return Fetch<BYTE>();
+        modRMReady = false;
+        return fetchedModRM;
+    }
+
     FORCE_INLINE BYTE ReadByte(const DWORD address) {
-        cycles += 4;
         return bus->Read(address);
     }
 
@@ -70,10 +104,6 @@ public:
         if (std::is_same_v<T, BYTE>)
             return ll;
         const BYTE hh = ReadByte(address + 1);
-
-        // Additional 4 cycles for WORD read of odd address
-        if (address & 0x01)
-            cycles += 4;
         return (hh << 8) | ll;
     }
 
@@ -104,6 +134,32 @@ public:
         const BYTE hh = ReadByte(stackPointerAddress++);
         SP++;
         return hh << 8 | ll;
+    }
+
+    // ---- Port I/O -----------------------------------------------------------
+    // A port device is optional. With no device attached, IN yields 0xFF per
+    // byte and OUT is a no-op. Word accesses are two consecutive byte ports,
+    // low port first (little-endian), as on the 8086.
+    void SetPortDevice(IO_Device<WORD> *device) { portDevice = device; }
+
+    FORCE_INLINE BYTE ReadPort(const WORD port) {
+        return portDevice == nullptr ? 0xFF : portDevice->Read(port);
+    }
+
+    FORCE_INLINE WORD ReadPortWord(const WORD port) {
+        const BYTE lo = ReadPort(port);
+        const BYTE hi = ReadPort(port + 1);
+        return (hi << 8) | lo;
+    }
+
+    FORCE_INLINE void WritePort(const WORD port, const BYTE value) {
+        if (portDevice != nullptr)
+            portDevice->Write(port, value);
+    }
+
+    FORCE_INLINE void WritePortWord(const WORD port, const WORD value) {
+        WritePort(port, value & 0xFF);
+        WritePort(port + 1, (value >> 8) & 0xFF);
     }
 
     // MOD|REG|R/M control byte principles
@@ -187,13 +243,17 @@ public:
 
             // MemReg_Imm instruction direction in this branch covers only Register destination
             // Only one operand needed if instruction direction is MemReg_Imm
+            // (REG is the group opcode extension there, so the r/m field is the operand)
             if (direction == InstructionDirection::MemReg_Imm) {
                 instructionData.leftOp.operand.reg = rmRegPtr;
                 return instructionData;
             }
 
-            instructionData.leftOp.operand.reg = regRegPtr;
-            instructionData.rightOp.operand.reg = rmRegPtr;
+            // MemReg_Reg: r/m is the destination (E,G); Reg_MemReg: REG is the destination (G,E)
+            instructionData.leftOp.operand.reg =
+                    direction == InstructionDirection::Reg_MemReg ? regRegPtr : rmRegPtr;
+            instructionData.rightOp.operand.reg =
+                    direction == InstructionDirection::Reg_MemReg ? rmRegPtr : regRegPtr;
             return instructionData;
         }
         // Mem-Reg or Reg-Mem instructions
@@ -225,7 +285,7 @@ public:
 
     template<typename T>
     InstructionData<T> GetInstructionData(const OperandSize operandSize, const InstructionDirection direction) {
-        const BYTE modByte = Fetch<BYTE>();
+        const BYTE modByte = FetchModRM();
         const ModRegByte modReg = ModRegByte(modByte);
         return GetInstructionDataNoFetch<T>(operandSize, direction, modReg);
     }
@@ -251,7 +311,8 @@ public:
             case 0b111:
                 return GetBasedAddress(BX, modReg.mod);
         }
-        RESIM_THROW;
+        assert(false && "unreachable ModRM addressing mode");
+        return 0;
     }
 
     // Getters/Setters for instruction data operands
@@ -275,12 +336,35 @@ public:
         return *(T*)srcReg;
     }
 
+    // BP-based effective addresses default to SS. An explicit segment override prefix
+    // takes precedence (without a prefix currentSegment keeps pointing at DS).
+    FORCE_INLINE const WORD *GetDefaultSegment(const WORD *baseRegister) const {
+        if (baseRegister == &BP && currentSegment == &DS)
+            return &SS;
+        return currentSegment;
+    }
+
+    // Segment used by the memory operand described by a ModRM byte
+    FORCE_INLINE const WORD *GetModRegSegment(const ModRegByte &modReg) const {
+        switch (modReg.rm) {
+            case 0b010: // [BP+SI]
+            case 0b011: // [BP+DI]
+                return GetDefaultSegment(&BP);
+            case 0b110: // [BP+disp] unless mod == 0 (direct address)
+                return modReg.mod != 0 ? GetDefaultSegment(&BP) : currentSegment;
+            default:
+                return currentSegment;
+        }
+    }
+
     // Addressing modes
     // Direct addressing mode
     // Effective address is taken directly from the displacement field of the instruction
     // Takes 6 cycles
     FORCE_INLINE DWORD GetDirectAddress() {
         const WORD offset = Fetch<WORD>();
+        // Intel 8086 Family User's Manual, Table 2-20: displacement only = 6.
+        AddCycles(I8086Cycles::EA_Direct);
         return EFFECTIVE_ADDRESS(offset, *currentSegment);
     }
 
@@ -290,15 +374,16 @@ public:
     // Additional 4 cycles if displacement presented
     FORCE_INLINE DWORD GetBasedAddress(const WORD &baseRegister, const BYTE dispSize = 0) {
         WORD disp = 0;
-        if (dispSize != 0) {
+        if (dispSize != 0)
             disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
-            cycles += 4;
-        }
-        cycles += 4;
+        // Table 2-20: base/index only = 5, base/index + displacement = 9.
+        AddCycles(dispSize != 0 ? I8086Cycles::EA_BaseOrIndexDisp
+                                : I8086Cycles::EA_BaseOrIndex);
 
-        // if BP was chosen as a Base register, SS is forced to be used as a segment register
+        // if BP was chosen as a Base register, SS is the default segment register
+        // unless a segment override prefix is present
         // See "The 8086 Family Users Manual", p.93 BaseAddressing section
-        const WORD *realSegment = (&baseRegister == &BP) ? &SS : currentSegment;
+        const WORD *realSegment = GetDefaultSegment(&baseRegister);
         return EFFECTIVE_ADDRESS((baseRegister + disp), *realSegment);
     }
 
@@ -308,11 +393,11 @@ public:
     // Additional 4 cycles if displacement presented
     FORCE_INLINE DWORD GetIndexedAddress(const WORD &indexRegister, const BYTE dispSize = 0) {
         WORD disp = 0;
-        if (dispSize != 0) {
+        if (dispSize != 0)
             disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
-            cycles += 4;
-        }
-        cycles += 4;
+        // Table 2-20: base/index only = 5, base/index + displacement = 9.
+        AddCycles(dispSize != 0 ? I8086Cycles::EA_BaseOrIndexDisp
+                                : I8086Cycles::EA_BaseOrIndex);
         return EFFECTIVE_ADDRESS((indexRegister + disp), *currentSegment);
     }
 
@@ -323,16 +408,17 @@ public:
     // Additional 4 cycles if displacement presented
     FORCE_INLINE DWORD GetBasedIndexedAddress(const WORD *baseRegister, const WORD *indexRegister, const BYTE dispSize = 0) {
         WORD disp = 0;
-        if (dispSize != 0) {
+        if (dispSize != 0)
             disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
-            cycles += 4;
-        }
-        if ((baseRegister == &BP && indexRegister == &DI) || (baseRegister == &BX && indexRegister == &SI))
-            cycles += 2;
-        else
-            cycles += 3;
-        cycles += 4;
-        return EFFECTIVE_ADDRESS((*baseRegister + *indexRegister + disp), *currentSegment);
+        // Table 2-20: BP+DI / BX+SI = 7, BP+SI / BX+DI = 8, +disp = 11 / 12.
+        const bool slowPair = (baseRegister == &BP && indexRegister == &SI) ||
+                              (baseRegister == &BX && indexRegister == &DI);
+        U32 ea = slowPair ? I8086Cycles::EA_BasedIndexedBPSIBXDI
+                          : I8086Cycles::EA_BasedIndexedBPDIBXSI;
+        if (dispSize != 0)
+            ea += I8086Cycles::EA_DisplacementExtra;
+        AddCycles(ea);
+        return EFFECTIVE_ADDRESS((*baseRegister + *indexRegister + disp), *GetDefaultSegment(baseRegister));
     }
 
     // REG | R/M should be passed
@@ -345,14 +431,20 @@ public:
     // REG | R/M should be passed
     WORD *GetRegWordPtr(const BYTE modByte) {
         assert(modByte <= 7);
-        static WORD *regTable[] = {&AX, &CX, &DX, &BX, &SP, &BP, &SI, &DI};
+        // Must NOT be static: the addresses are members of *this* CPU. A
+        // function-local static would freeze the first instance's registers
+        // and make every later I8086 object decode to stale pointers.
+        WORD *regTable[] = {&AX, &CX, &DX, &BX, &SP, &BP, &SI, &DI};
         return regTable[modByte];
     }
 
     // REG | R/M should be passed
     WORD *GetSRegWordPtr(const BYTE modByte) {
         assert(modByte <= 3);
-        static WORD *regTable[] = {&ES, &CS, &SS, &DS};
+        WORD *regTable[] = {&ES, &CS, &SS, &DS};
         return regTable[modByte];
     }
+
+private:
+    IO_Device<WORD> *portDevice = nullptr;
 };

@@ -4,8 +4,10 @@
 class I8086_SingleOpFixture : public I8086_TestFixture {
 public:
     template<typename T>
-    void TestAccumulatorWithImmediateData(T initialValue, T memValue, I8086_OpCodes_Main opCode, WORD executeCyclesExpected) {
+    void TestAccumulatorWithImmediateData(T initialValue, T memValue, I8086_OpCodes_Main opCode) {
         // given:
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         if (std::is_same_v<T, BYTE>)
             cpu.AL = initialValue;
         else
@@ -17,33 +19,33 @@ public:
             mem[effectiveAddress++] = (memValue >> 8) & 0xFF;
         mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-        cyclesExpected = executeCyclesExpected;
-
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 
-    void TestImpliedInstruction(I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, WORD executeCyclesExpected) {
+    void TestImpliedInstruction(I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor) {
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         mem[effectiveAddress++] = opCode;
         mem[effectiveAddress++] = modRegConstructor.MakeModByte();
         mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-        cyclesExpected = executeCyclesExpected;
-
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 
     template<typename T>
-    void TestImmediateInstruction(I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, T memValue, WORD executeCyclesExpected) {
+    void TestImmediateInstruction(I8086_OpCodes_Main opCode, ModRegByteConstructor &modRegConstructor, T memValue) {
+        const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
+
         mem[effectiveAddress++] = opCode;
         mem[effectiveAddress++] = modRegConstructor.MakeModByte();
         mem[effectiveAddress++] = memValue & 0xFF;
@@ -51,13 +53,11 @@ public:
             mem[effectiveAddress++] = (memValue >> 8) & 0xFF;
         mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-        cyclesExpected = executeCyclesExpected;
-
         // when:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        // Temporary disabled until cycles counter will be fixed
-        // CheckCyclesCount();
+        cyclesExpected = I8086CycleReference::ExpectedCycles(cpu, instructionAddress);
+        CheckCyclesCount();
     }
 };

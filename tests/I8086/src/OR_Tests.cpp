@@ -18,13 +18,12 @@ TEST_F(I8086_OR_Fixture, OR_Ev_Gv_BX_Addressed_AX) {
     cpu.AX = 0x0060;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
-    cyclesExpected = 16 + 5;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = cpu.BX + (cpu.DS << 4);
     const WORD refValue = cpu.AX | memValue;
 
-    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -43,13 +42,12 @@ TEST_F(I8086_OR_Fixture, OR_Ev_Gv_Direct_Addressed_BX) {
     modReg.rightOp.regData = wBX;
 
     cpu.BX = 0x0060;
-    cyclesExpected = 16 + 6;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = 0x1000;
     const WORD refValue = cpu.BX | memValue;
 
-    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -70,13 +68,12 @@ TEST_F(I8086_OR_Fixture, OR_Ev_Gv_BP_Addressed_WithDisp_DX) {
 
     cpu.DX = 0x0060;
     cpu.SS = 0x2000; // BP is force-replacing by SS
-    cyclesExpected = 16 + 9;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = modReg.leftOp.memData.dispValue + (cpu.SS << 4);
     const WORD refValue = cpu.DX | memValue;
 
-    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -99,13 +96,12 @@ TEST_F(I8086_OR_Fixture, OR_Ev_Gv_BXSI_Addressed_WithDisp_AX) {
     cpu.BX = 0x8000;
     cpu.SI = 0x1000;
     cpu.DS = 0x2000;
-    cyclesExpected = 16 + 11;
 
     const WORD memValue = 0x12C;
     const DWORD memAddress = cpu.BX + cpu.SI + modReg.leftOp.memData.dispValue + (cpu.DS << 4);
     const WORD refValue = cpu.AX | memValue;
 
-    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg, 16);
+    TestMemRegInstruction(memAddress, memValue, OR_Ev_Gv, modReg);
 
     WORD result = mem[memAddress];
     result |= (mem[memAddress + 1] << 8);
@@ -120,7 +116,7 @@ TEST_F(I8086_OR_Fixture, OR_Gv_Ev_AX_BX) {
     const BYTE rightReg = wBX;
     const WORD refValue = cpu.AX | cpu.BX;
 
-    TestRegRegInstruction<WORD>(&leftReg, &rightReg, OR_Gv_Ev, 16);
+    TestRegRegInstruction<WORD>(&leftReg, &rightReg, OR_Gv_Ev);
 
     EXPECT_EQ(cpu.AX, refValue);
 }
@@ -133,7 +129,7 @@ TEST_F(I8086_OR_Fixture, OR_Gv_Ev_BX_DI) {
     const BYTE rightReg = wDI;
     const WORD refValue = cpu.BX | cpu.DI;
 
-    TestRegRegInstruction<WORD>(&leftReg, &rightReg, OR_Gv_Ev, 16);
+    TestRegRegInstruction<WORD>(&leftReg, &rightReg, OR_Gv_Ev);
 
     EXPECT_EQ(cpu.BX, refValue);
 }
@@ -146,7 +142,7 @@ TEST_F(I8086_OR_Fixture, OR_Gb_Eb_AL_BH) {
     const BYTE rightReg = bBH;
     const BYTE refValue = cpu.AL | cpu.BH;
 
-    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, OR_Gb_Eb, 16);
+    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, OR_Gb_Eb);
 
     EXPECT_EQ(cpu.AL, refValue);
 }
@@ -159,57 +155,57 @@ TEST_F(I8086_OR_Fixture, OR_Gb_Eb_BL_CL) {
     const BYTE rightReg = bCL;
     const BYTE refValue = cpu.BL | cpu.CL;
 
-    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, OR_Gb_Eb, 16);
+    TestRegRegInstruction<BYTE>(&leftReg, &rightReg, OR_Gb_Eb);
 
     EXPECT_EQ(cpu.BL, refValue);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Ib_Test1) {
-    TestAccumulatorWithImmediateData<BYTE>(0x11, 0x22, OR_AL_Ib, 4);
+    TestAccumulatorWithImmediateData<BYTE>(0x11, 0x22, OR_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x11 | 0x22);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Ib_Test2) {
-    TestAccumulatorWithImmediateData<BYTE>(0x10, 0x01, OR_AL_Ib, 4);
+    TestAccumulatorWithImmediateData<BYTE>(0x10, 0x01, OR_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x11);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Ib_Test3) {
-    TestAccumulatorWithImmediateData<BYTE>(0x00, 0x00, OR_AL_Ib, 4);
+    TestAccumulatorWithImmediateData<BYTE>(0x00, 0x00, OR_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x00);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Ib_Test4) {
-    TestAccumulatorWithImmediateData<BYTE>(0xFF, 0xFF, OR_AL_Ib, 4);
+    TestAccumulatorWithImmediateData<BYTE>(0xFF, 0xFF, OR_AL_Ib);
     EXPECT_EQ(cpu.AL, 0xFF);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Ib_Test5) {
-    TestAccumulatorWithImmediateData<BYTE>(0xFF, 0x00, OR_AL_Ib, 4);
+    TestAccumulatorWithImmediateData<BYTE>(0xFF, 0x00, OR_AL_Ib);
     EXPECT_EQ(cpu.AL, 0xFF);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Iv_Test1) {
-    TestAccumulatorWithImmediateData<WORD>(0x1111, 0x2222, OR_AX_Iv, 4);
+    TestAccumulatorWithImmediateData<WORD>(0x1111, 0x2222, OR_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x1111 | 0x2222);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Iv_Test2) {
-    TestAccumulatorWithImmediateData<WORD>(0x1010, 0x0101, OR_AX_Iv, 4);
+    TestAccumulatorWithImmediateData<WORD>(0x1010, 0x0101, OR_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x1111);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Iv_Test3) {
-    TestAccumulatorWithImmediateData<WORD>(0x0000, 0x0000, OR_AX_Iv, 4);
+    TestAccumulatorWithImmediateData<WORD>(0x0000, 0x0000, OR_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x0000);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Iv_Test4) {
-    TestAccumulatorWithImmediateData<WORD>(0xFFFF, 0xFFFF, OR_AX_Iv, 4);
+    TestAccumulatorWithImmediateData<WORD>(0xFFFF, 0xFFFF, OR_AX_Iv);
     EXPECT_EQ(cpu.AX, 0xFFFF);
 }
 
 TEST_F(I8086_OR_IM_Fixture, OR_AL_Iv_Test5) {
-    TestAccumulatorWithImmediateData<WORD>(0xFFFF, 0x0000, OR_AX_Iv, 4);
+    TestAccumulatorWithImmediateData<WORD>(0xFFFF, 0x0000, OR_AX_Iv);
     EXPECT_EQ(cpu.AX, 0xFFFF);
 }

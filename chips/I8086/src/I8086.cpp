@@ -1,4 +1,6 @@
 #include "I8086.h"
+#include "I8086_Condition.h"
+#include "I8086_Cycles.h"
 #include "I8086_OpCodes_Main.h"
 #include "I8086_OpHelpers.h"
 
@@ -10,19 +12,96 @@ void I8086::Reset() noexcept {
     ES = 0x0000;
     Status.Value = 0;
 
+    // A previous Stop() must not leak into the next Run() after Reset().
+    stop_requested = false;
+
+    ResetTrapRecord();
+    escCount = 0;
+
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
     cycles = 0;
 }
+
+namespace {
+
+// String opcodes are the only ones that can be repeated by F2/F3. They carry
+// no ModRM/immediate bytes, so a REP iteration can re-dispatch the same opcode
+// without fetching it again.
+bool IsStringOpcode(const BYTE opCode) {
+    switch (opCode) {
+        case I8086_OpCodes_Main::MOVSB:
+        case I8086_OpCodes_Main::MOVSW:
+        case I8086_OpCodes_Main::CMPSB:
+        case I8086_OpCodes_Main::CMPSW:
+        case I8086_OpCodes_Main::STOSB:
+        case I8086_OpCodes_Main::STOSW:
+        case I8086_OpCodes_Main::LODSB:
+        case I8086_OpCodes_Main::LODSW:
+        case I8086_OpCodes_Main::SCASB:
+        case I8086_OpCodes_Main::SCASW:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Only CMPS/SCAS update ZF, so only those two families honour the REPZ/REPNZ
+// condition. MOVS/STOS/LODS repeat purely on CX.
+bool IsConditionalStringOpcode(const BYTE opCode) {
+    return opCode == I8086_OpCodes_Main::CMPSB ||
+           opCode == I8086_OpCodes_Main::CMPSW ||
+           opCode == I8086_OpCodes_Main::SCASB ||
+           opCode == I8086_OpCodes_Main::SCASW;
+}
+
+// Extra cycles beyond the (not-taken) base for control transfers. Must run
+// before DecodeInstruction() because LOOP decrements CX and Jcc/LOOP read
+// flags that later instructions in this step could change.
+U32 BranchExtra(const BYTE opCode, const I8086 &cpu) {
+    using namespace I8086Cycles;
+    if (opCode >= JO_Jb && opCode <= JG_Jb)
+        return I8086_ConditionHolds(static_cast<I8086_OpCodes_Main>(opCode), cpu.Status)
+               ? JccTakenExtra : 0;
+
+    // PerformLoop() jumps when the decremented CX is non-zero and its
+    // condition holds; CX==1 is therefore the only non-taken case (besides a
+    // false condition). This matches the documented 17/5, 18/6 and 19/5 rows.
+    const bool cxRemains = cpu.CX != 1;
+    switch (opCode) {
+        case LOOPNZ_Jb: return (cxRemains && cpu.Status.Z == 0) ? LoopnzTakenExtra : 0;
+        case LOOPZ_Jb:  return (cxRemains && cpu.Status.Z != 0) ? LoopzTakenExtra  : 0;
+        case LOOP_Jb:   return cxRemains ? LoopTakenExtra : 0;
+        case JCXZ_Jb:   return (cpu.CX == 0) ? JcxzTakenExtra : 0;
+        default:   return 0;
+    }
+}
+
+// Group opcodes use the ModRM.reg extension to select the real instruction;
+// their 8086 timings differ per extension (see I8086_Cycles.h / CSV).
+U32 GroupBase(const BYTE opCode, const BYTE extension, const bool memoryForm) {
+    using namespace I8086Cycles;
+    switch (opCode) {
+        case 0xF6: return memoryForm ? Group3Mem[0][extension] : Group3Reg[0][extension];
+        case 0xF7: return memoryForm ? Group3Mem[1][extension] : Group3Reg[1][extension];
+        case 0xFE: return memoryForm ? Group4Mem[extension] : Group4Reg[extension];
+        case 0xFF: return memoryForm ? Group5Mem[extension] : Group5Reg[extension];
+        default:   return memoryForm ? BaseMem[opCode] : Base[opCode];
+    }
+}
+
+}  // namespace
 
 StepResult I8086::Step() {
     // Reset segment to default (DS) before each instruction fetch.
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
     // will change this for the following instruction only.
     currentSegment = &DS;
+    repeatPrefix = 0;
+    modRMReady = false;
 
     // ---- instruction prefixes ------------------------------------------------
-    // Consume any number of consecutive prefix bytes; only the last one wins
-    // within each prefix class (segment override, REP).
+    // Each prefix costs 2 clocks (Intel 8086 Family User's Manual, Table 2-21).
+    // Table 97 excludes prefix bytes, so those clocks are added here.
     BYTE opCode;
     do {
         opCode = Fetch<BYTE>();
@@ -30,13 +109,91 @@ StepResult I8086::Step() {
         // so we're using value 11100111 as a filter mask for fast search
         // if opCode & 11100111 equals I8086_OpCodes_Main::ES (which is 00100110)
         // then we detect segment override opCode
-        if (((opCode & 0b11100111) == I8086_OpCodes_Main::ES))
+        if (((opCode & 0b11100111) == I8086_OpCodes_Main::ES)) {
             PerformSegmentOverriding(opCode);
+            AddCycles(I8086Cycles::PrefixCycles);
+        }
+        else if (opCode == I8086_OpCodes_Main::LOCK) {
+            AddCycles(I8086Cycles::PrefixCycles);  // harmless prefix: no bus-locking model
+        }
+        else if (opCode == I8086_OpCodes_Main::REPNZ ||
+                 opCode == I8086_OpCodes_Main::REPZ) {
+            repeatPrefix = opCode;
+            AddCycles(I8086Cycles::PrefixCycles);
+        }
         else break;
     } while (true);
 
-    // opCode is now a regular (non-prefix) instruction → dispatch.
-    return DecodeInstruction(opCode, *this);
+    // Fetch the ModRM byte once. It is needed here to choose the documented
+    // register/memory timing, and handlers consume the same cached byte via
+    // FetchModRM() instead of reading the instruction stream a second time.
+    // EA cycles are charged by the addressing helpers in I8086.h, never by
+    // Fetch/Read/Write.
+    const bool hasModRM = I8086Cycles::HasModRM[opCode];
+    const BYTE modByte = hasModRM ? Fetch<BYTE>() : 0;
+    fetchedModRM = modByte;
+    modRMReady = hasModRM;
+    const ModRegByte modReg(modByte);
+    const bool memoryForm = hasModRM && modReg.mod != 3;
+
+    // opCode is now a regular (non-prefix) instruction -> dispatch.
+    // DecodeInstruction() returns Stopped for HLT and InvalidOpcode for an
+    // unimplemented opcode: the opcode was fetched (so PC already points past
+    // it) but must not be executed again, and no base cycles are charged for a
+    // stopped instruction.
+    //
+    // A REP prefix in front of a string opcode runs the whole repetition inside
+    // this single Step(). CX is decremented once per executed iteration; CX==0
+    // on entry means zero executions. Re-dispatching the already-fetched opcode
+    // avoids consuming phantom ModRM/immediate bytes.
+    if (repeatPrefix != 0 && IsStringOpcode(opCode)) {
+        const bool conditional = IsConditionalStringOpcode(opCode);
+        U32 iterations = 0;
+        while (CX != 0) {
+            const StepResult result = DecodeInstruction(opCode, *this);
+            if (result != StepResult::Ok) {
+                stop_requested = true;
+                return result;
+            }
+            --CX;  // once per iteration, including the first
+            ++iterations;
+
+            if (conditional) {
+                // ZF now reflects the comparison just performed. REPZ/REPE keeps
+                // going while ZF=1; REPNZ/REPNE keeps going while ZF=0.
+                const bool keepGoing = repeatPrefix == I8086_OpCodes_Main::REPZ
+                                       ? Status.Z != 0
+                                       : Status.Z == 0;
+                if (!keepGoing)
+                    break;
+            }
+        }
+        // Charge the documented repeat formula ONCE per Step, using the number
+        // of iterations actually executed. Table 97: 9 + N*CX on the 8086
+        // (N=17 MOVS/CMPS, 15 SCAS, 10 STOS; LODS uses Intel Table 2-21's
+        // 9+13/rep). CX==0 still costs the formula's constant 9.
+        AddCycles(I8086Cycles::RepeatConstant[opCode] +
+                  I8086Cycles::RepeatPerIteration[opCode] * iterations);
+        return StepResult::Ok;
+    }
+
+    // Branch timing must be decided before DecodeInstruction(): LOOP changes CX
+    // and a taken branch must be charged from the flags that caused it.
+    U32 cyclesForInstruction = GroupBase(opCode, modReg.reg, memoryForm) +
+                               BranchExtra(opCode, *this);
+    if (opCode == I8086_OpCodes_Main::GRP2_Eb_CL ||
+        opCode == I8086_OpCodes_Main::GRP2_Ev_CL) {
+        // Table 97: 8+4*cl (register) / 20+EA+4*cl (memory).
+        cyclesForInstruction += I8086Cycles::ShiftByClPerBit * CL;
+    }
+
+    const StepResult result = DecodeInstruction(opCode, *this);
+    if (result != StepResult::Ok) {
+        stop_requested = true;
+        return result;
+    }
+    AddCycles(cyclesForInstruction);
+    return StepResult::Ok;
 }
 
 void I8086::PerformSegmentOverriding(BYTE opCode) {
@@ -48,12 +205,10 @@ void I8086::PerformSegmentOverriding(BYTE opCode) {
         case I8086_OpCodes_Main::DS: newSegment = &DS; break;
         default: break;
     }
-    if (newSegment) {
+    if (newSegment)
         currentSegment = newSegment;
-        cycles += 2;
-    }
+    // The 2-clock cost is charged by Step() along with the other prefixes.
 }
-
 
 U32 I8086::RunImpl(const RunMode mode) {
     const bool paced = mode == RunMode::Paced;
@@ -62,11 +217,8 @@ U32 I8086::RunImpl(const RunMode mode) {
         const U32 cyclesBefore = cycles;
         const StepResult result = Step();
 
-        if (result != StepResult::Ok) {
-            cycles -= 3;    // revert false fetch cycles
-            PC--;           // revert extra PC increment for last instruction fetching
+        if (result != StepResult::Ok)
             break;
-        }
 
         if (paced)
             Pace(cycles - cyclesBefore);

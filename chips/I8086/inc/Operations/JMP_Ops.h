@@ -1,6 +1,7 @@
 #pragma once
 
 #include "I8086.h"
+#include "I8086_Condition.h"
 
 void I8086_JMP_Ap(BYTE, I8086 &cpu) {
     const WORD offset = cpu.Fetch<WORD>();
@@ -39,9 +40,11 @@ void JMP_GRP5_MP(I8086 &cpu, const ModRegByte &modReg) {
     const InstructionData instructionData = cpu.GetInstructionDataNoFetch<WORD>(opSize,
                                                                                 InstructionDirection::MemReg_Imm,
                                                                                 modReg);
-    WORD newPC = instructionData.leftOp.get(cpu);
+    const DWORD effectiveAddress = instructionData.leftOp.operand.mem;
 
-    cpu.PC = newPC;
+    // Far indirect jump: offset at [EA], new CS at [EA+2]
+    cpu.PC = cpu.Read<WORD>(effectiveAddress);
+    cpu.CS = cpu.Read<WORD>(effectiveAddress + 2);
 }
 
 FORCE_INLINE void PerformJump(I8086 &cpu, const bool conditionFlag = true) {
@@ -51,67 +54,67 @@ FORCE_INLINE void PerformJump(I8086 &cpu, const bool conditionFlag = true) {
 }
 
 void I8086_JO_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, cpu.Status.O);
+    PerformJump(cpu, I8086_ConditionHolds(JO_Jb, cpu.Status));
 }
 
 void I8086_JNO_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !cpu.Status.O);
+    PerformJump(cpu, I8086_ConditionHolds(JNO_Jb, cpu.Status));
 }
 
 void I8086_JB_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, cpu.Status.C);
+    PerformJump(cpu, I8086_ConditionHolds(JB_Jb, cpu.Status));
 }
 
 void I8086_JNB_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !cpu.Status.C);
+    PerformJump(cpu, I8086_ConditionHolds(JNB_Jb, cpu.Status));
 }
 
 void I8086_JZ_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, cpu.Status.Z);
+    PerformJump(cpu, I8086_ConditionHolds(JZ_Jb, cpu.Status));
 }
 
 void I8086_JNZ_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !cpu.Status.Z);
+    PerformJump(cpu, I8086_ConditionHolds(JNZ_Jb, cpu.Status));
 }
 
 void I8086_JBE_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, (cpu.Status.Z || cpu.Status.C));
+    PerformJump(cpu, I8086_ConditionHolds(JBE_Jb, cpu.Status));
 }
 
 void I8086_JA_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !(cpu.Status.Z || cpu.Status.C));
+    PerformJump(cpu, I8086_ConditionHolds(JA_Jb, cpu.Status));
 }
 
 void I8086_JS_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, cpu.Status.S);
+    PerformJump(cpu, I8086_ConditionHolds(JS_Jb, cpu.Status));
 }
 
 void I8086_JNS_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !cpu.Status.S);
+    PerformJump(cpu, I8086_ConditionHolds(JNS_Jb, cpu.Status));
 }
 
 void I8086_JPE_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, cpu.Status.P);
+    PerformJump(cpu, I8086_ConditionHolds(JPE_Jb, cpu.Status));
 }
 
 void I8086_JPO_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !cpu.Status.P);
+    PerformJump(cpu, I8086_ConditionHolds(JPO_Jb, cpu.Status));
 }
 
 void I8086_JL_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, (cpu.Status.S ^ cpu.Status.O));
+    PerformJump(cpu, I8086_ConditionHolds(JL_Jb, cpu.Status));
 }
 
 void I8086_JGE_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !(cpu.Status.S ^ cpu.Status.O));
+    PerformJump(cpu, I8086_ConditionHolds(JGE_Jb, cpu.Status));
 }
 
 void I8086_JLE_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, ((cpu.Status.S ^ cpu.Status.O) || cpu.Status.Z));
+    PerformJump(cpu, I8086_ConditionHolds(JLE_Jb, cpu.Status));
 }
 
 void I8086_JG_Jb(BYTE, I8086 &cpu) {
-    PerformJump(cpu, !((cpu.Status.S ^ cpu.Status.O) || cpu.Status.Z));
+    PerformJump(cpu, I8086_ConditionHolds(JG_Jb, cpu.Status));
 }
 
 void I8086_JCXZ_Jb(BYTE, I8086 &cpu) {

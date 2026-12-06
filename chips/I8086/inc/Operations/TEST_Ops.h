@@ -12,8 +12,8 @@ void PerformTEST(I8086 &cpu, InstructionResult<T> &result) {
 }
 
 template<typename T>
-void I8086_EGx_EGx_TEST(I8086 &cpu) {
-    I8086_EGx_EGx<T>(cpu, &PerformTEST, InstructionDirection::MemReg_Reg, RightToLeft, false);
+void I8086_EGx_EGx_TEST(I8086 &cpu, const InstructionDirection direction = InstructionDirection::MemReg_Reg) {
+    I8086_EGx_EGx<T>(cpu, &PerformTEST, direction, RightToLeft, false);
 }
 
 //  Mem8 TEST Reg8
@@ -29,13 +29,13 @@ void I8086_TEST_Ev_Gv(BYTE, I8086 &cpu) {
 //  Reg8 TEST Reg8
 //  Reg8 TEST Mem8
 void I8086_TEST_Gb_Eb(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_TEST<BYTE>(cpu);
+    I8086_EGx_EGx_TEST<BYTE>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  Reg16 TEST Reg16
 //  Reg16 TEST Mem16
 void I8086_TEST_Gv_Ev(BYTE, I8086 &cpu) {
-    I8086_EGx_EGx_TEST<WORD>(cpu);
+    I8086_EGx_EGx_TEST<WORD>(cpu, InstructionDirection::Reg_MemReg);
 }
 
 //  AL TEST Immediate8

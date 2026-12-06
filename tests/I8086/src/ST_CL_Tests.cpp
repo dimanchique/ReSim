@@ -67,3 +67,47 @@ TEST_F(I8086_ST_CL_CM_Fixture, CM_CanComplementCarry_1) {
 TEST_F(I8086_ST_CL_CM_Fixture, CM_CanComplementCarry_2) {
     CM_CanComplimentCarry(false);
 }
+
+// ---- Run / Stop / Reset lifecycle ------------------------------------------
+// HLT lives in MISC_Ops.h with the flag instructions above. It must end Run()
+// cleanly: no unsigned cycle underflow and no PC rewind off the stop opcode.
+
+TEST_F(I8086_ST_CL_CM_Fixture, HLT_StopsRunWithoutCycleUnderflow) {
+    mem[effectiveAddress++] = NOP;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    const U32 cycles = cpu.RunUnpaced();
+    EXPECT_LT(cycles, 64u);
+    EXPECT_EQ(cpu.PC, 0x1002);
+
+    // A second Run() must not execute anything else.
+    const U32 cyclesAgain = cpu.RunUnpaced();
+    EXPECT_EQ(cyclesAgain, cycles);
+    EXPECT_EQ(cpu.PC, 0x1002);
+}
+
+TEST_F(I8086_ST_CL_CM_Fixture, StopPreventsExecution) {
+    mem[effectiveAddress] = NOP;
+
+    cpu.Stop();
+    const U32 cycles = cpu.RunUnpaced();
+    EXPECT_EQ(cycles, 0u);
+    EXPECT_EQ(cpu.PC, 0x1000);
+}
+
+TEST_F(I8086_ST_CL_CM_Fixture, ResetClearsStopRequest) {
+    cpu.Stop();
+    cpu.Reset();
+
+    // Reset restores the architectural reset state; set up a small program.
+    cpu.CS = 0x1000;
+    cpu.PC = 0x1000;
+    cpu.currentSegment = &cpu.DS;
+    mem[effectiveAddress++] = NOP;
+    mem[effectiveAddress] = I8086_STOP_OPCODE;
+
+    const U32 cycles = cpu.RunUnpaced();
+    EXPECT_LT(cycles, 64u);
+    EXPECT_GT(cycles, 0u);
+    EXPECT_EQ(cpu.PC, 0x1002);
+}
