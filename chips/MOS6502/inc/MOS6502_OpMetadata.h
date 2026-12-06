@@ -27,7 +27,7 @@ enum class MOS6502_OpMode : BYTE {
 /**
  * @struct MOS6502_OpMetadata
  * @brief Cold opcode metadata used by tests, documentation and diagnostics.
- * @details Never read from the hot Step()/DecodeInstruction() path.
+ * @details Never read from the hot Step() path.
  */
 struct MOS6502_OpMetadata {
     MOS6502_OpMode mode;      /**< Full addressing mode, or Invalid. */

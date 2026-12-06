@@ -211,13 +211,7 @@ public:
      * @see WriteByte
      */
     FORCE_INLINE void PushStatusToStack() {
-        // PHP/BRK push B=1 and the unused bit 5 as 1. B is not a real
-        // register bit, so it is forced here instead of stored in Status.
-        const BYTE pushedStatus = static_cast<BYTE>(
-            Status.Value | MOS6502_Status_UNUSED | MOS6502_Status_B);
-        WriteByte(pushedStatus, StackPointerToAddress());
-        SP--;
-        ++cycles;
+        PushByteToStack(PushedStatus(true));
     }
 
     /**
@@ -307,36 +301,21 @@ public:
      * @return Target address.
      */
     FORCE_INLINE WORD GetAddressingModeAddress(MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true) {
-        BYTE offsetValue = 0;
-        switch (addressing) {
-            case MOS6502_AddressingMode::ZeroPage_X:
-            case MOS6502_AddressingMode::Absolute_X:
-            case MOS6502_AddressingMode::Indirect_X:
-                offsetValue = X;
-                break;
-
-            case MOS6502_AddressingMode::ZeroPage_Y:
-            case MOS6502_AddressingMode::Absolute_Y:
-            case MOS6502_AddressingMode::Indirect_Y:
-                offsetValue = Y;
-
-            default:
-                break;
-        }
-
         switch (addressing) {
             case MOS6502_AddressingMode::Immediate:
                 return PC++;
             case MOS6502_AddressingMode::ZeroPage:
                 return FetchByte();
             case MOS6502_AddressingMode::ZeroPage_X:
+                return GetZeroPageIndexedAddress(X);
             case MOS6502_AddressingMode::ZeroPage_Y:
-                return GetZeroPageIndexedAddress(offsetValue);
+                return GetZeroPageIndexedAddress(Y);
             case MOS6502_AddressingMode::Absolute:
                 return FetchWord();
             case MOS6502_AddressingMode::Absolute_X:
+                return GetAbsIndexedAddress(X, shouldCheckPageCross);
             case MOS6502_AddressingMode::Absolute_Y:
-                return GetAbsIndexedAddress(offsetValue, shouldCheckPageCross);
+                return GetAbsIndexedAddress(Y, shouldCheckPageCross);
             case MOS6502_AddressingMode::Indirect_X:
                 return GetIndXAddress();
             case MOS6502_AddressingMode::Indirect_Y:
@@ -485,6 +464,17 @@ private:
     }
 
 /** @} */ // end of addressing
+
+    /**
+     * @brief Build the status byte pushed by PHP/BRK or an interrupt frame.
+     * @param isBrk Whether the B flag is set in the pushed value.
+     */
+    [[nodiscard]] FORCE_INLINE BYTE PushedStatus(const bool isBrk) const noexcept {
+        return static_cast<BYTE>(
+            (Status.Value & ~MOS6502_Status_B) |
+            MOS6502_Status_UNUSED |
+            (isBrk ? MOS6502_Status_B : 0));
+    }
 
     // Interrupt line state. IRQ is level-sensitive; NMI is latched on a
     // falling edge and is independent of the I flag.

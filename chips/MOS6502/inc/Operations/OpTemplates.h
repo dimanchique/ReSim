@@ -2,6 +2,9 @@
 
 #include "MOS6502.h"
 
+/** Handler signature used by the generated hot opcode table. */
+using MOS6502_OpHandler = void (*)(MOS6502 &);
+
 #include "Operations/ADC_Ops.h"
 #include "Operations/AND_Ops.h"
 #include "Operations/ASL_Ops.h"

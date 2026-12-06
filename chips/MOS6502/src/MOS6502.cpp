@@ -1,5 +1,6 @@
 #include "MOS6502.h"
-#include "MOS6502_OpHelpers.h"
+#include "MOS6502_OpCodes_Main.h"
+#include "MOS6502_OpHandlers_Main.h"
 
 void MOS6502::Reset() noexcept {
     SP = 0xFF;
@@ -32,14 +33,21 @@ StepResult MOS6502::Step() {
         return StepResult::Ok;
 
     const BYTE opCode = FetchByte();
-    return DecodeInstruction(opCode, *this);
+    if (opCode == MOS6502_OpCodes_Main::RTS_IMPL && SP == 0xFF)
+        return StepResult::Stopped;
+
+    const MOS6502_OpHandler instruction = MOS6502_OpHandlers_Main[opCode];
+    if (instruction == nullptr) {
+        NotifyInvalidOpcode(opCode);
+        return StepResult::InvalidOpcode;
+    }
+
+    instruction(*this);
+    return StepResult::Ok;
 }
 
 void MOS6502::PushInterruptFrame(const WORD returnPC, const bool isBrk) {
-    const BYTE pushedStatus = static_cast<BYTE>(
-        (Status.Value & ~MOS6502_Status_B) |
-        MOS6502_Status_UNUSED |
-        (isBrk ? MOS6502_Status_B : 0));
+    const BYTE pushedStatus = PushedStatus(isBrk);
 
     bus->Write(StackPointerToAddress(), static_cast<BYTE>(returnPC >> 8));
     --SP;

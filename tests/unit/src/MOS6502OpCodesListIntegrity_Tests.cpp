@@ -45,7 +45,7 @@ TEST(MOS6502OpCodesListIntegrityUnit, LegalOpcodesHaveUniqueNames) {
 }
 
 TEST(MOS6502OpCodesListIntegrityUnit, LastSlotIsDefinedAsInvalidOp) {
-    // 0xFF used to be missing (out-of-bounds read in DecodeInstruction).
+    // 0xFF used to be missing from the generated opcode table.
     ASSERT_NE(OpNames[255], nullptr);
     EXPECT_STREQ(OpNames[255], "INVALID_OP");
 }
