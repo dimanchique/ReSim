@@ -43,10 +43,14 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
-bool DecodeInstruction(const BYTE opcode, MOS6502 &cpu) {
+StepResult DecodeInstruction(const BYTE opcode, MOS6502 &cpu) {
+    if (opcode == MOS6502_OpCodes_Main::RTS_IMPL && cpu.SP == 0xFF)
+        return StepResult::Stopped;
+
     const OpSignature &instruction = Ops[opcode];
-    if((opcode == MOS6502_OpCodes_Main::RTS_IMPL && cpu.SP == 0xFF) || instruction == MOS6502_INVALID_OP)
-        return false;
+    if (instruction == MOS6502_INVALID_OP)
+        return StepResult::InvalidOpcode;
+
     instruction(cpu);
-    return true;
+    return StepResult::Ok;
 }

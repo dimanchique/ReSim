@@ -21,7 +21,7 @@ public:
         mem[targetPC] = RET;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(cpu.PC, targetPC);

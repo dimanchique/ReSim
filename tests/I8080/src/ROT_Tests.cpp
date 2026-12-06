@@ -28,7 +28,7 @@ public:
                           BYTE(value >> 1) | (carryBit << 7);
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(cpu.A, newA);

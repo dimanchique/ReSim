@@ -8,7 +8,7 @@ public:
         device_value = value;
     }
 
-    BYTE Read(WORD address) override {
+    BYTE Read(WORD address) const override {
         return device_value;
     }
 
@@ -38,7 +38,7 @@ TEST_F(I8080_IOFixture, IN_CanReadValue) {
     cyclesExpected = 10;  // IN takes 10 T-states on the 8080
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.A, device_value);
@@ -64,7 +64,7 @@ TEST_F(I8080_IOFixture, OUT_CanWriteValue) {
     cyclesExpected = 10;  // OUT takes 10 T-states on the 8080
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(io_device.device_value, cpu.A);

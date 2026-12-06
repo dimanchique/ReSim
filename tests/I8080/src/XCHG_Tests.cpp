@@ -12,7 +12,7 @@ public:
         cyclesExpected = 5;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         const WORD swappedValueD = (cpu.D << 8) | cpu.E;

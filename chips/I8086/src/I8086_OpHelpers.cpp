@@ -39,10 +39,14 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
-bool DecodeInstruction(const BYTE opcode, I8086 &cpu) {
+StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
+    if (opcode == I8086_STOP_OPCODE)
+        return StepResult::Stopped;
+
     const OpSignature &instruction = Ops[opcode];
-    if(opcode == I8086_STOP_OPCODE || instruction == I8086_INVALID_OP)
-        return false;
+    if (instruction == I8086_INVALID_OP)
+        return StepResult::InvalidOpcode;
+
     instruction(opcode, cpu);
-    return true;
+    return StepResult::Ok;
 }

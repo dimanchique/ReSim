@@ -17,7 +17,7 @@ public:
         cyclesExpected = 10;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(stackLSB, *lsb);

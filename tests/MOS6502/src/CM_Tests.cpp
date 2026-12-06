@@ -10,7 +10,7 @@ void MOS6502_CMFixture::CM_IM_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &targ
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     CheckCyclesCount();
@@ -27,7 +27,7 @@ void MOS6502_CMFixture::CM_ZP_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &targ
     cyclesExpected = 3;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     CheckCyclesCount();
@@ -44,7 +44,7 @@ void MOS6502_CMFixture::CM_ZP_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &targ
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     CheckCyclesCount();
@@ -62,7 +62,7 @@ void MOS6502_CMFixture::CM_ABS_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &tar
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     CheckCyclesCount();
@@ -80,7 +80,7 @@ void MOS6502_CMFixture::CM_ABS_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &tar
     cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     CheckCyclesCount();

@@ -1,5 +1,3 @@
-#include <chrono>
-#include <thread>
 #ifdef PRINT_DIAGNOSTICS
 #include <iomanip>
 #endif
@@ -16,7 +14,7 @@ void I8080::Reset() noexcept {
     cycles = 0;
 }
 
-bool I8080::Step() {
+StepResult I8080::Step() {
 #ifdef PRINT_DIAGNOSTICS
     std::cout << std::hex
               << std::setfill('0')
@@ -27,28 +25,18 @@ bool I8080::Step() {
     return DecodeInstruction(opCode, *this);
 }
 
-U32 I8080::Run() {
+U32 I8080::RunImpl(const RunMode mode) {
     U32 total_cycles = 0;
-    std::chrono::steady_clock::time_point begin, end;
-    double duration = 0;
-    double sleep_needed = 0;
-    bool decodeSuccess;
-
-#ifdef PRINT_DIAGNOSTICS
-    constexpr double one_tick_duration = 1.0f / 50000;
-#else
-    constexpr double one_tick_duration = 1.0f / 5000000;
-#endif
+    StepResult result = StepResult::Stopped;
+    const bool paced = mode == RunMode::Paced;
 
     do {
         cycles = 0;
 
-        begin = std::chrono::steady_clock::now();
-
 #ifdef PRINT_DIAGNOSTICS
         WORD prevPC = PC;
 #endif
-        decodeSuccess = Step();
+        result = Step();
 #ifdef PRINT_DIAGNOSTICS
         WORD newPC = PC;
         WORD size = newPC - prevPC;
@@ -62,21 +50,19 @@ U32 I8080::Run() {
         std::cout << "\n";
 #endif
 
-        end = std::chrono::steady_clock::now();
-
-        duration = std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count();
-        sleep_needed = cycles * one_tick_duration * 1000000;
-        if (duration < sleep_needed) {
-            std::chrono::microseconds real_duration(long(sleep_needed - duration));
-            std::this_thread::sleep_for(real_duration);
-        }
-
         total_cycles += cycles;
-    } while (decodeSuccess && !stop_requested);
 
-    if (!decodeSuccess) {
+        if (paced && !stop_requested)
+            Pace(cycles);
+    } while (result == StepResult::Ok && !stop_requested);
+
+    if (result != StepResult::Ok) {
         total_cycles -= 3;  // revert the fetch of the never-executed opcode
         PC--;               // revert the extra PC increment
     }
     return total_cycles;
+}
+
+double I8080::DefaultClockHz() const {
+    return 2'000'000.0;
 }

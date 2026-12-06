@@ -22,7 +22,7 @@ public:
         cyclesExpected = 5 + 18 + 5 + 5;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(putTwoBytesToLIWord(cpu.D, cpu.E), 0xABCD);

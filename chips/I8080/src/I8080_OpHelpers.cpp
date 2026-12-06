@@ -72,7 +72,10 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
-bool DecodeInstruction(const BYTE opcode, I8080 &cpu) {
+StepResult DecodeInstruction(const BYTE opcode, I8080 &cpu) {
+    if (opcode == I8080_OpCodes_Main::RET && cpu.SP == 0xFFFF)
+        return StepResult::Stopped;
+
     const OpSignature &instruction = Ops[opcode];
 #ifdef PRINT_DIAGNOSTICS
     std::cout << OpNames[opcode]
@@ -81,9 +84,10 @@ bool DecodeInstruction(const BYTE opcode, I8080 &cpu) {
     << int(opcode)
     << ") ";
 #endif
-    if((opcode == I8080_OpCodes_Main::RET && cpu.SP == 0xFFFF) || instruction == I8080_INVALID_OP)
-        return false;
+    if (instruction == I8080_INVALID_OP)
+        return StepResult::InvalidOpcode;
+
     instruction(cpu);
     cpu.cycles++; // additional decode cycle
-    return true;
+    return StepResult::Ok;
 }

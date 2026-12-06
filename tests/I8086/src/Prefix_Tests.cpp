@@ -15,7 +15,7 @@ TEST_F(I8086_Prefix_Fixture, MOV_BX_AX_NoPrefix) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0050, 0x2000);
     EXPECT_EQ(cpu.Read<WORD>(dsAddr), 0x1234);
@@ -37,7 +37,7 @@ TEST_F(I8086_Prefix_Fixture, ES_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0050, 0x2000);
     const DWORD esAddr = EFFECTIVE_ADDRESS(0x0050, 0x3000);
@@ -58,7 +58,7 @@ TEST_F(I8086_Prefix_Fixture, CS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD csAddr = EFFECTIVE_ADDRESS(0x0060, 0x1000);
     EXPECT_EQ(cpu.Read<WORD>(csAddr), 0x5678);
@@ -75,7 +75,7 @@ TEST_F(I8086_Prefix_Fixture, SS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD ssAddr = EFFECTIVE_ADDRESS(0x0070, 0x4000);
     EXPECT_EQ(cpu.Read<WORD>(ssAddr), 0x9ABC);
@@ -91,7 +91,7 @@ TEST_F(I8086_Prefix_Fixture, DS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0080, 0x2000);
     EXPECT_EQ(cpu.Read<WORD>(dsAddr), 0xDEAD);
@@ -110,7 +110,7 @@ TEST_F(I8086_Prefix_Fixture, LastPrefixWins) {
     mem[effectiveAddress++] = 0x07;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD dsAddr = EFFECTIVE_ADDRESS(0x0090, 0x2000);
     EXPECT_EQ(cpu.Read<WORD>(dsAddr), 0xABCD);
@@ -132,7 +132,7 @@ TEST_F(I8086_Prefix_Fixture, SegmentOverrideRevertsAfterOneInstruction) {
     mem[effectiveAddress++] = 0x0F;         // MOV [BX], CX
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     const DWORD esAddr = EFFECTIVE_ADDRESS(0x00A0, 0x3000);
     const DWORD dsAddr = EFFECTIVE_ADDRESS(0x00A0, 0x2000);

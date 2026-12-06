@@ -7,7 +7,7 @@
 
 class I8086_TestFixture : public testing::Test {
 public:
-    Memory<DWORD> mem{1024};
+    Memory<DWORD> mem{1024 * 1024};
     I8086 cpu{};
     Bus<DWORD> bus{};
 
@@ -18,7 +18,7 @@ public:
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
-        bus.Attach(&mem, 0x0000, 0xFFFFFFFF);
+        bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         cpu.PC = 0x1000;
         cpu.CS = 0x1000;

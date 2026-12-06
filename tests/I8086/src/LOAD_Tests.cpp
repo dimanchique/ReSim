@@ -28,7 +28,7 @@ TEST_F(I8086_LOAD_Fixture, LOAD_Gv_M) {
     mem[effectiveAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.BX, 0x139E);
@@ -60,7 +60,7 @@ TEST_F(I8086_LOAD_Fixture, LES_Gv_Mp) {
     mem[effectiveAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     // EA here is 0x2939E
@@ -94,7 +94,7 @@ TEST_F(I8086_LOAD_Fixture, LDS_Gv_Mp) {
     mem[effectiveAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     // EA here is 0x2939E

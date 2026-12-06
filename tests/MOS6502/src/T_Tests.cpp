@@ -9,7 +9,7 @@ void MOS6502_TFixture::T_IMPL_CanTransferValue(MOS6502_OpCodes_Main opcode, BYTE
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(destinationRegister, sourceRegister);

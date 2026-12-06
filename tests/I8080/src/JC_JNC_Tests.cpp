@@ -13,7 +13,7 @@ TEST_F(I8080_JCFixture, JC_CanJumpOnCarrySet) {
     cyclesExpected = 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x003C);
@@ -31,7 +31,7 @@ TEST_F(I8080_JCFixture, JC_CannotJumpOnCarryReset) {
     cyclesExpected = 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x0003);
@@ -51,7 +51,7 @@ TEST_F(I8080_JNCFixture, JNC_CanJumpOnCarryReset) {
     cyclesExpected = 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x003C);
@@ -69,7 +69,7 @@ TEST_F(I8080_JNCFixture, JNC_CannotJumpOnCarrySet) {
     cyclesExpected = 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x0003);

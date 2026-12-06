@@ -14,7 +14,7 @@ void MOS6502_BFixture::B_REL_CanBranch(MOS6502_OpCodes_Main opcode, BYTE targetS
     cyclesExpected = 2 + 1 + 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.A, 0x15);
@@ -31,7 +31,7 @@ void MOS6502_BFixture::B_REL_CannotBranch(MOS6502_OpCodes_Main opcode, BYTE targ
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, effectiveAddress - 1);
@@ -52,7 +52,7 @@ void MOS6502_BFixture::B_REL_CanBranch_WithPageCrossing(MOS6502_OpCodes_Main opc
     cyclesExpected = 2 + 2 + 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.A, 0x15);

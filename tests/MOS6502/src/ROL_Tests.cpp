@@ -14,7 +14,7 @@ public:
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(cpu.A, NewA);
@@ -35,7 +35,7 @@ public:
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[0x0042], NewA);
@@ -57,7 +57,7 @@ public:
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[(0x42 + cpu.X) & 0xFF], NewA);
@@ -79,7 +79,7 @@ public:
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[0x4401], NewA);
@@ -104,7 +104,7 @@ public:
         BYTE NewA = BYTE(value << 1) | OldCarry;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[displacedAddress], NewA);

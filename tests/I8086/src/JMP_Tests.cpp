@@ -72,7 +72,7 @@ protected:
         cyclesExpected = condition ? 16 : 4; // Taken: 16, Not taken: 4
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(cpu.PC, initialPC + (condition ? 0x12 : 0x02));
@@ -141,7 +141,7 @@ TEST_F(I8086_JMP_Fixture, JumpBackwards) {
     cyclesExpected = 16;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, initialPC - 1);
@@ -159,7 +159,7 @@ TEST_F(I8086_JMP_Fixture, JumpBackwardsNotTaken) {
     cyclesExpected = 16;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, initialPC + 2);
@@ -177,7 +177,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Ap) {
     mem[0x20100] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x0100);
@@ -193,7 +193,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb) {
     mem[0x11052] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x1052);
@@ -210,7 +210,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv) {
     mem[0x11103] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x1103);
@@ -234,7 +234,7 @@ TEST_F(I8086_JMP_Fixture, JMP_GRP5_MP_FarIndirect_Address) {
 
     mem[0x15678] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     EXPECT_EQ(cpu.PC, 0x5678);
 }
@@ -249,7 +249,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb_Backwards) {
 
     mem[EFFECTIVE_ADDRESS(0x0FFE, cpu.CS)] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x0FFE);
 }
 
@@ -263,6 +263,6 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv_Backwards) {
 
     mem[EFFECTIVE_ADDRESS(0x0F03, cpu.CS)] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x0F03);
 }

@@ -15,7 +15,7 @@ public:
         cyclesExpected = expectedCycles;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(cpu.Status.Z, expectedZero);

@@ -14,7 +14,7 @@ void I8086::Reset() noexcept {
     cycles = 0;
 }
 
-bool I8086::Step() {
+StepResult I8086::Step() {
     // Reset segment to default (DS) before each instruction fetch.
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
     // will change this for the following instruction only.
@@ -55,15 +55,25 @@ void I8086::PerformSegmentOverriding(BYTE opCode) {
 }
 
 
-// I8086 sync tick system will be integrated when cycles count system will be implemented
-U32 I8086::Run() {
-    bool decodeSuccess;
+U32 I8086::RunImpl(const RunMode mode) {
+    const bool paced = mode == RunMode::Paced;
 
-    do {
-        decodeSuccess = Step();
-    } while (decodeSuccess && !stop_requested);
+    while (!stop_requested) {
+        const U32 cyclesBefore = cycles;
+        const StepResult result = Step();
 
-    cycles -= 3;    // revert false fetch cycles
-    PC--;           // revert extra PC increment for last instruction fetching
+        if (result != StepResult::Ok) {
+            cycles -= 3;    // revert false fetch cycles
+            PC--;           // revert extra PC increment for last instruction fetching
+            break;
+        }
+
+        if (paced)
+            Pace(cycles - cyclesBefore);
+    }
     return cycles;
+}
+
+double I8086::DefaultClockHz() const {
+    return 5'000'000.0;
 }

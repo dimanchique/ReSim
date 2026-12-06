@@ -190,7 +190,7 @@ public:
         return true;
     }
 
-    BYTE Read(WORD address) override {
+    BYTE Read(WORD address) const override {
         Logger *logger = Logger::getLogger();
         std::stringstream ss;
         std::lock_guard lock(disk_mtx);
@@ -247,11 +247,6 @@ public:
                 executeCommand(value);
                 break;
         }
-    }
-
-    BYTE &operator[](WORD address) override {
-        static BYTE dummy = 0;
-        return dummy;
     }
 
 private:
@@ -422,5 +417,5 @@ private:
     Drive drives[MAX_DRIVES];
     Memory<WORD> *memory = nullptr;
     size_t memSize = 0;
-    std::mutex disk_mtx;
+    mutable std::mutex disk_mtx;
 };

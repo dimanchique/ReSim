@@ -5,7 +5,7 @@
 
 class MOS6502_TestFixture : public testing::Test {
 public:
-    Memory<WORD> mem{64};
+    Memory<WORD> mem{64 * 1024};
     MOS6502 cpu{};
     Bus<WORD> bus{};
 

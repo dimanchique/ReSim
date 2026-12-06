@@ -35,9 +35,10 @@ public:
 
     void Reset() noexcept override;
 
-    U32 Run() override;
+    U32 RunImpl(RunMode mode) override;
+    double DefaultClockHz() const override;
 
-    bool Step() override;
+    StepResult Step() override;
 
     /**
      * @brief Fetch byte from memory address PC points to.

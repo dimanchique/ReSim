@@ -49,7 +49,7 @@ public:
         input_ready = true;
     }
 
-    FORCE_INLINE BYTE Read(WORD address) override {
+    FORCE_INLINE BYTE Read(WORD address) const override {
         switch (address) {
             case KEYBOARD_STATUS: {
                 std::lock_guard lock(input_mtx);
@@ -68,7 +68,7 @@ public:
     FORCE_INLINE void Write(WORD address, BYTE value) override {}
 
 private:
-    char input = '\0';
-    bool input_ready = false;
-    std::mutex input_mtx;
+    mutable char input = '\0';
+    mutable bool input_ready = false;
+    mutable std::mutex input_mtx;
 };

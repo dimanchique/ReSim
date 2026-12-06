@@ -15,7 +15,7 @@ public:
         cyclesExpected = 4;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then: DAA leaves the incoming AC/C flags alone and updates S/Z/P
         // from the adjusted accumulator value.

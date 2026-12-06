@@ -16,7 +16,7 @@ TEST_F(I8086_CALL_Fixture, CALL_Ap) {
     mem[0x20100] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x0100);
@@ -34,7 +34,7 @@ TEST_F(I8086_CALL_Fixture, CALL_Jv) {
     mem[0x11103] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x1103);
@@ -60,7 +60,7 @@ TEST_F(I8086_CALL_Fixture, CALL_GRP5_FarIndirect_Address) {
 
     mem[0x15678] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     EXPECT_EQ(cpu.PC, 0x5678);
     EXPECT_EQ(cpu.SP, 0x5FFE); // SP decreased by 2
@@ -87,7 +87,7 @@ TEST_F(I8086_CALL_Fixture, CALL_GRP5_MP_FarIndirect_Address) {
 
     mem[0x179B8] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     EXPECT_EQ(cpu.CS, 0x1234);
     EXPECT_EQ(cpu.PC, 0x5678);

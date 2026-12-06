@@ -19,7 +19,7 @@ TEST_F(I8086_LOOP_Fixture, LOOP_Jb) {
     mem[memoryAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.AX, 0x1111);
@@ -43,7 +43,7 @@ TEST_F(I8086_LOOP_Fixture, LOOPZ_Jb) {
     mem[memoryAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.AX, 0x1111);
@@ -67,7 +67,7 @@ TEST_F(I8086_LOOP_Fixture, LOOPNZ_Jb) {
     mem[memoryAddress++] = I8086_STOP_OPCODE;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.AX, 0x1200); // but AL is hits 00 earlier, at 0x1200 value

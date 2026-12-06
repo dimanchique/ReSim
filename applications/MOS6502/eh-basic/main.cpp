@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
     const std::filesystem::path projectRoot = SOURCE_DIR;
     const std::filesystem::path filePath = projectRoot / "ehbasic.bin";
 
-    Memory<WORD> mem(64);
+    Memory<WORD> mem(64 * 1024);
     mem.Reset();
 
     Bus<WORD> bus;

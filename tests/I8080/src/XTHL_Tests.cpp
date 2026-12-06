@@ -17,7 +17,7 @@ public:
         cyclesExpected = 11 + 18 + 10;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         const WORD swappedValueH = cpu.HL;

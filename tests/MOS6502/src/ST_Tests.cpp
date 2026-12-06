@@ -11,7 +11,7 @@ void MOS6502_STFixture::ST_ZP_CanStoreValue(MOS6502_OpCodes_Main opcode, BYTE &s
     cyclesExpected = 3;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(mem[0x0080], sourceRegister);
@@ -30,7 +30,7 @@ void MOS6502_STFixture::ST_ZP_CanStoreValue(MOS6502_OpCodes_Main opcode, BYTE &s
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(mem[TargetAddress], sourceRegister);
@@ -49,7 +49,7 @@ void MOS6502_STFixture::ST_ABS_CanStoreValue(MOS6502_OpCodes_Main opcode, BYTE &
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(mem[0x8000], sourceRegister);
@@ -71,7 +71,7 @@ void MOS6502_STFixture::ST_ABS_CanStoreValue(MOS6502_OpCodes_Main opcode, BYTE &
     cyclesExpected = 5;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(mem[displacedAddress], sourceRegister);

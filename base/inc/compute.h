@@ -2,9 +2,17 @@
 
 #include "memory.h"
 #include "bus.h"
+#include "pacer.h"
+#include "step_result.h"
 
-#include <iostream>
 #include <fstream>
+#include <iostream>
+#include <memory>
+
+enum class RunMode {
+    Paced,      // real-time throttling through the host Pacer
+    Unpaced,    // run as fast as possible (tests, fast-forward)
+};
 
 /**
  * @class Compute
@@ -15,6 +23,16 @@
 template<typename BusWidth>
 class Compute {
     public:
+
+    Compute() = default;
+
+    // A CPU holds non-owning bus pointers (and, for I8086, self-referential
+    // segment pointers), so default copy/move is unsafe. Use an explicit
+    // Clone()/save-state mechanism if snapshots are needed later.
+    Compute(const Compute&) = delete;
+    Compute& operator=(const Compute&) = delete;
+    Compute(Compute&&) = delete;
+    Compute& operator=(Compute&&) = delete;
 
     /**
      * @brief Load data into memory from a binary file
@@ -41,6 +59,29 @@ class Compute {
     void SetBusInstance(Bus<BusWidth>* new_bus) { bus = new_bus; }
 
 protected:
+
+    /**
+     * @brief CPU-specific execution loop.
+     * @param mode Paced for real-time throttling, Unpaced for maximum speed.
+     * @return Cycles count.
+     */
+    virtual U32 RunImpl(RunMode mode) = 0;
+
+    /**
+     * @brief Default clock frequency for this CPU model.
+     */
+    virtual double DefaultClockHz() const = 0;
+
+    /**
+     * @brief Ask the host pacer to wait for the cycles just emulated.
+     * @details Does nothing when running unpaced or when no pacer is set.
+     */
+    void Pace(const U32 cycles) {
+        if (pacer_)
+            pacer_->Wait(cycles);
+    }
+
+    std::unique_ptr<Pacer> pacer_;
 
     /**
      * @brief Static function to read a binary file.
@@ -75,16 +116,51 @@ public:
     virtual void Reset() noexcept = 0;
 
     /**
-     * @brief CPU execution loop function. Stops execution on invalid instruction.
+     * @brief Run at the CPU's real-time pace.
+     * @details Creates the default RealTimePacer on first use.
      * @return Cycles count.
      */
-    virtual U32 Run() = 0;
+    U32 Run() { return Run(RunMode::Paced); }
+
+    /**
+     * @brief Run with the requested pacing mode.
+     * @param mode Paced for real time, Unpaced for maximum speed.
+     * @return Cycles count.
+     */
+    U32 Run(RunMode mode) {
+        if (mode == RunMode::Paced) {
+            if (!pacer_)
+                pacer_ = std::make_unique<RealTimePacer>(DefaultClockHz());
+            pacer_->Reset();
+        }
+        return RunImpl(mode);
+    }
+
+    /**
+     * @brief Run as fast as possible, without sleep_for.
+     * @return Cycles count.
+     */
+    U32 RunUnpaced() { return Run(RunMode::Unpaced); }
+
+    /**
+     * @brief Replace the host-side pacer (e.g. with a test/null pacer).
+     */
+    void SetPacer(std::unique_ptr<Pacer> pacer) {
+        pacer_ = std::move(pacer);
+    }
+
+    /**
+     * @brief Set the CPU clock used by the default real-time pacer.
+     */
+    void SetClockHz(const double hz) {
+        pacer_ = std::make_unique<RealTimePacer>(hz);
+    }
 
     /**
      * @brief CPU execution step function. Executes one instruction.
-     * @return fetch success.
+     * @return Execution result (Ok, InvalidOpcode, Trap or Stopped).
      */
-    virtual bool Step() = 0;
+    virtual StepResult Step() = 0;
 
     /**
      * @brief Stops execution

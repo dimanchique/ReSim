@@ -11,7 +11,7 @@ public:
         cyclesExpected = 4;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         // Temporary disabled until cycles counter will be fixed

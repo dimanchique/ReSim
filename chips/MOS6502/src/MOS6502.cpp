@@ -1,7 +1,5 @@
 #include "MOS6502.h"
 #include "MOS6502_OpHelpers.h"
-#include "chrono"
-#include <thread>
 
 void MOS6502::Reset() noexcept {
     SP = 0xFF;
@@ -11,39 +9,40 @@ void MOS6502::Reset() noexcept {
     cycles = 0;
 }
 
-bool MOS6502::Step() {
+StepResult MOS6502::Step() {
     const BYTE opCode = FetchByte();
     return DecodeInstruction(opCode, *this);
 }
 
-U32 MOS6502::Run() {
-    PC = (bus->Read(0xFFFD) << 8) | bus->Read(0xFFFC);
+U32 MOS6502::RunImpl(const RunMode mode) {
+    if (stop_requested)
+        return 0;
+
+    PC = static_cast<WORD>(bus->Read(0xFFFD) << 8 | bus->Read(0xFFFC));
     U32 total_cycles = 0;
-    std::chrono::steady_clock::time_point begin, end;
-    double duration = 0;
-    double sleep_needed = 0;
-    bool decodeSuccess;
+    const bool paced = mode == RunMode::Paced;
 
-    constexpr double one_tick_duration = 1.0f / 5000000;
-
-    do {
+    while (!stop_requested) {
         cycles = 0;
+        const StepResult result = Step();
+        total_cycles += cycles;
 
-        begin = std::chrono::steady_clock::now();
-        decodeSuccess = Step();
-        end = std::chrono::steady_clock::now();
-
-        duration = std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count();
-        sleep_needed = cycles * one_tick_duration * 1000000;
-        if (duration < sleep_needed) {
-            std::chrono::microseconds real_duration(long(sleep_needed - duration));
-            std::this_thread::sleep_for(real_duration);
+        if (result != StepResult::Ok) {
+            if (total_cycles > 0)
+                --total_cycles;
+            --PC;
+            break;
         }
 
-        total_cycles += cycles;
-    } while (decodeSuccess && !stop_requested);
+        if (stop_requested)
+            break;
 
-    total_cycles--;     // revert false fetch cycles
-    PC--;               // revert extra PC increment for last instruction fetching
+        if (paced)
+            Pace(cycles);
+    }
     return total_cycles;
+}
+
+double MOS6502::DefaultClockHz() const {
+    return 1'000'000.0;
 }

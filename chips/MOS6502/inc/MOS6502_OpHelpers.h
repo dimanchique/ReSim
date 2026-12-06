@@ -1,19 +1,16 @@
 #pragma once
 
 #include "core/types.h"
+#include "step_result.h"
 
 class MOS6502;
 
 /**
  * @brief Instruction decoder.
- * @details Looking for instruction in the instruction table using given OpCode.
- * Decode success status is true if:
- * - OpCode is not RTS_IMPL and SP != 0xFF
- *      - decoder has reached the end of program
- * - Instruction is not INVALID_OP
- *      - unexpected OpCode was fetched
+ * @details Returns Stopped for the RTS sentinel (SP == 0xFF),
+ * InvalidOpcode for an unimplemented opcode, and Ok after execution.
  * @param opcode Instruction opcode to look for.
  * @param cpu MOS6502 struct instance.
- * @return Decode success.
+ * @return Execution result.
  */
-bool DecodeInstruction(BYTE opcode, MOS6502 &cpu);
+StepResult DecodeInstruction(BYTE opcode, MOS6502 &cpu);

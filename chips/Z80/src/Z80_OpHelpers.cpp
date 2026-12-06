@@ -16,11 +16,15 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
-bool DecodeInstruction(const BYTE opcode, Z80 &cpu) {
+StepResult DecodeInstruction(const BYTE opcode, Z80 &cpu) {
+    if (opcode == Z80_STOP_OPCODE)
+        return StepResult::Stopped;
+
     const OpSignature &instruction = Ops[opcode];
-    if(opcode == Z80_STOP_OPCODE || instruction == Z80_INVALID_OP)
-        return false;
+    if (instruction == Z80_INVALID_OP)
+        return StepResult::InvalidOpcode;
+
     instruction(cpu);
     cpu.cycles++; // additional decode cycle
-    return true;
+    return StepResult::Ok;
 }

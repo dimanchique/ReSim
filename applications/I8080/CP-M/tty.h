@@ -11,7 +11,7 @@ public:
 
     TTY() = default;
 
-    FORCE_INLINE BYTE Read(WORD address) override {
+    FORCE_INLINE BYTE Read(WORD address) const override {
         return 0x00;
     }
 

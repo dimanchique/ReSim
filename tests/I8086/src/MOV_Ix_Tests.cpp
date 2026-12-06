@@ -14,7 +14,7 @@ class I8086_MOV_Ix_Fixture : public I8086_TestFixture {
             mem[effectiveAddress++] = (immValue >> 8) & 0xFF;
         mem[effectiveAddress] = I8086_STOP_OPCODE;
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(*regPtr, immValue);

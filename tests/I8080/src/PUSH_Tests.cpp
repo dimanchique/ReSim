@@ -12,7 +12,7 @@ public:
         cyclesExpected = 21;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[cpu.SP - 2], msb);

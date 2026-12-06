@@ -35,7 +35,7 @@ public:
         cyclesExpected = executeCyclesExpected;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         // Temporary disabled until cycles counter will be fixed
@@ -66,7 +66,7 @@ public:
         cyclesExpected = executeCyclesExpected;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         // Temporary disabled until cycles counter will be fixed

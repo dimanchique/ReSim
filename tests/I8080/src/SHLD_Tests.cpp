@@ -15,7 +15,7 @@ public:
         cyclesExpected = 16;
 
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
 
         // then:
         EXPECT_EQ(mem[memoryAddress], cpu.L);

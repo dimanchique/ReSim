@@ -58,7 +58,7 @@ public:
             inputQueue.push(ch);
     }
 
-    FORCE_INLINE BYTE Read(WORD address) override {
+    FORCE_INLINE BYTE Read(WORD address) const override {
         switch (address) {
             case KEYBOARD_STATUS: {
                 std::lock_guard lock(input_mtx);
@@ -80,6 +80,6 @@ public:
 
 private:
     static constexpr std::size_t MAX_PENDING_KEYS = 64;
-    std::queue<char> inputQueue;
-    std::mutex input_mtx;
+    mutable std::queue<char> inputQueue;
+    mutable std::mutex input_mtx;
 };

@@ -15,7 +15,7 @@ class I8086_MOV_Direct_Fixture : public I8086_TestFixture {
         mem[effectiveAddress++] = (targetAddress >> 8) & 0xFF;
         mem[effectiveAddress] = I8086_STOP_OPCODE;
         // when:
-        cyclesPassed = cpu.Run();
+        cyclesPassed = cpu.RunUnpaced();
     }
 };
 

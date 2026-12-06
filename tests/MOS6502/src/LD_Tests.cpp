@@ -12,7 +12,7 @@ void MOS6502_LDFixture::LD_IM_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &ta
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_NE(targetRegister, OldValue);
@@ -29,7 +29,7 @@ void MOS6502_LDFixture::LD_IM_CanAffectZeroFlag(MOS6502_OpCodes_Main opcode) {
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_TRUE(cpu.Status.Z);
@@ -46,7 +46,7 @@ void MOS6502_LDFixture::LD_IM_CanAffectNegativeFlag(MOS6502_OpCodes_Main opcode)
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_FALSE(cpu.Status.Z);
@@ -64,7 +64,7 @@ void MOS6502_LDFixture::LD_ZP_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &ta
     cyclesExpected = 3;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
@@ -83,7 +83,7 @@ void MOS6502_LDFixture::LD_ZP_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &ta
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
@@ -103,7 +103,7 @@ void MOS6502_LDFixture::LD_ABS_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &t
     cyclesExpected = 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);
@@ -123,7 +123,7 @@ void MOS6502_LDFixture::LD_ABS_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &t
     cyclesExpected = IsPageCrossed(0x4402 + affectingRegister, 0x4402) ? 5 : 4;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(targetRegister, 0x37);

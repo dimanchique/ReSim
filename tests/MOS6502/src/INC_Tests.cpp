@@ -11,7 +11,7 @@ void MOS6502_INCFixture::INC_ZP_CanAffectValue(MOS6502_OpCodes_Main opcode, BYTE
     cyclesExpected = offsetValueRegister ? 6 : 5;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_NE(mem[0x42 + offsetValueRegister], memoryValue);
@@ -34,7 +34,7 @@ void MOS6502_INCFixture::INC_ABS_CanAffectValue(MOS6502_OpCodes_Main opcode, BYT
     cyclesExpected = opcode == INC_ABSX ? 7 : 6;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_NE(mem[displacedAddress], memoryValue);
@@ -52,7 +52,7 @@ void MOS6502_INCFixture::INC_IMPL_CanAffectValue(MOS6502_OpCodes_Main opcode, BY
     cyclesExpected = 2;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_NE(targetRegister, initialValue);

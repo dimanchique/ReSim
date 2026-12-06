@@ -5,7 +5,7 @@
 
 class I8080_TestFixture : public testing::Test {
 public:
-    Memory<WORD> mem{64};
+    Memory<WORD> mem{64 * 1024};
     I8080 cpu{};
     Bus<WORD> bus{};
 

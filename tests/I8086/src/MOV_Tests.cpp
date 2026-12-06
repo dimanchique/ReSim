@@ -232,7 +232,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSB) {
         mem[effectiveAddress++] = MOVSB;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cpu.Run();
+    cpu.RunUnpaced();
 
     for (BYTE i = 0; i < dataSize; i++)
         EXPECT_EQ(mem[dst + i], data[i]);
@@ -260,7 +260,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSW) {
         mem[effectiveAddress++] = MOVSW;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cpu.Run();
+    cpu.RunUnpaced();
 
     for (BYTE i = 0; i < dataSize; i++) {
         EXPECT_EQ(mem[dst + 2*i], data[i] & 0x0F);

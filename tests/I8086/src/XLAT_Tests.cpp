@@ -16,7 +16,7 @@ TEST_F(I8086_XLAT_Fixture, XLAT) {
     mem[0xF004F] = 0xDD;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.AL, 0xDD);

@@ -12,7 +12,7 @@ TEST_F(I8080_JUMPFixture, JMP_CanJump) {
     cyclesExpected = 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x003C);
@@ -32,7 +32,7 @@ TEST_F(I8080_JUMPFixture, JMP_CanJumpMultipleTimes) {
     cyclesExpected = 10 + 10;
 
     // when:
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
 
     // then:
     EXPECT_EQ(cpu.PC, 0x0400);

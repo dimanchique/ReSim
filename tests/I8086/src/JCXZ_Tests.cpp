@@ -9,7 +9,7 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpTaken) {
     mem[effectiveAddress++] = 0x10;
     mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x1012);
 }
 
@@ -20,7 +20,7 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpNotTaken) {
     mem[effectiveAddress++] = 0x10;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x1002);
 }
 
@@ -33,6 +33,6 @@ TEST_F(I8086_JCXZ_Fixture, JCXZ_JumpBackwards) {
 
     mem[EFFECTIVE_ADDRESS(0x0FFF, cpu.CS)] = I8086_STOP_OPCODE;
 
-    cyclesPassed = cpu.Run();
+    cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x0FFF);
 }
