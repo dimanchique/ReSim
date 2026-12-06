@@ -1,3 +1,4 @@
+#include <iterator>
 #include "Z80.h"
 #include "Z80_OpCodes_Main.h"
 #include "Z80_OpHelpers.h"
@@ -16,11 +17,13 @@ constexpr static OpSignature Ops[] =
 #endif
         };
 
+static_assert(std::size(Ops) == 256, "opcode table must cover the whole 8-bit space");
+
 StepResult DecodeInstruction(const BYTE opcode, Z80 &cpu) {
     if (opcode == Z80_STOP_OPCODE)
         return StepResult::Stopped;
 
-    const OpSignature &instruction = Ops[opcode];
+    const OpSignature instruction = Ops[opcode];
     if (instruction == Z80_INVALID_OP)
         return StepResult::InvalidOpcode;
 

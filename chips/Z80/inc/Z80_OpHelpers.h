@@ -7,9 +7,11 @@ class Z80;
 
 /**
  * @brief Instruction decoder.
- * @details Returns Stopped for Z80_STOP_OPCODE, InvalidOpcode for an
- * unimplemented instruction, and Ok after execution.
+ * @details Looking for instruction in the instruction table using given OpCode.
+ * Returns Stopped for Z80_STOP_OPCODE, InvalidOpcode for an unimplemented
+ * opcode, and Ok after a handler has executed.
  * @param opcode Instruction opcode to look for.
+ * @param memory Memory struct instance.
  * @param cpu Z80 struct instance.
  * @return Execution result.
  */

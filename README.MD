@@ -6,10 +6,10 @@
 
 | Processor | Completion                                                 | Status |
 |-----------|------------------------------------------------------------|--------|
-| **MOS6502** | ![100%](https://progress-bar.xyz/100?style=flat&width=200) | Completed |
+| **MOS6502** | ![100%](https://progress-bar.xyz/100?style=flat&width=200) | Completed (documented opcodes) |
 | **Intel 8080** | ![100%](https://progress-bar.xyz/100?style=flat&width=200) | Completed |
-| **Intel 8086** | ![87%](https://progress-bar.xyz/87?style=flat&width=200)   | In Progress |
-| **Z80** | ![1%](https://progress-bar.xyz/1?style=flat&width=200)     | Planned |
+| **Intel 8086** | ![91%](https://progress-bar.xyz/91?style=flat&width=200)   | In Progress |
+| **Z80** | ![0%](https://progress-bar.xyz/0?style=flat&width=200)     | Scaffolding |
 
 ## Prerequisites
 - C++17 compatible compiler (GCC, Clang, or MSVC)
@@ -30,7 +30,13 @@ If you want to build tests, you can build using this:
 ```bash
 cmake .. -DRESIM_BUILD_TESTING=ON
 ```
-Tests will be in `tests/<cpu_name>/<cpu_name>-test`. For example:
+Tests are built as separate executables:
+- `tests/MOS6502/mos6502-test`
+- `tests/I8080/i8080-test`
+- `tests/I8086/i8086-test`
+- `tests/unit/resim-unit-tests`
+
+For example:
 ```bash
 cd build/tests/MOS6502/
 ./mos6502-test
@@ -60,11 +66,11 @@ ReSim/
 ## Example Usage
 ```cpp
 // Sample code demonstrating ReSim integration
-#include "ReSim/MOS6502.h"
+#include "MOS6502.h"
 
 MOS6502 cpu;
-Memory ram(64);                     // create 64KB RAM
-Bus bus{};
+Memory<WORD> ram(64 * 1024);        // create 64KB RAM
+Bus<WORD> bus{};
 
 // Prepare infrastructure
 ram.Reset();                        // clear ram
@@ -73,13 +79,17 @@ bus.Attach(&ram, 0x0000, 0xFFFF);   // attach ram to bus and map ram to address 
 cpu.SetBusInstance(&bus);           // set cpu bus instance
 
 // Load and execute program
-cpu.LoadROM("program.bin", ram);    // load binary into ram 
-cpu.Run();                          // let CPU go
+cpu.LoadROM("program.bin", ram);    // load binary into ram
+U32 cycles = cpu.Run();             // let CPU go
 
 // Inspect results
-printf("Program completed in %u cycles\n", cpu.cycles);
+printf("Program completed in %u cycles\n", cycles);
 printf("Final state: A=0x%02X, PC=0x%04X\n", cpu.A, cpu.PC);
 ```
+
+`Run()` throttles the CPU to its default clock (1 MHz for MOS6502, 2 MHz for
+I8080, 5 MHz for I8086). Use `SetClockHz()` to override it, or `RunUnpaced()`
+to run as fast as possible in tests and fast-forward scenarios.
 
 ## Demos and I/O Support
 You can find examples in `applications`. It contains EhBasic 2.22 and Wozmon programs that are located in `applications/MOS6502`.
@@ -114,8 +124,9 @@ Wozmon ready.
 ## Principles
 
 ### Comprehensive Testing
-- **Test-Driven Development**: ISA Integration tests with 86% coverage + assembly-level functional tests
-- **Cross-CPU Consistency**: Uniform testing methodology across all architectures
+- **Unit tests** (`tests/unit`, CTest label `unit`) for pure helpers: byte/word manipulation, status flags, generated opcode tables, `Bus`/`Memory` with fake devices
+- **ISA functional tests** (CTest label `functional;isa;<cpu>`) — CPU-driven instruction conformance with cycle checks
+- **Program-level functional tests** — the `.s`/`.bin` assembly programs (CRC, memcpy, multiply)
 - **Continuous Validation**: CI testing every merge-request for regression prevention
 
 ### Developer Friendly
@@ -144,6 +155,9 @@ Wozmon ready.
 
 ## Current Limitations
 - Debugging Tools: Basic execution tracing, no graphical debugger
+- MOS6502: documented opcodes only; IRQ/NMI are serviced at instruction boundaries rather than cycle-exactly; no RDY line or undocumented opcodes
+- Intel 8086: INT/IRET are trap stubs; there is no full interrupt controller yet
+- Z80: scaffolding only, not a usable core
 
 > Despite limitations, ReSim excels at running and testing assembly programs, making it ideal for education, prototyping, and low-level software development.
 
