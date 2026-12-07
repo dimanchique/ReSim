@@ -10,7 +10,19 @@
 
 #define I8086_STOP_OPCODE I8086_OpCodes_Main::HLT // HLT instruction is pretty OK to use as a STOP opcode
 
-#define EFFECTIVE_ADDRESS(m, n) ((m) + ((n) << 4))
+// The 8086 drives a 20-bit physical address bus. A segment:offset pair maps to
+//     (offset + segment * 16) mod 2^20
+// where the offset itself is 16 bits, so it wraps modulo 64 KiB before the
+// segment base is added. Both wraps are observable: offset 0xFFFF with segment
+// 0xFFFF reaches 0x0FFEF, and segment 0xFFFF with offset 0x0010 aliases
+// 0x00000. Masking here also keeps every bus cycle inside the 1 MiB RAM.
+constexpr DWORD I8086_PHYSICAL_ADDRESS_MASK = 0x000FFFFF;
+
+FORCE_INLINE constexpr DWORD I8086_PhysicalAddress(const DWORD offset, const WORD segment) noexcept {
+    return ((offset & 0xFFFFu) + (static_cast<DWORD>(segment) << 4)) & I8086_PHYSICAL_ADDRESS_MASK;
+}
+
+#define EFFECTIVE_ADDRESS(m, n) (I8086_PhysicalAddress((m), (n)))
 
 class I8086 final : public Compute<DWORD> {
 public:
@@ -95,7 +107,7 @@ public:
     }
 
     FORCE_INLINE BYTE ReadByte(const DWORD address) {
-        return bus->Read(address);
+        return bus->Read(address & I8086_PHYSICAL_ADDRESS_MASK);
     }
 
     template<typename T>
@@ -103,12 +115,14 @@ public:
         const BYTE ll = ReadByte(address);
         if (std::is_same_v<T, BYTE>)
             return ll;
+        // ReadByte() masks the second byte too: a word read at 0xFFFFF wraps
+        // to 0x00000 exactly like the 8086 address bus does.
         const BYTE hh = ReadByte(address + 1);
         return (hh << 8) | ll;
     }
 
     FORCE_INLINE void WriteByte(const DWORD address, const BYTE value) {
-        bus->Write(address, value);
+        bus->Write(address & I8086_PHYSICAL_ADDRESS_MASK, value);
     }
 
     template<typename T>
@@ -120,18 +134,18 @@ public:
     }
 
     FORCE_INLINE void PushDataToStack(const WORD data) {
-        DWORD stackPointerAddress = EFFECTIVE_ADDRESS(SP, SS);
-        Write<BYTE>(--stackPointerAddress, (data & 0xFF00) >> 8);
+        // Each half is addressed from the *updated* SP so the 16-bit SP wrap
+        // and the 20-bit physical wrap are both applied per bus cycle.
         SP--;
-        Write<BYTE>(--stackPointerAddress, data & 0xFF);
+        Write<BYTE>(EFFECTIVE_ADDRESS(SP, SS), (data & 0xFF00) >> 8);
         SP--;
+        Write<BYTE>(EFFECTIVE_ADDRESS(SP, SS), data & 0xFF);
     }
 
     FORCE_INLINE WORD PopDataFromStack() {
-        DWORD stackPointerAddress = EFFECTIVE_ADDRESS(SP, SS);
-        const BYTE ll = ReadByte(stackPointerAddress++);
+        const BYTE ll = ReadByte(EFFECTIVE_ADDRESS(SP, SS));
         SP++;
-        const BYTE hh = ReadByte(stackPointerAddress++);
+        const BYTE hh = ReadByte(EFFECTIVE_ADDRESS(SP, SS));
         SP++;
         return hh << 8 | ll;
     }

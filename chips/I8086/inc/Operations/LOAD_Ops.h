@@ -12,7 +12,11 @@ void I8086_LEA_Gv_M(BYTE, I8086 &cpu) {
 
     // LEA returns the 16-bit offset only. Subtract the base of the segment that
     // was actually used for the effective address (SS for BP, or an override).
-    const WORD offsetAddress = effectiveAddress - (*cpu.GetModRegSegment(modReg) << 4);
+    // The subtraction is modulo 2^20 because that is the width of the physical
+    // bus; masking to 16 bits then recovers the original offset even when the
+    // physical address itself wrapped.
+    const DWORD segmentBase = static_cast<DWORD>(*cpu.GetModRegSegment(modReg)) << 4;
+    const WORD offsetAddress = static_cast<WORD>((effectiveAddress - segmentBase) & 0xFFFFu);
     instructionData.leftOp.set(cpu, offsetAddress);
 }
 
