@@ -19,10 +19,9 @@ void I8086_CMC(BYTE, I8086 &cpu) {
 }
 
 void I8086_STI(BYTE, I8086 &cpu) {
+    // Step() applies the 8086's one-instruction INTR delay when IF changes
+    // from 0 to 1; keeping it there also covers POPF.
     cpu.Status.I(1);
-    // The 8086 does not recognise INTR until after the instruction following
-    // STI. Step() consumes this one-shot inhibit flag.
-    cpu.interruptInhibit = true;
 }
 
 void I8086_CLD(BYTE, I8086 &cpu) {

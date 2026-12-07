@@ -231,3 +231,46 @@ TEST_F(I8086_InterruptFixture, IdivByZeroRaisesVector0) {
     EXPECT_EQ(cpu.lastTrapVector, 0);
     EXPECT_EQ(cpu.PC, 0x0BAD);
 }
+
+TEST_F(I8086_InterruptFixture, TrapFlagServicesVector1AfterInstruction) {
+    load({0x90, 0xF4});  // NOP ; HLT
+    setVector(1, 0x1234, 0x5678);
+    cpu.SP = STACK_OFF;
+    cpu.Status.T(1);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // NOP retires; trap is latched
+    EXPECT_EQ(cpu.PC, CODE_OFF + 1);
+    EXPECT_EQ(cpu.SP, STACK_OFF);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // trap before the next instruction
+    EXPECT_EQ(cpu.PC, 0x1234);
+    EXPECT_EQ(cpu.CS, 0x5678);
+    EXPECT_EQ(cpu.SP, STACK_OFF - 6);
+    EXPECT_EQ(stackWord(STACK_OFF - 2), I8086_Status_T);
+    EXPECT_EQ(stackWord(STACK_OFF - 4), CODE_SEG);
+    EXPECT_EQ(stackWord(STACK_OFF - 6), CODE_OFF + 1);
+    EXPECT_EQ(cpu.lastTrapVector, 1);
+}
+
+TEST_F(I8086_InterruptFixture, PopSregDelaysNmiByOneInstruction) {
+    load({0x07, 0x90, 0x90});  // POP ES ; NOP ; NOP
+    setVector(2, 0x2345, 0x6789);
+    cpu.SP = STACK_OFF;
+    cpu.Write<WORD>(EFFECTIVE_ADDRESS(STACK_OFF, STACK_SEG), 0x1234);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // POP ES
+    EXPECT_EQ(cpu.ES, 0x1234);
+    EXPECT_EQ(cpu.SP, STACK_OFF + 2);
+
+    // A pin asserted at POP ES retirement is delayed by the next instruction.
+    cpu.RequestNmi();
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // NOP executes, NMI still pending
+    EXPECT_EQ(cpu.PC, CODE_OFF + 2);
+    EXPECT_EQ(cpu.SP, STACK_OFF + 2);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // NMI now serviced
+    EXPECT_EQ(cpu.PC, 0x2345);
+    EXPECT_EQ(cpu.CS, 0x6789);
+    EXPECT_EQ(cpu.SP, STACK_OFF - 4);
+    EXPECT_EQ(cpu.lastTrapVector, 2);
+}

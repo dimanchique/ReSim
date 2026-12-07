@@ -70,8 +70,14 @@ public:
     bool intrPending = false;
     WORD intrVector = 0;
     bool nmiPending = false;
-    // STI does not recognise INTR until one more instruction has executed.
-    bool interruptInhibit = false;
+
+    // First-clock interrupt/trap state. TF is sampled before an instruction
+    // and the resulting trap is serviced before the next instruction.
+    bool pendingTrap = false;
+    // POP sreg / MOV sreg delay NMI, INTR and trap by one instruction.
+    bool inhibitAllSources = false;
+    // STI / POPF delay INTR by one instruction when IF changes 0 -> 1.
+    bool inhibitIntr = false;
 
     void RequestInterrupt(const BYTE vector) noexcept {
         intrPending = true;

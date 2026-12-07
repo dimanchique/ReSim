@@ -71,7 +71,9 @@ void I8086::Reset() noexcept {
     ResetTrapRecord();
     escCount = 0;
     ClearInterruptRequests();
-    interruptInhibit = false;
+    pendingTrap = false;
+    inhibitAllSources = false;
+    inhibitIntr = false;
     currentSegment = I8086_SegmentRegister::DS;
     segmentOverrideActive = false;
 
@@ -101,6 +103,21 @@ bool IsStringOpcode(const BYTE opCode) {
         case I8086_OpCodes_Main::LODSW:
         case I8086_OpCodes_Main::SCASB:
         case I8086_OpCodes_Main::SCASW:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// POP sreg and MOV sreg delay NMI, INTR and trap by one instruction on the
+// Intel P80C86A-2. (PUSH sreg is only inhibited on the Harris variant.)
+bool IsInterruptInhibitingOpcode(const BYTE opCode) {
+    switch (opCode) {
+        case I8086_OpCodes_Main::POP_ES:
+        case I8086_OpCodes_Main::POP_CS:
+        case I8086_OpCodes_Main::POP_SS:
+        case I8086_OpCodes_Main::POP_DS:
+        case I8086_OpCodes_Main::MOV_Sw_Ew:
             return true;
         default:
             return false;
@@ -154,21 +171,7 @@ U32 GroupBase(const BYTE opCode, const BYTE extension, const bool memoryForm) {
 }  // namespace
 
 StepResult I8086::Step() {
-    // INTR/NMI are sampled between instructions. NMI has priority and is not
-    // maskable; INTR is honoured only when IF=1. STI leaves one instruction of
-    // inhibit so an interrupt is not taken immediately after it, matching the
-    // 8086's documented one-instruction delay.
-    if (!interruptInhibit && (nmiPending || (intrPending && Status.I()))) {
-        const WORD vector = nmiPending ? 2 : intrVector;
-        if (nmiPending)
-            nmiPending = false;
-        else
-            intrPending = false;
-        I8086_Interrupt(*this, vector);
-        AddCycles(InterruptResponseCycles);
-        return StepResult::Ok;
-    }
-    interruptInhibit = false;
+    const WORD instructionPC = PC;
 
     // Reset segment to default (DS) before each instruction fetch.
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
@@ -220,6 +223,65 @@ StepResult I8086::Step() {
     else if (opCode == 0xC9)
         opCode = I8086_OpCodes_Main::RETF;
 
+    // ---- first-clock interrupt/trap sampling --------------------------------
+    // The 8086 samples NMI, INTR and TF at instruction retirement (first
+    // clock). NMI has priority, then INTR when IF=1, then the pending trap.
+    // POP sreg / MOV sreg delay all three sources by one instruction; STI and
+    // POPF delay INTR by one instruction when IF changes 0 -> 1.
+    const bool sampledTF = Status.T();
+    const bool sampledIF = Status.I();
+    const bool inhibitAll = inhibitAllSources;
+    const bool inhibitIntrNow = inhibitIntr;
+    // An inhibiting opcode only suppresses sources sampled at its own
+    // retirement (handled in finishInterruptState). A source that is already
+    // pending at its first clock must still be serviced first.
+    const bool deferInterrupts = inhibitAll;
+
+    if (!deferInterrupts) {
+        if (nmiPending) {
+            nmiPending = false;
+            PC = instructionPC;
+            // TF was sampled before the interrupt; it remains pending and is
+            // serviced at the next first clock, after the NMI frame.
+            pendingTrap = pendingTrap || sampledTF;
+            I8086_Interrupt(*this, 2);
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+        if (intrPending && sampledIF && !inhibitIntrNow) {
+            intrPending = false;
+            PC = instructionPC;
+            // Same two-stage trap latch as NMI.
+            pendingTrap = pendingTrap || sampledTF;
+            I8086_Interrupt(*this, intrVector);
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+        if (pendingTrap) {
+            pendingTrap = false;
+            PC = instructionPC;
+            I8086_Interrupt(*this, 1);
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+    }
+
+    // The instruction is about to execute; consume the one-shot inhibits that
+    // were meant for it.
+    if (inhibitAll)
+        inhibitAllSources = false;
+    if (inhibitIntrNow)
+        inhibitIntr = false;
+
+    const auto finishInterruptState = [&]() {
+        pendingTrap = sampledTF;
+        if (IsInterruptInhibitingOpcode(opCode))
+            inhibitAllSources = true;
+        if ((opCode == I8086_OpCodes_Main::STI || opCode == I8086_OpCodes_Main::POPF) &&
+            !sampledIF && Status.I())
+            inhibitIntr = true;
+    };
+
     // Fetch the ModRM byte once. It is needed here to choose the documented
     // register/memory timing, and handlers consume the same cached byte via
     // FetchModRM() instead of reading the instruction stream a second time.
@@ -270,6 +332,7 @@ StepResult I8086::Step() {
         // 9+13/rep). CX==0 still costs the formula's constant 9.
         AddCycles(I8086Cycles::RepeatConstant[opCode] +
                   I8086Cycles::RepeatPerIteration[opCode] * iterations);
+        finishInterruptState();
         return StepResult::Ok;
     }
 
@@ -289,6 +352,7 @@ StepResult I8086::Step() {
         return result;
     }
     AddCycles(cyclesForInstruction);
+    finishInterruptState();
     return StepResult::Ok;
 }
 
