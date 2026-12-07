@@ -60,10 +60,10 @@ set_tests_properties(i8086-moo-core PROPERTIES
     TIMEOUT 300
 )
 
-# The I8086 enum/docs are currently hand-maintained; the 256-slot dispatch
-# table is generated from them by tools/code_gen.py. Fail CI if it is stale.
+# The enum, dispatch table, metadata and instruction list are generated
+# from tools/opcodes/i8086.csv. Fail CI if any generated file is stale.
 add_test(
     NAME i8086-codegen-check
-    COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/code_gen.py" I8086 --check
+    COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/gen_i8086.py" --check
 )
 set_tests_properties(i8086-codegen-check PROPERTIES LABELS "codegen;i8086")

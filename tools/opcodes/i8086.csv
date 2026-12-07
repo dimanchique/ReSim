@@ -1,0 +1,257 @@
+opcode,kind,name,mnemonic,operands,handler,flags,undocumented,description,encoding_note,timing_8086_column,base_cycles,base_cycles_mem_form,has_modrm,notes
+0x00,opcode,ADD_Eb_Gb,ADD,"Eb,Gb",ADD_Eb_Gb,"C,Z,P,S,O,A",0,"ADD Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x01,opcode,ADD_Ev_Gv,ADD,"Ev,Gv",ADD_Ev_Gv,"C,Z,P,S,O,A",0,"ADD Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x02,opcode,ADD_Gb_Eb,ADD,"Gb,Eb",ADD_Gb_Eb,"C,Z,P,S,O,A",0,"ADD Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x03,opcode,ADD_Gv_Ev,ADD,"Gv,Ev",ADD_Gv_Ev,"C,Z,P,S,O,A",0,"ADD Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x04,opcode,ADD_AL_Ib,ADD,"AL,imm8",ADD_AL_Ib,"C,Z,P,S,O,A",0,"ADD AL,imm8",imm8 accumulator,4,4,0,0,
+0x05,opcode,ADD_AX_Iv,ADD,"AX,imm16",ADD_AX_Iv,"C,Z,P,S,O,A",0,"ADD AX,imm16",imm16 accumulator,4,4,0,0,
+0x06,opcode,PUSH_ES,PUSH,ES,PUSH_ES,-,0,PUSH ES,one byte,10,10,0,0,
+0x07,opcode,POP_ES,POP,ES,POP_ES,-,0,POP ES,one byte,8,8,0,0,
+0x08,opcode,OR_Eb_Gb,OR,"Eb,Gb",OR_Eb_Gb,"C,Z,P,S,O",0,"OR Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x09,opcode,OR_Ev_Gv,OR,"Ev,Gv",OR_Ev_Gv,"C,Z,P,S,O",0,"OR Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x0A,opcode,OR_Gb_Eb,OR,"Gb,Eb",OR_Gb_Eb,"C,Z,P,S,O",0,"OR Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x0B,opcode,OR_Gv_Ev,OR,"Gv,Ev",OR_Gv_Ev,"C,Z,P,S,O",0,"OR Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x0C,opcode,OR_AL_Ib,OR,"AL,imm8",OR_AL_Ib,"C,Z,P,S,O",0,"OR AL,imm8",imm8 accumulator,4,4,0,0,
+0x0D,opcode,OR_AX_Iv,OR,"AX,imm16",OR_AX_Iv,"C,Z,P,S,O",0,"OR AX,imm16",imm16 accumulator,4,4,0,0,
+0x0E,opcode,PUSH_CS,PUSH,CS,PUSH_CS,-,0,PUSH CS,one byte,10,10,0,0,
+0x0F,opcode,POP_CS,POP,CS,POP_CS,-,0,Pop CS (8086 only),one byte,8,8,8,0,8086 POP CS; 0x0F becomes a prefix on later x86
+0x10,opcode,ADC_Eb_Gb,ADC,"Eb,Gb",ADC_Eb_Gb,"C,Z,P,S,O,A",0,"ADC Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x11,opcode,ADC_Ev_Gv,ADC,"Ev,Gv",ADC_Ev_Gv,"C,Z,P,S,O,A",0,"ADC Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x12,opcode,ADC_Gb_Eb,ADC,"Gb,Eb",ADC_Gb_Eb,"C,Z,P,S,O,A",0,"ADC Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x13,opcode,ADC_Gv_Ev,ADC,"Gv,Ev",ADC_Gv_Ev,"C,Z,P,S,O,A",0,"ADC Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x14,opcode,ADC_AL_Ib,ADC,"AL,imm8",ADC_AL_Ib,"C,Z,P,S,O,A",0,"ADC AL,imm8",imm8 accumulator,4,4,0,0,
+0x15,opcode,ADC_AX_Iv,ADC,"AX,imm16",ADC_AX_Iv,"C,Z,P,S,O,A",0,"ADC AX,imm16",imm16 accumulator,4,4,0,0,
+0x16,opcode,PUSH_SS,PUSH,SS,PUSH_SS,-,0,PUSH SS,one byte,10,10,0,0,
+0x17,opcode,POP_SS,POP,SS,POP_SS,-,0,POP SS,one byte,8,8,0,0,
+0x18,opcode,SBB_Eb_Gb,SBB,"Eb,Gb",SBB_Eb_Gb,"C,Z,P,S,O,A",0,"SBB Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x19,opcode,SBB_Ev_Gv,SBB,"Ev,Gv",SBB_Ev_Gv,"C,Z,P,S,O,A",0,"SBB Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x1A,opcode,SBB_Gb_Eb,SBB,"Gb,Eb",SBB_Gb_Eb,"C,Z,P,S,O,A",0,"SBB Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x1B,opcode,SBB_Gv_Ev,SBB,"Gv,Ev",SBB_Gv_Ev,"C,Z,P,S,O,A",0,"SBB Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x1C,opcode,SBB_AL_Ib,SBB,"AL,imm8",SBB_AL_Ib,"C,Z,P,S,O,A",0,"SBB AL,imm8",imm8 accumulator,4,4,0,0,
+0x1D,opcode,SBB_AX_Iv,SBB,"AX,imm16",SBB_AX_Iv,"C,Z,P,S,O,A",0,"SBB AX,imm16",imm16 accumulator,4,4,0,0,
+0x1E,opcode,PUSH_DS,PUSH,DS,PUSH_DS,-,0,PUSH DS,one byte,10,10,0,0,
+0x1F,opcode,POP_DS,POP,DS,POP_DS,-,0,POP DS,one byte,8,8,0,0,
+0x20,opcode,AND_Eb_Gb,AND,"Eb,Gb",AND_Eb_Gb,"C,Z,P,S,O",0,"AND Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x21,opcode,AND_Ev_Gv,AND,"Ev,Gv",AND_Ev_Gv,"C,Z,P,S,O",0,"AND Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x22,opcode,AND_Gb_Eb,AND,"Gb,Eb",AND_Gb_Eb,"C,Z,P,S,O",0,"AND Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x23,opcode,AND_Gv_Ev,AND,"Gv,Ev",AND_Gv_Ev,"C,Z,P,S,O",0,"AND Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x24,opcode,AND_AL_Ib,AND,"AL,imm8",AND_AL_Ib,"C,Z,P,S,O",0,"AND AL,imm8",imm8 accumulator,4,4,0,0,
+0x25,opcode,AND_AX_Iv,AND,"AX,imm16",AND_AX_Iv,"C,Z,P,S,O",0,"AND AX,imm16",imm16 accumulator,4,4,0,0,
+0x26,opcode,ES,ES,,ES,-,0,ES segment override prefix,segment override prefix,2,2,0,0,Intel U.M. Table 2-21: SEGMENT prefix = 2 clocks; Table 2-20: EA +2 for override
+0x27,opcode,DAA,DAA,,DAA,"C,Z,P,S,A",0,Decimal adjust AL after addition,one byte,4,4,0,0,
+0x28,opcode,SUB_Eb_Gb,SUB,"Eb,Gb",SUB_Eb_Gb,"C,Z,P,S,O,A",0,"SUB Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x29,opcode,SUB_Ev_Gv,SUB,"Ev,Gv",SUB_Ev_Gv,"C,Z,P,S,O,A",0,"SUB Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x2A,opcode,SUB_Gb_Eb,SUB,"Gb,Eb",SUB_Gb_Eb,"C,Z,P,S,O,A",0,"SUB Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x2B,opcode,SUB_Gv_Ev,SUB,"Gv,Ev",SUB_Gv_Ev,"C,Z,P,S,O,A",0,"SUB Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x2C,opcode,SUB_AL_Ib,SUB,"AL,imm8",SUB_AL_Ib,"C,Z,P,S,O,A",0,"SUB AL,imm8",imm8 accumulator,4,4,0,0,
+0x2D,opcode,SUB_AX_Iv,SUB,"AX,imm16",SUB_AX_Iv,"C,Z,P,S,O,A",0,"SUB AX,imm16",imm16 accumulator,4,4,0,0,
+0x2E,opcode,CS,CS,,CS,-,0,CS segment override prefix,segment override prefix,2,2,0,0,Intel U.M. Table 2-21: SEGMENT prefix = 2 clocks; Table 2-20: EA +2 for override
+0x2F,opcode,DAS,DAS,,DAS,"C,Z,P,S,A",0,Decimal adjust AL after subtraction,one byte,4,4,0,0,
+0x30,opcode,XOR_Eb_Gb,XOR,"Eb,Gb",XOR_Eb_Gb,"C,Z,P,S,O",0,"XOR Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x31,opcode,XOR_Ev_Gv,XOR,"Ev,Gv",XOR_Ev_Gv,"C,Z,P,S,O",0,"XOR Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x32,opcode,XOR_Gb_Eb,XOR,"Gb,Eb",XOR_Gb_Eb,"C,Z,P,S,O",0,"XOR Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x33,opcode,XOR_Gv_Ev,XOR,"Gv,Ev",XOR_Gv_Ev,"C,Z,P,S,O",0,"XOR Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x34,opcode,XOR_AL_Ib,XOR,"AL,imm8",XOR_AL_Ib,"C,Z,P,S,O",0,"XOR AL,imm8",imm8 accumulator,4,4,0,0,
+0x35,opcode,XOR_AX_Iv,XOR,"AX,imm16",XOR_AX_Iv,"C,Z,P,S,O",0,"XOR AX,imm16",imm16 accumulator,4,4,0,0,
+0x36,opcode,SS,SS,,SS,-,0,SS segment override prefix,segment override prefix,2,2,0,0,Intel U.M. Table 2-21: SEGMENT prefix = 2 clocks; Table 2-20: EA +2 for override
+0x37,opcode,AAA,AAA,,AAA,"C,A",0,ASCII adjust AL after addition,one byte,8,8,0,0,
+0x38,opcode,CMP_Eb_Gb,CMP,"Eb,Gb",CMP_Eb_Gb,"C,Z,P,S,O,A",0,"CMP Eb,Gb","mod-reg-r/m (E,G)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x39,opcode,CMP_Ev_Gv,CMP,"Ev,Gv",CMP_Ev_Gv,"C,Z,P,S,O,A",0,"CMP Ev,Gv","mod-reg-r/m (E,G,w)",3 reg / 16+EA mem,3,16,1,"PDF: reg,reg=3; mem,reg=16+EA"
+0x3A,opcode,CMP_Gb_Eb,CMP,"Gb,Eb",CMP_Gb_Eb,"C,Z,P,S,O,A",0,"CMP Gb,Eb","mod-reg-r/m (G,E)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x3B,opcode,CMP_Gv_Ev,CMP,"Gv,Ev",CMP_Gv_Ev,"C,Z,P,S,O,A",0,"CMP Gv,Ev","mod-reg-r/m (G,E,w)",3 reg / 9+EA mem,3,9,1,"PDF: reg,reg=3; reg,mem=9+EA"
+0x3C,opcode,CMP_AL_Ib,CMP,"AL,imm8",CMP_AL_Ib,"C,Z,P,S,O,A",0,"CMP AL,imm8",imm8 accumulator,4,4,0,0,
+0x3D,opcode,CMP_AX_Iv,CMP,"AX,imm16",CMP_AX_Iv,"C,Z,P,S,O,A",0,"CMP AX,imm16",imm16 accumulator,4,4,0,0,
+0x3E,opcode,DS,DS,,DS,-,0,DS segment override prefix,segment override prefix,2,2,0,0,Intel U.M. Table 2-21: SEGMENT prefix = 2 clocks; Table 2-20: EA +2 for override
+0x3F,opcode,AAS,AAS,,AAS,"C,A",0,ASCII adjust AL after subtraction,one byte,8,8,0,0,
+0x40,opcode,INC_AX,INC,AX,INC_AX,"Z,P,S,O,A",0,INC AX,0100 0rrr,3,3,0,0,
+0x41,opcode,INC_CX,INC,CX,INC_CX,"Z,P,S,O,A",0,INC CX,0100 0rrr,3,3,0,0,
+0x42,opcode,INC_DX,INC,DX,INC_DX,"Z,P,S,O,A",0,INC DX,0100 0rrr,3,3,0,0,
+0x43,opcode,INC_BX,INC,BX,INC_BX,"Z,P,S,O,A",0,INC BX,0100 0rrr,3,3,0,0,
+0x44,opcode,INC_SP,INC,SP,INC_SP,"Z,P,S,O,A",0,INC SP,0100 0rrr,3,3,0,0,
+0x45,opcode,INC_BP,INC,BP,INC_BP,"Z,P,S,O,A",0,INC BP,0100 0rrr,3,3,0,0,
+0x46,opcode,INC_SI,INC,SI,INC_SI,"Z,P,S,O,A",0,INC SI,0100 0rrr,3,3,0,0,
+0x47,opcode,INC_DI,INC,DI,INC_DI,"Z,P,S,O,A",0,INC DI,0100 0rrr,3,3,0,0,
+0x48,opcode,DEC_AX,DEC,AX,DEC_AX,"Z,P,S,O,A",0,DEC AX,0100 1rrr,3,3,0,0,
+0x49,opcode,DEC_CX,DEC,CX,DEC_CX,"Z,P,S,O,A",0,DEC CX,0100 1rrr,3,3,0,0,
+0x4A,opcode,DEC_DX,DEC,DX,DEC_DX,"Z,P,S,O,A",0,DEC DX,0100 1rrr,3,3,0,0,
+0x4B,opcode,DEC_BX,DEC,BX,DEC_BX,"Z,P,S,O,A",0,DEC BX,0100 1rrr,3,3,0,0,
+0x4C,opcode,DEC_SP,DEC,SP,DEC_SP,"Z,P,S,O,A",0,DEC SP,0100 1rrr,3,3,0,0,
+0x4D,opcode,DEC_BP,DEC,BP,DEC_BP,"Z,P,S,O,A",0,DEC BP,0100 1rrr,3,3,0,0,
+0x4E,opcode,DEC_SI,DEC,SI,DEC_SI,"Z,P,S,O,A",0,DEC SI,0100 1rrr,3,3,0,0,
+0x4F,opcode,DEC_DI,DEC,DI,DEC_DI,"Z,P,S,O,A",0,DEC DI,0100 1rrr,3,3,0,0,
+0x50,opcode,PUSH_AX,PUSH,AX,PUSH_AX,-,0,PUSH AX,0101 0rrr,11,11,0,0,
+0x51,opcode,PUSH_CX,PUSH,CX,PUSH_CX,-,0,PUSH CX,0101 0rrr,11,11,0,0,
+0x52,opcode,PUSH_DX,PUSH,DX,PUSH_DX,-,0,PUSH DX,0101 0rrr,11,11,0,0,
+0x53,opcode,PUSH_BX,PUSH,BX,PUSH_BX,-,0,PUSH BX,0101 0rrr,11,11,0,0,
+0x54,opcode,PUSH_SP,PUSH,SP,PUSH_SP,-,0,PUSH SP,0101 0rrr,11,11,0,0,
+0x55,opcode,PUSH_BP,PUSH,BP,PUSH_BP,-,0,PUSH BP,0101 0rrr,11,11,0,0,
+0x56,opcode,PUSH_SI,PUSH,SI,PUSH_SI,-,0,PUSH SI,0101 0rrr,11,11,0,0,
+0x57,opcode,PUSH_DI,PUSH,DI,PUSH_DI,-,0,PUSH DI,0101 0rrr,11,11,0,0,
+0x58,opcode,POP_AX,POP,AX,POP_AX,-,0,POP AX,0101 1rrr,8,8,0,0,
+0x59,opcode,POP_CX,POP,CX,POP_CX,-,0,POP CX,0101 1rrr,8,8,0,0,
+0x5A,opcode,POP_DX,POP,DX,POP_DX,-,0,POP DX,0101 1rrr,8,8,0,0,
+0x5B,opcode,POP_BX,POP,BX,POP_BX,-,0,POP BX,0101 1rrr,8,8,0,0,
+0x5C,opcode,POP_SP,POP,SP,POP_SP,-,0,POP SP,0101 1rrr,8,8,0,0,
+0x5D,opcode,POP_BP,POP,BP,POP_BP,-,0,POP BP,0101 1rrr,8,8,0,0,
+0x5E,opcode,POP_SI,POP,SI,POP_SI,-,0,POP SI,0101 1rrr,8,8,0,0,
+0x5F,opcode,POP_DI,POP,DI,POP_DI,-,0,POP DI,0101 1rrr,8,8,0,0,
+0x60,alias,JO_Jb_60,JO,rel8,JO_Jb,-,1,8086 alias of JO_Jb,8086 alias of 0x70 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x60 decodes as JO_Jb on 8086
+0x61,alias,JNO_Jb_61,JNO,rel8,JNO_Jb,-,1,8086 alias of JNO_Jb,8086 alias of 0x71 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x61 decodes as JNO_Jb on 8086
+0x62,alias,JB_Jb_62,JB,rel8,JB_Jb,-,1,8086 alias of JB_Jb,8086 alias of 0x72 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x62 decodes as JB_Jb on 8086
+0x63,alias,JNB_Jb_63,JNB,rel8,JNB_Jb,-,1,8086 alias of JNB_Jb,8086 alias of 0x73 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x63 decodes as JNB_Jb on 8086
+0x64,alias,JZ_Jb_64,JZ,rel8,JZ_Jb,-,1,8086 alias of JZ_Jb,8086 alias of 0x74 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x64 decodes as JZ_Jb on 8086
+0x65,alias,JNZ_Jb_65,JNZ,rel8,JNZ_Jb,-,1,8086 alias of JNZ_Jb,8086 alias of 0x75 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x65 decodes as JNZ_Jb on 8086
+0x66,alias,JBE_Jb_66,JBE,rel8,JBE_Jb,-,1,8086 alias of JBE_Jb,8086 alias of 0x76 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x66 decodes as JBE_Jb on 8086
+0x67,alias,JA_Jb_67,JA,rel8,JA_Jb,-,1,8086 alias of JA_Jb,8086 alias of 0x77 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x67 decodes as JA_Jb on 8086
+0x68,alias,JS_Jb_68,JS,rel8,JS_Jb,-,1,8086 alias of JS_Jb,8086 alias of 0x78 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x68 decodes as JS_Jb on 8086
+0x69,alias,JNS_Jb_69,JNS,rel8,JNS_Jb,-,1,8086 alias of JNS_Jb,8086 alias of 0x79 (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x69 decodes as JNS_Jb on 8086
+0x6A,alias,JPE_Jb_6A,JPE,rel8,JPE_Jb,-,1,8086 alias of JPE_Jb,8086 alias of 0x7A (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6A decodes as JPE_Jb on 8086
+0x6B,alias,JPO_Jb_6B,JPO,rel8,JPO_Jb,-,1,8086 alias of JPO_Jb,8086 alias of 0x7B (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6B decodes as JPO_Jb on 8086
+0x6C,alias,JL_Jb_6C,JL,rel8,JL_Jb,-,1,8086 alias of JL_Jb,8086 alias of 0x7C (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6C decodes as JL_Jb on 8086
+0x6D,alias,JGE_Jb_6D,JGE,rel8,JGE_Jb,-,1,8086 alias of JGE_Jb,8086 alias of 0x7D (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6D decodes as JGE_Jb on 8086
+0x6E,alias,JLE_Jb_6E,JLE,rel8,JLE_Jb,-,1,8086 alias of JLE_Jb,8086 alias of 0x7E (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6E decodes as JLE_Jb on 8086
+0x6F,alias,JG_Jb_6F,JG,rel8,JG_Jb,-,1,8086 alias of JG_Jb,8086 alias of 0x7F (0111 xxxx + disp8),16 taken / 4 not taken,4,0,0,0x6F decodes as JG_Jb on 8086
+0x70,opcode,JO_Jb,JO,rel8,JO_Jb,-,0,JO rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x71,opcode,JNO_Jb,JNO,rel8,JNO_Jb,-,0,JNO rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x72,opcode,JB_Jb,JB,rel8,JB_Jb,-,0,JB rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x73,opcode,JNB_Jb,JNB,rel8,JNB_Jb,-,0,JNB rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x74,opcode,JZ_Jb,JZ,rel8,JZ_Jb,-,0,JZ rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x75,opcode,JNZ_Jb,JNZ,rel8,JNZ_Jb,-,0,JNZ rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x76,opcode,JBE_Jb,JBE,rel8,JBE_Jb,-,0,JBE rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x77,opcode,JA_Jb,JA,rel8,JA_Jb,-,0,JA rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x78,opcode,JS_Jb,JS,rel8,JS_Jb,-,0,JS rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x79,opcode,JNS_Jb,JNS,rel8,JNS_Jb,-,0,JNS rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7A,opcode,JPE_Jb,JPE,rel8,JPE_Jb,-,0,JPE rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7B,opcode,JPO_Jb,JPO,rel8,JPO_Jb,-,0,JPO rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7C,opcode,JL_Jb,JL,rel8,JL_Jb,-,0,JL rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7D,opcode,JGE_Jb,JGE,rel8,JGE_Jb,-,0,JGE rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7E,opcode,JLE_Jb,JLE,rel8,JLE_Jb,-,0,JLE rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x7F,opcode,JG_Jb,JG,rel8,JG_Jb,-,0,JG rel8,0111 xxxx [disp8],16 taken / 4 not taken,4,0,0,"PDF 8086 column: taken 16, not-taken (""4 (not taken)"") 4; +12 if taken"
+0x80,opcode,GRP1_Eb_Ib,GRP1,"Eb,imm8",GRP1_Eb_Ib,?,0,"Group 1: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP Eb,Ib",mod-reg-r/m + imm,4 reg / 17+EA mem,4,17,1,PDF: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP imm to reg=4; to mem=17+EA
+0x81,opcode,GRP1_Ev_Iv,GRP1,"Ev,imm16",GRP1_Ev_Iv,?,0,"Group 1: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP Ev,Iv",mod-reg-r/m + imm,4 reg / 17+EA mem,4,17,1,PDF: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP imm to reg=4; to mem=17+EA
+0x82,alias,GRP1_Eb_Ib_82,GRP1,"Eb,imm8",GRP1_Eb_Ib,?,1,"8086 alias of 0x80 (group 1, byte immediate)",8086 alias of 0x80 (mod-reg-r/m + imm),4 reg / 17+EA mem,4,17,1,0x82 decodes as 0x80 on 8086
+0x83,opcode,GRP1_Ev_Ib,GRP1,"Ev,imm8",GRP1_Ev_Ib,?,0,"Group 1: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP Ev,Ib",mod-reg-r/m + imm,4 reg / 17+EA mem,4,17,1,PDF: ADD/OR/ADC/SBB/AND/SUB/XOR/CMP imm to reg=4; to mem=17+EA
+0x84,opcode,TEST_Gb_Eb,TEST,"Gb,Eb",TEST_Gb_Eb,"C,Z,P,S,O",0,"TEST Gb,Eb",mod-reg-r/m,3 reg / 9+EA mem,3,9,1,"PDF: TEST reg,reg=3; reg,mem=9+EA"
+0x85,opcode,TEST_Gv_Ev,TEST,"Gv,Ev",TEST_Gv_Ev,"C,Z,P,S,O",0,"TEST Gv,Ev",mod-reg-r/m,3 reg / 9+EA mem,3,9,1,"PDF: TEST reg,reg=3; reg,mem=9+EA"
+0x86,opcode,XCHG_Gb_Eb,XCHG,"Gb,Eb",XCHG_Gb_Eb,-,0,"XCHG Gb,Eb",mod-reg-r/m,4 reg / 17+EA mem,4,17,1,"PDF: XCHG reg,reg=4; reg,mem=17+EA"
+0x87,opcode,XCHG_Gv_Ev,XCHG,"Gv,Ev",XCHG_Gv_Ev,-,0,"XCHG Gv,Ev",mod-reg-r/m,4 reg / 17+EA mem,4,17,1,"PDF: XCHG reg,reg=4; reg,mem=17+EA"
+0x88,opcode,MOV_Eb_Gb,MOV,"Eb,Gb",MOV_Eb_Gb,-,0,"MOV Eb,Gb","mod-reg-r/m (E,G)",2 reg / 9+EA mem,2,9,1,"PDF: MOV reg,reg=2; mem,reg=9+EA"
+0x89,opcode,MOV_Ev_Gv,MOV,"Ev,Gv",MOV_Ev_Gv,-,0,"MOV Ev,Gv","mod-reg-r/m (E,G)",2 reg / 9+EA mem,2,9,1,"PDF: MOV reg,reg=2; mem,reg=9+EA"
+0x8A,opcode,MOV_Gb_Eb,MOV,"Gb,Eb",MOV_Gb_Eb,-,0,"MOV Gb,Eb","mod-reg-r/m (G,E)",2 reg / 8+EA mem,2,8,1,"PDF: MOV reg,reg=2; reg,mem=8+EA"
+0x8B,opcode,MOV_Gv_Ev,MOV,"Gv,Ev",MOV_Gv_Ev,-,0,"MOV Gv,Ev","mod-reg-r/m (G,E)",2 reg / 8+EA mem,2,8,1,"PDF: MOV reg,reg=2; reg,mem=8+EA"
+0x8C,opcode,MOV_Ew_Sw,MOV,"Ew,Sw",MOV_Ew_Sw,-,0,"MOV Ew,Sw","mod-reg-r/m (reg,seg)",2 reg / 9+EA mem,2,9,1,"PDF: MOV reg16,segreg=2; mem,segreg=9+EA"
+0x8D,opcode,LEA_Gv_M,LEA,"Gv,M",LEA_Gv_M,-,0,"LEA Gv,M",mod-reg-r/m (LEA),2+EA,2,2,1,"PDF: LEA reg,mem = 2+EA (always a memory form)"
+0x8E,opcode,MOV_Sw_Ew,MOV,"Sw,Ew",MOV_Sw_Ew,-,0,"MOV Sw,Ew","mod-reg-r/m (seg,rm)",2 reg / 8+EA mem,2,8,1,"PDF: MOV segreg,reg16=2; segreg,mem=8+EA"
+0x8F,opcode,POP_Ev,POP,Ev,POP_Ev,-,0,POP Ev,mod-reg-r/m (POP),8 reg / 17+EA mem,8,17,1,PDF: POP reg16=8; POP mem16=17+EA
+0x90,opcode,NOP,NOP,,NOP,-,0,No operation,one byte,3,3,0,0,
+0x91,opcode,XCHG_CX_AX,XCHG,"CX,AX",XCHG_CX_AX,-,0,"XCHG CX,AX",1001 0rrr,3,3,0,0,
+0x92,opcode,XCHG_DX_AX,XCHG,"DX,AX",XCHG_DX_AX,-,0,"XCHG DX,AX",1001 0rrr,3,3,0,0,
+0x93,opcode,XCHG_BX_AX,XCHG,"BX,AX",XCHG_BX_AX,-,0,"XCHG BX,AX",1001 0rrr,3,3,0,0,
+0x94,opcode,XCHG_SP_AX,XCHG,"SP,AX",XCHG_SP_AX,-,0,"XCHG SP,AX",1001 0rrr,3,3,0,0,
+0x95,opcode,XCHG_BP_AX,XCHG,"BP,AX",XCHG_BP_AX,-,0,"XCHG BP,AX",1001 0rrr,3,3,0,0,
+0x96,opcode,XCHG_SI_AX,XCHG,"SI,AX",XCHG_SI_AX,-,0,"XCHG SI,AX",1001 0rrr,3,3,0,0,
+0x97,opcode,XCHG_DI_AX,XCHG,"DI,AX",XCHG_DI_AX,-,0,"XCHG DI,AX",1001 0rrr,3,3,0,0,
+0x98,opcode,CBW,CBW,,CBW,-,0,Convert byte to word,one byte,2,2,0,0,
+0x99,opcode,CWD,CWD,,CWD,-,0,Convert word to doubleword,one byte,5,5,0,0,
+0x9A,opcode,CALL_Ap,CALL,ptr16:16,CALL_Ap,-,0,CALL ptr16:16,CALL far ptr16:16,28,28,0,0,
+0x9B,opcode,WAIT,WAIT,,WAIT,-,0,Wait for TEST pin,one byte,3+5n,3,0,0,Intel U.M. Table 2-21: WAIT = 3+5n; n=0 chosen deterministically
+0x9C,opcode,PUSHF,PUSHF,,PUSHF,-,0,Push FLAGS,one byte,10,10,0,0,
+0x9D,opcode,POPF,POPF,,POPF,?,0,Pop FLAGS,one byte,8,8,0,0,
+0x9E,opcode,SAHF,SAHF,,SAHF,"C,Z,P,S,A",0,Store AH into FLAGS,one byte,4,4,0,0,
+0x9F,opcode,LAHF,LAHF,,LAHF,-,0,Load AH from FLAGS,one byte,4,4,0,0,
+0xA0,opcode,MOV_AL_Ob,MOV,"AL,moffs8",MOV_AL_Ob,-,0,"MOV AL,moffs8",A0-A3 direct displacement,10,10,0,0,"PDF direct MOV accumulator,[disp] = 10 including EA (no ModRM)"
+0xA1,opcode,MOV_AX_Ov,MOV,"AX,moffs16",MOV_AX_Ov,-,0,"MOV AX,moffs16",A0-A3 direct displacement,10,10,0,0,"PDF direct MOV accumulator,[disp] = 10 including EA (no ModRM)"
+0xA2,opcode,MOV_Ob_AL,MOV,"moffs8,AL",MOV_Ob_AL,-,0,"MOV moffs8,AL",A0-A3 direct displacement,10,10,0,0,"PDF direct MOV accumulator,[disp] = 10 including EA (no ModRM)"
+0xA3,opcode,MOV_Ov_AX,MOV,"moffs16,AX",MOV_Ov_AX,-,0,"MOV moffs16,AX",A0-A3 direct displacement,10,10,0,0,"PDF direct MOV accumulator,[disp] = 10 including EA (no ModRM)"
+0xA4,opcode,MOVSB,MOVSB,,MOVSB,?,0,Move byte from DS:[SI] to ES:[DI],primitive string op,18,18,0,0,
+0xA5,opcode,MOVSW,MOVSW,,MOVSW,?,0,Move word from DS:[SI] to ES:[DI],primitive string op,18,18,0,0,PDF 8086 column (8088 is 26)
+0xA6,opcode,CMPSB,CMPSB,,CMPSB,?,0,Compare byte DS:[SI] with ES:[DI],primitive string op,22,22,0,0,
+0xA7,opcode,CMPSW,CMPSW,,CMPSW,?,0,Compare word DS:[SI] with ES:[DI],primitive string op,22,22,0,0,
+0xA8,opcode,TEST_AL_Ib,TEST,"AL,imm8",TEST_AL_Ib,"C,Z,P,S,O",0,"TEST AL,imm8",imm8 accumulator,4,4,0,0,
+0xA9,opcode,TEST_AX_Iv,TEST,"AX,imm16",TEST_AX_Iv,"C,Z,P,S,O",0,"TEST AX,imm16",imm16 accumulator,4,4,0,0,
+0xAA,opcode,STOSB,STOSB,,STOSB,?,0,Store AL at ES:[DI],primitive string op,11,11,0,0,
+0xAB,opcode,STOSW,STOSW,,STOSW,?,0,Store AX at ES:[DI],primitive string op,11,11,0,0,PDF 8086 column (8088 is 15)
+0xAC,opcode,LODSB,LODSB,,LODSB,?,0,Load AL from DS:[SI],primitive string op,12,12,0,0,
+0xAD,opcode,LODSW,LODSW,,LODSW,?,0,Load AX from DS:[SI],primitive string op,12,12,0,0,PDF 8086 column (8088 is 16)
+0xAE,opcode,SCASB,SCASB,,SCASB,?,0,Scan byte ES:[DI] against AL,primitive string op,15,15,0,0,
+0xAF,opcode,SCASW,SCASW,,SCASW,?,0,Scan word ES:[DI] against AX,primitive string op,15,15,0,0,PDF 8086 column (8088 is 19)
+0xB0,opcode,MOV_AL_Ib,MOV,"AL,imm8",MOV_AL_Ib,-,0,"MOV AL,imm8",1011 0rrr imm8,4,4,0,0,
+0xB1,opcode,MOV_CL_Ib,MOV,"CL,imm8",MOV_CL_Ib,-,0,"MOV CL,imm8",1011 0rrr imm8,4,4,0,0,
+0xB2,opcode,MOV_DL_Ib,MOV,"DL,imm8",MOV_DL_Ib,-,0,"MOV DL,imm8",1011 0rrr imm8,4,4,0,0,
+0xB3,opcode,MOV_BL_Ib,MOV,"BL,imm8",MOV_BL_Ib,-,0,"MOV BL,imm8",1011 0rrr imm8,4,4,0,0,
+0xB4,opcode,MOV_AH_Ib,MOV,"AH,imm8",MOV_AH_Ib,-,0,"MOV AH,imm8",1011 0rrr imm8,4,4,0,0,
+0xB5,opcode,MOV_CH_Ib,MOV,"CH,imm8",MOV_CH_Ib,-,0,"MOV CH,imm8",1011 0rrr imm8,4,4,0,0,
+0xB6,opcode,MOV_DH_Ib,MOV,"DH,imm8",MOV_DH_Ib,-,0,"MOV DH,imm8",1011 0rrr imm8,4,4,0,0,
+0xB7,opcode,MOV_BH_Ib,MOV,"BH,imm8",MOV_BH_Ib,-,0,"MOV BH,imm8",1011 0rrr imm8,4,4,0,0,
+0xB8,opcode,MOV_AX_Iv,MOV,"AX,imm16",MOV_AX_Iv,-,0,"MOV AX,imm16",1011 1rrr imm16,4,4,0,0,
+0xB9,opcode,MOV_CX_Iv,MOV,"CX,imm16",MOV_CX_Iv,-,0,"MOV CX,imm16",1011 1rrr imm16,4,4,0,0,
+0xBA,opcode,MOV_DX_Iv,MOV,"DX,imm16",MOV_DX_Iv,-,0,"MOV DX,imm16",1011 1rrr imm16,4,4,0,0,
+0xBB,opcode,MOV_BX_Iv,MOV,"BX,imm16",MOV_BX_Iv,-,0,"MOV BX,imm16",1011 1rrr imm16,4,4,0,0,
+0xBC,opcode,MOV_SP_Iv,MOV,"SP,imm16",MOV_SP_Iv,-,0,"MOV SP,imm16",1011 1rrr imm16,4,4,0,0,
+0xBD,opcode,MOV_BP_Iv,MOV,"BP,imm16",MOV_BP_Iv,-,0,"MOV BP,imm16",1011 1rrr imm16,4,4,0,0,
+0xBE,opcode,MOV_SI_Iv,MOV,"SI,imm16",MOV_SI_Iv,-,0,"MOV SI,imm16",1011 1rrr imm16,4,4,0,0,
+0xBF,opcode,MOV_DI_Iv,MOV,"DI,imm16",MOV_DI_Iv,-,0,"MOV DI,imm16",1011 1rrr imm16,4,4,0,0,
+0xC0,alias,RET_Iw_C0,RET,imm16,RET_Iw,-,1,8086 alias of RET_Iw,8086 alias of 0xC2,20,20,0,0,0xC0 decodes as RET_Iw on 8086
+0xC1,alias,RET_C1,RET,,RET,-,1,8086 alias of RET,8086 alias of 0xC3,16,16,0,0,0xC1 decodes as RET on 8086
+0xC2,opcode,RET_Iw,RET,imm16,RET_Iw,-,0,RET imm16,near/far RET [+imm16],20,20,0,0,
+0xC3,opcode,RET,RET,,RET,-,0,RET,near/far RET [+imm16],16,16,0,0,
+0xC4,opcode,LES_Gv_Mp,LES,"Gv,Mp",LES_Gv_Mp,-,0,"LES Gv,Mp",mod-reg-r/m (far pointer),16+EA,16,16,1,"PDF: LES/LDS reg,mem32 = 16+EA"
+0xC5,opcode,LDS_Gv_Mp,LDS,"Gv,Mp",LDS_Gv_Mp,-,0,"LDS Gv,Mp",mod-reg-r/m (far pointer),16+EA,16,16,1,"PDF: LES/LDS reg,mem32 = 16+EA"
+0xC6,opcode,MOV_Eb_Ib,MOV,"Eb,imm8",MOV_Eb_Ib,-,0,"MOV Eb,imm8",mod-reg-r/m + imm,10 reg / 10+EA mem,10,10,1,"PDF: MOV reg,imm=10; MOV mem,imm=10+EA"
+0xC7,opcode,MOV_Ev_Iv,MOV,"Ev,imm16",MOV_Ev_Iv,-,0,"MOV Ev,imm16",mod-reg-r/m + imm,10 reg / 10+EA mem,10,10,1,"PDF: MOV reg,imm=10; MOV mem,imm=10+EA"
+0xC8,alias,RETF_Iw_C8,RETF,imm16,RETF_Iw,-,1,8086 alias of RETF_Iw,8086 alias of 0xCA,25,25,0,0,0xC8 decodes as RETF_Iw on 8086
+0xC9,alias,RETF_C9,RETF,,RETF,-,1,8086 alias of RETF,8086 alias of 0xCB,26,26,0,0,0xC9 decodes as RETF on 8086
+0xCA,opcode,RETF_Iw,RETF,imm16,RETF_Iw,-,0,RETF imm16,near/far RET [+imm16],25,25,0,0,
+0xCB,opcode,RETF,RETF,,RETF,-,0,RETF,near/far RET [+imm16],26,26,0,0,
+0xCC,opcode,INT_3,INT,3,INT_3,"I,T",0,Breakpoint interrupt (vector 3),INT 3,52,52,0,0,
+0xCD,opcode,INT_Ib,INT,imm8,INT_Ib,"I,T",0,Software interrupt (vector imm8),INT imm8,51,51,0,0,
+0xCE,opcode,INTO,INTO,,INTO,"I,T",0,Interrupt on overflow (vector 4),INTO,53 if overflow,53,0,0,PDF 8086 column: 53 (trap path)
+0xCF,opcode,IRET,IRET,,IRET,"I,T",0,Interrupt return,IRET,32,32,0,0,
+0xD0,opcode,GRP2_Eb_1,GRP2,"Eb,1",GRP2_Eb_1,?,0,"Group 2: ROL/ROR/RCL/RCR/SHL/SHR/SAR and undocumented SETMO Eb,1","mod-reg-r/m, count=1",2 reg / 15+EA mem,2,15,1,"PDF: shift/rotate reg,1=2; mem,1=15+EA"
+0xD1,opcode,GRP2_Ev_1,GRP2,"Ev,1",GRP2_Ev_1,?,0,"Group 2: ROL/ROR/RCL/RCR/SHL/SHR/SAR and undocumented SETMO Ev,1","mod-reg-r/m, count=1",2 reg / 15+EA mem,2,15,1,"PDF: shift/rotate reg,1=2; mem,1=15+EA"
+0xD2,opcode,GRP2_Eb_CL,GRP2,"Eb,CL",GRP2_Eb_CL,?,0,"Group 2: ROL/ROR/RCL/RCR/SHL/SHR/SAR and undocumented SETMO Eb,CL","mod-reg-r/m, count=CL",8+4*cl reg / 20+EA+4*cl mem,8,20,1,"PDF: reg,CL = 8+4*cl; mem,CL = 20+EA+4*cl; +4*CL added per step"
+0xD3,opcode,GRP2_Ev_CL,GRP2,"Ev,CL",GRP2_Ev_CL,?,0,"Group 2: ROL/ROR/RCL/RCR/SHL/SHR/SAR and undocumented SETMO Ev,CL","mod-reg-r/m, count=CL",8+4*cl reg / 20+EA+4*cl mem,8,20,1,"PDF: reg,CL = 8+4*cl; mem,CL = 20+EA+4*cl; +4*CL added per step"
+0xD4,opcode,AAM,AAM,imm8,AAM,"Z,P,S",0,ASCII adjust AX after multiply,AAM,83,83,0,0,
+0xD5,opcode,AAD,AAD,imm8,AAD,"Z,P,S",0,ASCII adjust AX before divide,AAD,60,60,0,0,
+0xD6,opcode,SALC,SALC,,SALC,-,1,Set AL from carry (undocumented),one byte,3,3,0,0,undocumented: AL = CF ? 0xFF : 0x00
+0xD7,opcode,XLAT,XLAT,,XLAT,-,0,Table lookup translation,XLAT,11,11,0,0,
+0xD8,opcode,ESC_D8,ESC,D8,ESC_D8,-,0,Escape to coprocessor D8,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xD9,opcode,ESC_D9,ESC,D9,ESC_D9,-,0,Escape to coprocessor D9,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDA,opcode,ESC_DA,ESC,DA,ESC_DA,-,0,Escape to coprocessor DA,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDB,opcode,ESC_DB,ESC,DB,ESC_DB,-,0,Escape to coprocessor DB,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDC,opcode,ESC_DC,ESC,DC,ESC_DC,-,0,Escape to coprocessor DC,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDD,opcode,ESC_DD,ESC,DD,ESC_DD,-,0,Escape to coprocessor DD,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDE,opcode,ESC_DE,ESC,DE,ESC_DE,-,0,Escape to coprocessor DE,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xDF,opcode,ESC_DF,ESC,DF,ESC_DF,-,0,Escape to coprocessor DF,ESC mod-reg-r/m,2 reg / 8+EA mem,2,8,1,"Intel U.M. Table 2-21: ESC imm,reg=2; imm,mem=8+EA"
+0xE0,opcode,LOOPNZ_Jb,LOOPNZ,rel8,LOOPNZ_Jb,-,0,LOOPNZ rel8,1110 0000 [disp8],19 taken / 5 not taken,5,0,0,"PDF 8086: LOOPNE taken 19, LOOPNZ not-taken 5; +14 if taken"
+0xE1,opcode,LOOPZ_Jb,LOOPZ,rel8,LOOPZ_Jb,-,0,LOOPZ rel8,1110 0001 [disp8],18 taken / 6 not taken,6,0,0,"PDF 8086: LOOPE taken 18, LOOPZ not-taken 6; +12 if taken"
+0xE2,opcode,LOOP_Jb,LOOP,rel8,LOOP_Jb,-,0,LOOP rel8,1110 0010 [disp8],17 taken / 5 not taken,5,0,0,"PDF 8086: LOOP taken 17, not-taken 5; +12 if taken"
+0xE3,opcode,JCXZ_Jb,JCXZ,rel8,JCXZ_Jb,-,0,JCXZ rel8,1110 0011 [disp8],18 taken / 6 not taken,6,0,0,"PDF 8086: JCXZ taken 18, not-taken 6; +12 if taken"
+0xE4,opcode,IN_AL_Ib,IN,"AL,imm8",IN_AL_Ib,-,0,"IN AL,imm8",IN/OUT imm8 or DX,10,10,0,0,
+0xE5,opcode,IN_AX_Ib,IN,"AX,imm8",IN_AX_Ib,-,0,"IN AX,imm8",IN/OUT imm8 or DX,10,10,0,0,
+0xE6,opcode,OUT_Ib_AL,OUT,"imm8,AL",OUT_Ib_AL,-,0,"OUT imm8,AL",IN/OUT imm8 or DX,10,10,0,0,
+0xE7,opcode,OUT_Ib_AX,OUT,"imm8,AX",OUT_Ib_AX,-,0,"OUT imm8,AX",IN/OUT imm8 or DX,10,10,0,0,
+0xE8,opcode,CALL_Jv,CALL,rel16,CALL_Jv,-,0,CALL rel16,CALL near rel16,19,19,0,0,
+0xE9,opcode,JMP_Jv,JMP,rel16,JMP_Jv,-,0,JMP rel16,JMP rel16 / ptr16:16 / rel8,15,15,0,0,
+0xEA,opcode,JMP_Ap,JMP,ptr16:16,JMP_Ap,-,0,JMP ptr16:16,JMP rel16 / ptr16:16 / rel8,15,15,0,0,
+0xEB,opcode,JMP_Jb,JMP,rel8,JMP_Jb,-,0,JMP rel8,JMP rel16 / ptr16:16 / rel8,15,15,0,0,
+0xEC,opcode,IN_AL_DX,IN,"AL,DX",IN_AL_DX,-,0,"IN AL,DX",IN/OUT imm8 or DX,8,8,0,0,
+0xED,opcode,IN_AX_DX,IN,"AX,DX",IN_AX_DX,-,0,"IN AX,DX",IN/OUT imm8 or DX,8,8,0,0,
+0xEE,opcode,OUT_DX_AL,OUT,"DX,AL",OUT_DX_AL,-,0,"OUT DX,AL",IN/OUT imm8 or DX,8,8,0,0,
+0xEF,opcode,OUT_DX_AX,OUT,"DX,AX",OUT_DX_AX,-,0,"OUT DX,AX",IN/OUT imm8 or DX,8,8,0,0,
+0xF0,opcode,LOCK,LOCK,,LOCK,-,0,Lock bus prefix,one-byte prefix,2,2,0,0,Intel U.M. Table 2-21: LOCK / REP / REPZ / REPNZ prefix = 2 clocks
+0xF1,invalid,INVALID_OP,INVALID,-,INVALID_OP,-,0,Invalid or undefined on the 8086,not an 8086 opcode,n/a,0,0,0,deterministic 0
+0xF2,opcode,REPNZ,REPNZ,,REPNZ,-,0,Repeat while not zero prefix,one-byte prefix,2,2,0,0,Intel U.M. Table 2-21: LOCK / REP / REPZ / REPNZ prefix = 2 clocks
+0xF3,opcode,REPZ,REPZ,,REPZ,-,0,Repeat while zero prefix,one-byte prefix,2,2,0,0,Intel U.M. Table 2-21: LOCK / REP / REPZ / REPNZ prefix = 2 clocks
+0xF4,opcode,HLT,HLT,,HLT,-,0,Halt CPU,HLT,2+,2,0,0,stop opcode; Cycle_Tests/Step do not charge HLT
+0xF5,opcode,CMC,CMC,,CMC,C,0,Complement carry flag,CMC,2,2,0,0,
+0xF6,opcode,GRP3a_Eb,GRP3,"Eb,imm8",GRP3a_Eb,?,0,Group 3: TEST/NOT/NEG/MUL/IMUL/DIV/IDIV Eb,F6 /reg mod-reg-r/m + imm,see Group3 table,4,9,1,"TEST=4/9+EA, NOT/NEG=3/16+EA, MUL=70-77/86-96+EA, IMUL=80-98/107-118+EA, DIV=80-90/86-96+EA, IDIV=101-112/107-118+EA; maxima chosen"
+0xF7,opcode,GRP3b_Ev,GRP3,"Ev,imm16",GRP3b_Ev,?,0,Group 3: TEST/NOT/NEG/MUL/IMUL/DIV/IDIV Ev,F7 /reg mod-reg-r/m + imm,see Group3 table,4,9,1,"TEST=4/9+EA, NOT/NEG=3/16+EA, MUL=118-133/150-168+EA, IMUL=128-154/134-160+EA, DIV=144-162/150-168+EA, IDIV=165-184/171-190+EA; maxima chosen"
+0xF8,opcode,CLC,CLC,,CLC,C,0,Clear carry flag,one byte flag op,2,2,0,0,
+0xF9,opcode,STC,STC,,STC,C,0,Set carry flag,one byte flag op,2,2,0,0,
+0xFA,opcode,CLI,CLI,,CLI,I,0,Clear interrupt flag,one byte flag op,2,2,0,0,
+0xFB,opcode,STI,STI,,STI,I,0,Set interrupt flag,one byte flag op,2,2,0,0,
+0xFC,opcode,CLD,CLD,,CLD,D,0,Clear direction flag,one byte flag op,2,2,0,0,
+0xFD,opcode,STD,STD,,STD,D,0,Set direction flag,one byte flag op,2,2,0,0,
+0xFE,opcode,GRP4_Eb,GRP4,Eb,GRP4_Eb,?,0,Group 4: INC/DEC Eb,FE /reg mod-reg-r/m,INC reg8=2 / DEC reg8=3; mem=15+EA,2,15,1,"PDF: INC reg8=2, DEC reg8=3, INC/DEC mem8=15+EA"
+0xFF,opcode,GRP5_Ev,GRP5,Ev,GRP5_Ev,?,0,Group 5: INC/DEC/CALL/JMP/PUSH Ev,FF /reg mod-reg-r/m,see Group5 table,3,15,1,"INC/DEC=3/15+EA, CALL reg=16/mem=21+EA, CALL far mem=37+EA, JMP reg=11/mem=18+EA, JMP far mem=24+EA, PUSH reg=11/mem=16+EA"

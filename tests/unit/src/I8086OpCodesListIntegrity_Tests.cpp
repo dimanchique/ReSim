@@ -1,24 +1,24 @@
 #include <gtest/gtest.h>
 
-#include <array>
-#include <iomanip>
 #include <set>
 #include <string>
 
 #include "I8086_OpCodes_Main.h"
+#include "I8086_OpMetadata_Main.h"
 
-// The generated file is a list of entries; with ADD_CALL(x) #x it becomes a
-// list of readable handler names, mirroring the MOS6502 integrity test style.
-#define ADD_CALL(x) #x
-static const std::array<const char *, 256> I8086OpNames = {
-#include "I8086_OpCodesList_Main.h"
-};
-#undef ADD_CALL
-
+// The generated metadata table is the stable, symbol-free view of the opcode
+// map. It is used here instead of including the dispatch table, which would
+// require every operation handler to be declared.
 namespace {
+
+const I8086_OpMetadata &Slot(const size_t opcode) {
+    return I8086_OpMetadata_Main[opcode];
+}
+
 bool IsInvalidOp(const char *name) {
     return name == nullptr || std::string(name) == "INVALID_OP";
 }
+
 }  // namespace
 
 // These static assertions catch a declared enum value being moved or removed
@@ -36,78 +36,75 @@ static_assert(I8086_OpCodes_Main::REPNZ == 0xF2, "0xF2 must be REPNZ");
 static_assert(I8086_OpCodes_Main::REPZ == 0xF3, "0xF3 must be REPZ");
 
 TEST(I8086OpCodesListIntegrityUnit, GeneratedTableHasExactly256PopulatedSlots) {
-    // The array is explicitly sized at 256, so an over-long generated table
-    // fails to compile; the loop catches a table that got shorter.
-    for (size_t i = 0; i < I8086OpNames.size(); ++i) {
-        ASSERT_NE(I8086OpNames[i], nullptr) << "opcode 0x" << std::hex << i;
-        EXPECT_GT(std::string(I8086OpNames[i]).size(), 0u) << "opcode 0x" << std::hex << i;
+    for (size_t i = 0; i < 256; ++i) {
+        ASSERT_NE(Slot(i).name, nullptr) << "opcode 0x" << std::hex << i;
+        EXPECT_GT(std::string(Slot(i).name).size(), 0u) << "opcode 0x" << std::hex << i;
     }
 }
 
-TEST(I8086OpCodesListIntegrityUnit, Group1ImmediateOpcodesAreRealHandlers) {
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::GRP1_Eb_Ib], "GRP1_Eb_Ib");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::GRP1_Ev_Iv], "GRP1_Ev_Iv");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::GRP1_Ev_Ib], "GRP1_Ev_Ib");
+TEST(I8086OpCodesListIntegrityUnit, Group1ImmediateOpcodesAreMapped) {
+    EXPECT_STREQ(Slot(0x80).name, "GRP1_Eb_Ib");
+    EXPECT_STREQ(Slot(0x81).name, "GRP1_Ev_Iv");
+    EXPECT_STREQ(Slot(0x83).name, "GRP1_Ev_Ib");
 
-    // Regression: a commented-out "GRP1_Eb_Ib = 0x82" line used to overwrite
-    // 0x80 and leave 0x83 empty. 0x82 is an undocumented alias and stays
-    // unmapped.
-    EXPECT_STREQ(I8086OpNames[0x82], "INVALID_OP");
+    // 0x82 is an 8086 alias of the 0x80 group-1 byte form.
+    EXPECT_STREQ(Slot(0x82).name, "GRP1_Eb_Ib_82");
+    EXPECT_TRUE(Slot(0x82).undocumented);
 }
 
 TEST(I8086OpCodesListIntegrityUnit, TwoByteImmediateAndReturnOpcodesAreMapped) {
-    // Group immediates plus the RET/RETF imm16 forms and INT ib.
-    EXPECT_FALSE(IsInvalidOp(I8086OpNames[0x80]));
-    EXPECT_FALSE(IsInvalidOp(I8086OpNames[0x81]));
-    EXPECT_FALSE(IsInvalidOp(I8086OpNames[0x83]));
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::RET_Iw], "RET_Iw");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::RETF_Iw], "RETF_Iw");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::INT_Ib], "INT_Ib");
+    EXPECT_FALSE(IsInvalidOp(Slot(0x80).name));
+    EXPECT_FALSE(IsInvalidOp(Slot(0x81).name));
+    EXPECT_FALSE(IsInvalidOp(Slot(0x83).name));
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::RET_Iw).name, "RET_Iw");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::RETF_Iw).name, "RETF_Iw");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::INT_Ib).name, "INT_Ib");
 }
 
 TEST(I8086OpCodesListIntegrityUnit, ReturnAndInterruptOpcodesAreMapped) {
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::RET], "RET");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::RETF], "RETF");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::INT_3], "INT_3");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::INTO], "INTO");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::IRET], "IRET");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::RET).name, "RET");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::RETF).name, "RETF");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::INT_3).name, "INT_3");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::INTO).name, "INTO");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::IRET).name, "IRET");
 }
 
 TEST(I8086OpCodesListIntegrityUnit, NoLegalNameWasOverwrittenOrDuplicated) {
     std::set<std::string> legal;
-    for (const char *name : I8086OpNames) {
+    for (size_t i = 0; i < 256; ++i) {
+        const char *name = Slot(i).name;
         if (IsInvalidOp(name))
             continue;
         EXPECT_EQ(legal.insert(name).second, true)
-            << "duplicate opcode handler name " << name;
+            << "duplicate opcode name " << name;
     }
     EXPECT_EQ(legal.count("GRP1_Eb_Ib"), 1u);
     EXPECT_EQ(legal.count("GRP1_Ev_Ib"), 1u);
 }
 
 TEST(I8086OpCodesListIntegrityUnit, PrimitiveStringOpcodesAreMapped) {
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::CMPSB], "CMPSB");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::CMPSW], "CMPSW");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::STOSB], "STOSB");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::STOSW], "STOSW");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::LODSB], "LODSB");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::LODSW], "LODSW");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::SCASB], "SCASB");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::SCASW], "SCASW");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::CMPSB).name, "CMPSB");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::CMPSW).name, "CMPSW");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::STOSB).name, "STOSB");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::STOSW).name, "STOSW");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::LODSB).name, "LODSB");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::LODSW).name, "LODSW");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::SCASB).name, "SCASB");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::SCASW).name, "SCASW");
 }
 
 TEST(I8086OpCodesListIntegrityUnit, PortAndPrefixOpcodesAreMapped) {
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::IN_AL_Ib], "IN_AL_Ib");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::IN_AX_Ib], "IN_AX_Ib");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::IN_AL_DX], "IN_AL_DX");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::IN_AX_DX], "IN_AX_DX");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::OUT_Ib_AL], "OUT_Ib_AL");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::OUT_Ib_AX], "OUT_Ib_AX");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::OUT_DX_AL], "OUT_DX_AL");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::OUT_DX_AX], "OUT_DX_AX");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::LOCK], "LOCK");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::REPNZ], "REPNZ");
-    EXPECT_STREQ(I8086OpNames[I8086_OpCodes_Main::REPZ], "REPZ");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::IN_AL_Ib).name, "IN_AL_Ib");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::IN_AX_Ib).name, "IN_AX_Ib");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::IN_AL_DX).name, "IN_AL_DX");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::IN_AX_DX).name, "IN_AX_DX");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::OUT_Ib_AL).name, "OUT_Ib_AL");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::OUT_Ib_AX).name, "OUT_Ib_AX");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::OUT_DX_AL).name, "OUT_DX_AL");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::OUT_DX_AX).name, "OUT_DX_AX");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::LOCK).name, "LOCK");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::REPNZ).name, "REPNZ");
+    EXPECT_STREQ(Slot(I8086_OpCodes_Main::REPZ).name, "REPZ");
 }
 
 TEST(I8086OpCodesListIntegrityUnit, EscapeOpcodesAreMapped) {
@@ -116,5 +113,5 @@ TEST(I8086OpCodesListIntegrityUnit, EscapeOpcodesAreMapped) {
         "ESC_DC", "ESC_DD", "ESC_DE", "ESC_DF",
     };
     for (size_t i = 0; i < 8; ++i)
-        EXPECT_STREQ(I8086OpNames[0xD8 + i], expected[i]);
+        EXPECT_STREQ(Slot(0xD8 + i).name, expected[i]);
 }

@@ -1,5 +1,3 @@
-#include <iterator>
-
 #include "I8086.h"
 #include "I8086_Condition.h"
 #include "I8086_Cycles.h"
@@ -34,22 +32,9 @@
 #include "Operations/STRING_Ops.h"
 #include "Operations/PORT_Ops.h"
 #include "Operations/ESC_Ops.h"
+#include "I8086_OpCodesList_Main.h"
 
 namespace {
-
-void I8086_INVALID_OP(BYTE, I8086 &) {}
-
-using OpSignature = void (*)(BYTE, I8086 &);
-
-constexpr OpSignature Ops[] = {
-#ifndef ADD_CALL
-#define ADD_CALL(call) I8086_##call
-#include "I8086_OpCodesList_Main.h"
-#undef ADD_CALL
-#endif
-};
-
-static_assert(std::size(Ops) == 256, "opcode table must cover the whole 8-bit space");
 
 StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
     if (opcode == I8086_STOP_OPCODE) {
@@ -58,8 +43,8 @@ StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
         return StepResult::Stopped;
     }
 
-    const OpSignature instruction = Ops[opcode];
-    if (instruction == I8086_INVALID_OP) {
+    const I8086_OpSignature instruction = I8086_OpCodesList_Main[opcode];
+    if (instruction == nullptr) {
         // Invalid opcodes stop the run loop as well, but are reported
         // separately so a host can log/diagnose them.
         cpu.Stop();

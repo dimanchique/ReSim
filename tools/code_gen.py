@@ -20,6 +20,11 @@ if cpu_name == "I8080":
     print("Use: python3 tools/gen_i8080.py [--check]")
     sys.exit(0)
 
+if cpu_name == "I8086":
+    print("I8086 is generated from tools/opcodes/i8086.csv.")
+    print("Use: python3 tools/gen_i8086.py [--check]")
+    sys.exit(0)
+
 print()
 print(f"[ReSim instructions table generator. Target CPU: {cpu_name}]")
 
