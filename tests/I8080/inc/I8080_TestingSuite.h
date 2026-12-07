@@ -27,7 +27,7 @@ public:
         mem.Reset();
         cpu.Reset();
         bus.Attach(&mem, 0x0000, 0xFFFF);
-        cpu.SetMemoryBus(&bus);
+        cpu.SetBusInstance(&bus);
     }
 
     void TearDown() override {

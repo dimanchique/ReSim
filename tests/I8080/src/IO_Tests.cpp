@@ -32,7 +32,7 @@ TEST_F(I8080_IOFixture, IN_CanReadValue) {
     io_device.device_value = device_value;
 
     Bus<WORD> data_bus;
-    cpu.SetIoBus(&data_bus);
+    cpu.SetDataBusInstance(&data_bus);
     data_bus.Attach(&io_device, device_address, device_address);
 
     cyclesExpected = 10;  // IN takes 10 T-states on the 8080
@@ -58,7 +58,7 @@ TEST_F(I8080_IOFixture, OUT_CanWriteValue) {
     io_device.device_value = device_value;
 
     Bus<WORD> data_bus;
-    cpu.SetIoBus(&data_bus);
+    cpu.SetDataBusInstance(&data_bus);
     data_bus.Attach(&io_device, device_address, device_address);
 
     cyclesExpected = 10;  // OUT takes 10 T-states on the 8080
@@ -73,7 +73,7 @@ TEST_F(I8080_IOFixture, OUT_CanWriteValue) {
 
 TEST_F(I8080_IOFixture, IN_WithoutDataBus_ReturnsFF) {
     // A missing I/O bus must behave like an open bus, not dereference nullptr.
-    cpu.SetIoBus(nullptr);
+    cpu.SetDataBusInstance(nullptr);
     cpu.A = 0x00;
 
     mem[0x0000] = IN;
@@ -89,7 +89,7 @@ TEST_F(I8080_IOFixture, IN_WithoutDataBus_ReturnsFF) {
 
 TEST_F(I8080_IOFixture, OUT_WithoutDataBus_IsNoOp) {
     // A missing I/O bus must not crash and must not change the accumulator.
-    cpu.SetIoBus(nullptr);
+    cpu.SetDataBusInstance(nullptr);
     cpu.A = 0xDA;
 
     mem[0x0000] = OUT;

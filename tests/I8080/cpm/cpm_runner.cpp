@@ -339,7 +339,7 @@ int Run(const char *path, const std::uint64_t maxSteps, const bool printStats,
     memory[kBdosAddress] = 0xC9;  // RET
 
     I8080 cpu;
-    cpu.SetMemoryBus(&bus);
+    cpu.SetBusInstance(&bus);
     cpu.Reset();
     cpu.PC = kLoadAddress;
 

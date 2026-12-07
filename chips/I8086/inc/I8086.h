@@ -235,7 +235,10 @@ public:
     // A port device is optional. With no device attached, IN yields 0xFF per
     // byte and OUT is a no-op. Word accesses are two consecutive byte ports,
     // low port first (little-endian), as on the 8086.
-    void SetPortDevice(IO_Device<WORD> *device) { portDevice = device; }
+    void SetDataBusInstance(IO_Device<WORD> *device) { portDevice = device; }
+
+    /** @brief I/O port device currently attached to the CPU, or nullptr. */
+    [[nodiscard]] IO_Device<WORD>* GetDataBusInstance() const { return portDevice; }
 
     FORCE_INLINE BYTE ReadPort(const WORD port) {
         return portDevice == nullptr ? 0xFF : portDevice->Read(port);

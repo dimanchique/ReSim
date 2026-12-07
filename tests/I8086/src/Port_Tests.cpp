@@ -6,7 +6,7 @@
 #include "memory.h"
 
 // Minimal 8086 I/O space: a mock device is attached directly to the CPU with
-// SetPortDevice(). Read/Write both remember the last port address touched so
+// SetDataBusInstance(). Read/Write both remember the last port address touched so
 // that word IN/OUT byte order can be verified.
 class MockPorts : public IO_Device<WORD> {
 public:
@@ -57,7 +57,7 @@ protected:
         bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         prepare();
-        cpu.SetPortDevice(&ports);
+        cpu.SetDataBusInstance(&ports);
     }
 
     void load(std::initializer_list<BYTE> bytes, WORD offset = CODE_OFFSET) {
@@ -156,7 +156,7 @@ TEST_F(I8086_PortFixture, OUT_DX_AX_UsesDXAndDXPlusOne) {
 }
 
 TEST_F(I8086_PortFixture, NoDevice_IN_ReturnsFF_AND_OUT_DoesNothing) {
-    cpu.SetPortDevice(nullptr);
+    cpu.SetDataBusInstance(nullptr);
     cpu.AL = 0x33;
     load({0xE4, 0x10, 0xE6, 0x20, 0xF4});  // IN AL,0x10 ; OUT 0x20,AL ; HLT
 

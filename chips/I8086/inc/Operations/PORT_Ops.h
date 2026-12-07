@@ -2,7 +2,7 @@
 
 #include "I8086.h"
 
-// Port I/O. The optional IO_Device<WORD> is attached with SetPortDevice().
+// Port I/O. The optional IO_Device<WORD> is attached with SetDataBusInstance().
 // With no device, IN yields 0xFF per byte and OUT is a no-op. Word forms use
 // two consecutive byte ports, low port first. No flags are affected.
 

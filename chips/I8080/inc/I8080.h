@@ -30,30 +30,18 @@ public:
     DECLARE_PAIRED_REG(BYTE, WORD, D, E);   /**< Paired DE Register */
     DECLARE_PAIRED_REG(BYTE, WORD, H, L);   /**< Paired HL Register */
 
-    /**
-     * @brief Set the memory bus used for instruction fetch and data access.
-     * @note Prefer this over the inherited SetBusInstance().
-     */
-    void SetMemoryBus(Bus<WORD>* new_bus) { bus = new_bus; }
-
-    /** @brief Memory bus currently attached to the CPU. */
-    [[nodiscard]] Bus<WORD>* GetMemoryBus() const { return bus; }
+    // The memory bus is attached with the inherited SetBusInstance() and read
+    // back with GetBusInstance().
 
     /**
      * @brief Set the separate 8080 I/O bus used by IN/OUT.
      * @details The 8080 has a 256-byte I/O address space independent from
      * memory, so this is intentionally a separate bus.
      */
-    void SetIoBus(Bus<WORD>* new_bus) { ioBus = new_bus; }
+    void SetDataBusInstance(Bus<WORD>* new_bus) { ioBus = new_bus; }
 
     /** @brief I/O bus currently attached to the CPU. */
-    [[nodiscard]] Bus<WORD>* GetIoBus() const { return ioBus; }
-
-    /** @brief Attach both memory and I/O buses at once. */
-    void SetBuses(Bus<WORD>* newMemoryBus, Bus<WORD>* newIoBus) {
-        bus = newMemoryBus;
-        ioBus = newIoBus;
-    }
+    [[nodiscard]] Bus<WORD>* GetDataBusInstance() const { return ioBus; }
 
     void Reset() noexcept override;
 

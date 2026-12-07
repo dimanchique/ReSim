@@ -58,6 +58,9 @@ class Compute {
 
     void SetBusInstance(Bus<BusWidth>* new_bus) { bus = new_bus; }
 
+    /** @brief Memory bus currently attached to the CPU, or nullptr. */
+    [[nodiscard]] Bus<BusWidth>* GetBusInstance() const { return bus; }
+
 protected:
 
     /**

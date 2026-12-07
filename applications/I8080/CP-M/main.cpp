@@ -114,7 +114,8 @@ int main(int argc, char **argv) {
 
     Logger* logger = Logger::getLogger();
     cpu.LoadROM(ccpBinPath.c_str(), mem);
-    cpu.SetBuses(&bus, &dataBus);
+    cpu.SetBusInstance(&bus);
+    cpu.SetDataBusInstance(&dataBus);
 
     U32 cycles = 0;
     std::thread kb_thread(keyboard_thread, &kbd);
