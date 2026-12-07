@@ -51,6 +51,14 @@ struct OperandConstructor {
 };
 
 
+// Return the displacement as the CPU sees it: a disp8 is sign-extended to
+// 16 bits before it is added to the base/index registers.
+FORCE_INLINE WORD TestDisplacement(const OperandConstructor &operand) {
+    if (operand.memData.dispSize == 1)
+        return static_cast<WORD>(static_cast<SWORD>(static_cast<SBYTE>(operand.memData.dispValue)));
+    return operand.memData.dispValue;
+}
+
 // For testing purposes only
 // Construct MOD|REG|R/M byte
 struct ModRegByteConstructor {

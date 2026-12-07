@@ -32,3 +32,8 @@ void I8086_CLD(BYTE, I8086 &cpu) {
 void I8086_STD(BYTE, I8086 &cpu) {
     cpu.Status.D = 1;
 }
+
+// Undocumented 8086 SALC: AL = 0xFF when CF=1, otherwise 0x00. No flags change.
+void I8086_SALC(BYTE, I8086 &cpu) {
+    cpu.AL = cpu.Status.C ? 0xFF : 0x00;
+}

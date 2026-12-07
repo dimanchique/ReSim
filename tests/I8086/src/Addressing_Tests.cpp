@@ -143,10 +143,10 @@ TEST_F(I8086_AddressingFixture, IndirectFarPointerWrapsAtTopOfMemory) {
     cpu.PC = CODE_OFFSET;
     cpu.DS = 0xF000;
     cpu.BX = 0xFFFF;
-    mem[0xFFFFF] = 0x40;  // offset low
-    mem[0x00000] = 0x00;  // offset high
-    mem[0x00001] = 0x00;  // segment low
-    mem[0x00002] = 0x20;  // segment high
+    mem[0xFFFFF] = 0x40;  // offset low (offset 0xFFFF)
+    mem[0xF0000] = 0x00;  // offset high (offset wrapped to 0x0000)
+    mem[0xF0001] = 0x00;  // segment low (offset 0x0001)
+    mem[0xF0002] = 0x20;  // segment high (offset 0x0002)
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.PC, 0x0040);

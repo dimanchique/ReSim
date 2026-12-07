@@ -42,11 +42,8 @@ void I8086_MOV_Sw_Ew(BYTE, I8086 &cpu) {
     const InstructionData instructionData = cpu.GetInstructionDataNoFetch<WORD>(OperandSize::WORD,
                                                                                 InstructionDirection::Reg_MemReg,
                                                                                 modReg);
-    // 8E /1 (MOV CS, r/m16) is invalid on the 8086: CS cannot be written.
-    // Still consume the ModRM byte (and any displacement) above, then do nothing.
-    if (modReg.reg == 1)
-        return;
-
+    // 8E /1 (MOV CS, r/m16) is executable on the 8086, unlike later x86 CPUs.
+    // The new CS takes effect for the next instruction fetch.
     WORD *sRegPtr = cpu.GetSRegWordPtr(modReg.reg);
     *sRegPtr = instructionData.rightOp.get(cpu);
 }
@@ -64,11 +61,8 @@ void I8086_MOV_Ew_Sw(BYTE, I8086 &cpu) {
 
 template<typename T>
 void I8086_MOVSX(I8086 &cpu) {
-    const DWORD srcAddress = EFFECTIVE_ADDRESS(cpu.SI, *cpu.currentSegment);
-    const DWORD dstAddress = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);
-
-    const T data = cpu.Read<T>(srcAddress);
-    cpu.Write<T>(dstAddress, data);
+    const T data = cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment);
+    cpu.WriteSegmented<T>(cpu.DI, cpu.ES, data);
 
     const int8_t bias = sizeof(T) * (cpu.Status.D == 0 ? 1 : -1);
     cpu.SI += bias;

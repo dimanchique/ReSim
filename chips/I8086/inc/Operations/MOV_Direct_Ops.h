@@ -5,12 +5,11 @@
 template<typename T>
 FORCE_INLINE void I8086_MOV_Ax_0x(I8086 &cpu, T &targetRegister, InstructionDirection direction) {
     const WORD directAddress = cpu.Fetch<WORD>();
-    const DWORD effectiveAddress = EFFECTIVE_ADDRESS(directAddress, *cpu.currentSegment);
 
     if (direction == InstructionDirection::MemReg_Reg)
-        targetRegister = cpu.Read<T>(effectiveAddress);
+        targetRegister = cpu.ReadSegmented<T>(directAddress, *cpu.currentSegment);
     else
-        cpu.Write(effectiveAddress, targetRegister);
+        cpu.WriteSegmented<T>(directAddress, *cpu.currentSegment, targetRegister);
 }
 
 void I8086_MOV_AL_Ob(BYTE, I8086 &cpu) {

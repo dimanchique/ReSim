@@ -13,6 +13,7 @@
 - [x] OR_AL_Ib
 - [x] OR_AX_Iv
 - [x] PUSH_CS
+- [x] POP_CS
 - [x] ADC_Eb_Gb
 - [x] ADC_Ev_Gv
 - [x] ADC_Gb_Eb
@@ -191,6 +192,7 @@
 - [x] AAM
 - [x] AAD
 - [x] XLAT
+- [x] SALC
 - [x] LOOPNZ_Jb
 - [x] LOOPZ_Jb
 - [x] LOOP_Jb

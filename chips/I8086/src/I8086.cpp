@@ -20,6 +20,8 @@ void I8086::Reset() noexcept {
     escCount = 0;
     ClearInterruptRequests();
     interruptInhibit = false;
+    currentSegment = &DS;
+    segmentOverrideActive = false;
 
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
     cycles = 0;
@@ -120,6 +122,7 @@ StepResult I8086::Step() {
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
     // will change this for the following instruction only.
     currentSegment = &DS;
+    segmentOverrideActive = false;
     repeatPrefix = 0;
     modRMReady = false;
 
@@ -147,6 +150,23 @@ StepResult I8086::Step() {
         }
         else break;
     } while (true);
+
+    // 8086 opcode aliases. The CPU decodes 0x60-0x6F as the conditional jumps
+    // 0x70-0x7F, 0x82 as the 0x80 group-1 byte form, and C0/C1/C8/C9 as the
+    // near/far RETURN forms at C2/C3/CA/CB. Later x86 models use these
+    // encodings for other instructions (or trap), but the 8086 executes them.
+    if (opCode >= 0x60 && opCode <= 0x6F)
+        opCode = static_cast<BYTE>(opCode + 0x10);
+    else if (opCode == 0x82)
+        opCode = I8086_OpCodes_Main::GRP1_Eb_Ib;
+    else if (opCode == 0xC0)
+        opCode = I8086_OpCodes_Main::RET_Iw;
+    else if (opCode == 0xC1)
+        opCode = I8086_OpCodes_Main::RET;
+    else if (opCode == 0xC8)
+        opCode = I8086_OpCodes_Main::RETF_Iw;
+    else if (opCode == 0xC9)
+        opCode = I8086_OpCodes_Main::RETF;
 
     // Fetch the ModRM byte once. It is needed here to choose the documented
     // register/memory timing, and handlers consume the same cached byte via
@@ -229,8 +249,10 @@ void I8086::PerformSegmentOverriding(BYTE opCode) {
         case I8086_OpCodes_Main::DS: newSegment = &DS; break;
         default: break;
     }
-    if (newSegment)
+    if (newSegment) {
         currentSegment = newSegment;
+        segmentOverrideActive = true;
+    }
     // The 2-clock cost is charged by Step() along with the other prefixes.
 }
 

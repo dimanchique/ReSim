@@ -6,6 +6,7 @@
 #include "SUB_Ops.h"
 #include "XOR_Ops.h"
 #include "ROR_RCR_SAR_SHR_Ops.h"
+#include "SETMO_Ops.h"
 #include "ROL_RCL_SAL_SHL_Ops.h"
 #include "NOT_NEG_Ops.h"
 #include "INC_DEC_Ops.h"
@@ -134,7 +135,7 @@ FORCE_INLINE void I8086_GRP2_Ex_1(I8086 &cpu) {
             &RCR_ByOne<T>,          // 011 -> RCR
             &SAL_SHL_ByOne<T>,      // 100 -> SAL/SHL
             &SHR_ByOne<T>,          // 101 -> SHR
-            &GRP_InvalidCall<T>,    // 110 -> INVALID
+            &SETMO<T>,              // 110 -> SETMO (undocumented)
             &SAR_ByOne<T>           // 111 -> SAR
     };
 
@@ -161,7 +162,7 @@ FORCE_INLINE void I8086_GRP2_Ex_CL(I8086 &cpu) {
             &RCR_ByCL<T>,           // 011 -> RCR
             &SAL_SHL_ByCL<T>,       // 100 -> SAL/SHL
             &SHR_ByCL<T>,           // 101 -> SHR
-            &GRP_InvalidCall<T>,    // 110 -> INVALID
+            &SETMO_ByCL<T>,         // 110 -> SETMO (undocumented, CL count)
             &SAR_ByCL<T>            // 111 -> SAR
     };
 
@@ -248,17 +249,23 @@ inline void GRP_IMUL(I8086 &cpu, const ModRegByte &modReg) {
     GRP_ClearArithmeticFlags<T>(cpu);
 
     if constexpr (std::is_same_v<T, BYTE>) {
-        const int64_t product = GRP_SignedByte(cpu.AL) * GRP_SignedByte(operand);
+        int64_t product = GRP_SignedByte(cpu.AL) * GRP_SignedByte(operand);
+        // A REP/REPNE prefix before IMUL negates the product on the 8086.
+        if (cpu.repeatPrefix != 0)
+            product = -product;
         const WORD bits = static_cast<WORD>(static_cast<U32>(product) & 0xFFFFu);
         cpu.AX = bits;
-        const BYTE expectedHigh = (product < 0) ? 0xFFu : 0x00u;
+        const BYTE expectedHigh = (cpu.AL & 0x80u) ? 0xFFu : 0x00u;
         GRP_SetMultiplyOverflow(cpu, cpu.AH != expectedHigh);
     } else {
-        const int64_t product = GRP_SignedWord(cpu.AX) * GRP_SignedWord(operand);
+        int64_t product = GRP_SignedWord(cpu.AX) * GRP_SignedWord(operand);
+        // A REP/REPNE prefix before IMUL negates the product on the 8086.
+        if (cpu.repeatPrefix != 0)
+            product = -product;
         const U32 bits = static_cast<U32>(product);
         cpu.AX = static_cast<WORD>(bits & 0xFFFFu);
         cpu.DX = static_cast<WORD>((bits >> 16) & 0xFFFFu);
-        const WORD expectedHigh = (product < 0) ? 0xFFFFu : 0x0000u;
+        const WORD expectedHigh = (cpu.AX & 0x8000u) ? 0xFFFFu : 0x0000u;
         GRP_SetMultiplyOverflow(cpu, cpu.DX != expectedHigh);
     }
 }
@@ -317,8 +324,12 @@ inline void GRP_IDIV(I8086 &cpu, const ModRegByte &modReg) {
             return;
         }
         const int64_t dividend = GRP_SignedWord(cpu.AX);
-        const int64_t quotient = dividend / divisor;  // truncated toward zero
-        if (quotient < -128 || quotient > 127) {
+        int64_t quotient = dividend / divisor;  // truncated toward zero
+        // A REP/REPNE prefix before IDIV negates the quotient (the remainder
+        // keeps the dividend's sign). This is an 8086 microcode quirk.
+        if (cpu.repeatPrefix != 0)
+            quotient = -quotient;
+        if (quotient <= -128 || quotient > 127) {
             I8086_Interrupt(cpu, 0);
             return;
         }
@@ -331,8 +342,11 @@ inline void GRP_IDIV(I8086 &cpu, const ModRegByte &modReg) {
             return;
         }
         const int64_t dividend = GRP_SignedWordPair(cpu.DX, cpu.AX);
-        const int64_t quotient = dividend / divisor;
-        if (quotient < -32768 || quotient > 32767) {
+        int64_t quotient = dividend / divisor;
+        // A REP/REPNE prefix before IDIV negates the quotient on the 8086.
+        if (cpu.repeatPrefix != 0)
+            quotient = -quotient;
+        if (quotient <= -32768 || quotient > 32767) {
             I8086_Interrupt(cpu, 0);
             return;
         }
@@ -348,7 +362,7 @@ FORCE_INLINE void I8086_GRP3x_Ex(I8086 &cpu) {
 
     static constexpr GRP_CallbackSignature<T> callMap[] = {
             &I8086_TEST_Ex_Ix<T>,   // 000 -> TEST
-            &GRP_InvalidCall<T>,    // 001 -> INVALID
+            &I8086_TEST_Ex_Ix<T>,   // 001 -> TEST (8086 alias of /0)
             &I8086_NOT<T>,          // 010 -> NOT
             &I8086_NEG<T>,          // 011 -> NEG
             &GRP_MUL<T>,            // 100 -> MUL
@@ -402,7 +416,7 @@ FORCE_INLINE void I8086_GRP5_Ev(I8086 &cpu) {
             &JMP_GRP5,                  // 100 -> JMP
             &JMP_GRP5_MP,               // 101 -> JMP Mp
             &PUSH_Ev,                   // 110 -> PUSH
-            &GRP_InvalidCall<WORD>,     // 111 -> INVALID
+            &PUSH_Ev,                   // 111 -> PUSH (8086 alias of /6)
     };
 
     callMap[modReg.reg](cpu, modReg);

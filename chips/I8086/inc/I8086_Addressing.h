@@ -42,12 +42,24 @@ enum class OperandType {
     Reg, Mem
 };
 
+// A memory operand resolved to its 16-bit offset and segment. The physical
+// address cannot be stored on its own because 8086 word accesses wrap at the
+// 16-bit offset boundary (offset 0xFFFF -> 0x0000), not at the 20-bit physical
+// boundary. Keeping offset and segment lets every byte be resolved correctly.
+// Keep this aggregate trivial: it is stored in a union inside OperandInfo,
+// and GCC 11 deletes that union's default constructor when a variant member
+// has a non-trivial constructor. The fields are always assigned before use.
+struct I8086_MemoryAddress {
+    WORD offset;
+    WORD segment;
+};
+
 template<typename T>
 struct OperandInfo {
     OperandType type;
     union {
         void *reg = nullptr;
-        DWORD mem;
+        I8086_MemoryAddress mem;
     } operand;
 
     void set(I8086& cpu, T value) const {

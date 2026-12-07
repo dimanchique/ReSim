@@ -7,8 +7,11 @@ void PUSH_Ev(I8086 &cpu, const ModRegByte &modReg) {
                                                                                 InstructionDirection::MemReg_Reg,
                                                                                 modReg);
 
-    const WORD operand = instructionData.leftOp.get(cpu);
-    cpu.PushDataToStack(operand);
+    // PUSH SP pushes the decremented SP on the 8086, not the original value.
+    if (modReg.mod == 0b11 && modReg.rm == 0b100)
+        cpu.PushDataToStack(static_cast<WORD>(cpu.SP - 2));
+    else
+        cpu.PushDataToStack(instructionData.leftOp.get(cpu));
 }
 
 void I8086_POP_Ev(BYTE, I8086 &cpu) {
@@ -29,6 +32,13 @@ void I8086_POPF(BYTE, I8086 &cpu) {
 
 FORCE_INLINE void PUSH_Reg(I8086 &cpu, const BYTE regIdx) {
     assert(regIdx <= 7);
+    // The 8086 pushes the *decremented* SP for PUSH SP; later x86 CPUs push
+    // the original value. PushDataToStack() decrements SP by two, so pass the
+    // value SP will hold when the store happens.
+    if (regIdx == 4) {
+        cpu.PushDataToStack(static_cast<WORD>(cpu.SP - 2));
+        return;
+    }
     cpu.PushDataToStack(*cpu.GetRegWordPtr(regIdx));
 }
 
@@ -84,6 +94,12 @@ void I8086_POP_DS(BYTE OpCode, I8086 &cpu) {
 }
 
 void I8086_POP_SS(BYTE OpCode, I8086 &cpu) {
+    I8086_POP_SReg(OpCode, cpu);
+}
+
+// The 8086 is the only x86 with POP CS (0x0F); on later CPUs 0x0F is the
+// two-byte opcode escape.
+void I8086_POP_CS(BYTE OpCode, I8086 &cpu) {
     I8086_POP_SReg(OpCode, cpu);
 }
 

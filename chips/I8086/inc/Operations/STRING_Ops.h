@@ -32,10 +32,11 @@ FORCE_INLINE int StringStep(const I8086 &cpu) {
 template<typename T>
 FORCE_INLINE void I8086_CMPSX(I8086 &cpu) {
     // 8086 allows a segment override on the string source; destination is
-    // always ES. currentSegment is DS unless a prefix changed it.
-    const DWORD srcAddress = EFFECTIVE_ADDRESS(cpu.SI, *cpu.currentSegment);
-    const DWORD dstAddress = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);
-    PerformStringSubtract<T>(cpu, cpu.Read<T>(srcAddress), cpu.Read<T>(dstAddress));
+    // always ES. currentSegment is DS unless a prefix changed it. Both word
+    // accesses wrap at their 16-bit offset boundary (SI/DI 0xFFFF -> 0x0000).
+    PerformStringSubtract<T>(cpu,
+                             cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment),
+                             cpu.ReadSegmented<T>(cpu.DI, cpu.ES));
     const int step = StringStep<T>(cpu);
     cpu.SI += step;
     cpu.DI += step;
@@ -47,8 +48,7 @@ void I8086_CMPSW(BYTE, I8086 &cpu) { I8086_CMPSX<WORD>(cpu); }
 // ES:[DI] <- AL/AX, no flags
 template<typename T>
 FORCE_INLINE void I8086_STOSX(I8086 &cpu, const T value) {
-    const DWORD dstAddress = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);
-    cpu.Write<T>(dstAddress, value);
+    cpu.WriteSegmented<T>(cpu.DI, cpu.ES, value);
     cpu.DI += StringStep<T>(cpu);
 }
 
@@ -60,8 +60,7 @@ template<typename T>
 FORCE_INLINE void I8086_LODSX(I8086 &cpu, T &accumulator) {
     // 8086 allows a segment override on the string source; destination is
     // always ES. currentSegment is DS unless a prefix changed it.
-    const DWORD srcAddress = EFFECTIVE_ADDRESS(cpu.SI, *cpu.currentSegment);
-    accumulator = cpu.Read<T>(srcAddress);
+    accumulator = cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment);
     cpu.SI += StringStep<T>(cpu);
 }
 
@@ -71,8 +70,7 @@ void I8086_LODSW(BYTE, I8086 &cpu) { I8086_LODSX<WORD>(cpu, cpu.AX); }
 // AL/AX - ES:[DI], flags only
 template<typename T>
 FORCE_INLINE void I8086_SCASX(I8086 &cpu, const T accumulator) {
-    const DWORD dstAddress = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);
-    PerformStringSubtract<T>(cpu, accumulator, cpu.Read<T>(dstAddress));
+    PerformStringSubtract<T>(cpu, accumulator, cpu.ReadSegmented<T>(cpu.DI, cpu.ES));
     cpu.DI += StringStep<T>(cpu);
 }
 

@@ -100,7 +100,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Ev_Gv_BXSI_Addressed_WithDisp_AX) {
     cpu.DS = 0x2000;
 
     const WORD memValue = 0x12C;
-    const DWORD memAddress = cpu.BX + cpu.SI + modReg.leftOp.memData.dispValue + (cpu.DS << 4);
+    const DWORD memAddress = ((cpu.BX + cpu.SI + TestDisplacement(modReg.leftOp)) & 0xFFFF) + (cpu.DS << 4);
     const WORD refValue = cpu.AX;
 
     TestMemRegInstruction(memAddress, memValue, MOV_Ev_Gv, modReg);
@@ -147,7 +147,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_Direct_Addressed_DS) {
 
     cpu.BX = 0x8000;
     const WORD memValue = 0x12C;
-    const DWORD memAddress = cpu.BX + modReg.rightOp.memData.dispValue;
+    const DWORD memAddress = (cpu.BX + TestDisplacement(modReg.rightOp)) & 0xFFFF;
 
     TestMemRegInstruction(memAddress, memValue, MOV_Sw_Ew, modReg);
 
@@ -354,8 +354,8 @@ TEST_F(I8086_MOV_Fixture, MOV_BPSI_UsesSSByDefault) {
     EXPECT_NE(cpu.Read<WORD>(dsAddr), 0x1234);
 }
 
-// 8E C8 = MOV CS, AX is invalid on the 8086; CS must be left alone
-TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_CannotWriteCS) {
+// 8E C8 = MOV CS, AX is allowed on the 8086 (unlike later x86 CPUs)
+TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_CanWriteCS) {
     cpu.AX = 0xBEEF;
     cpu.CS = 0x1000;
 
@@ -366,5 +366,5 @@ TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_CannotWriteCS) {
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.CS, 0x1000);
+    EXPECT_EQ(cpu.CS, 0xBEEF);
 }

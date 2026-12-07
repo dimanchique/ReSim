@@ -8,9 +8,12 @@ inline void I8086_RET(BYTE, I8086 &cpu) {
     cpu.PC = cpu.PopDataFromStack();
 }
 
+// The immediate belongs to the instruction stream, so it must be fetched
+// before IP is replaced by the return address.
 inline void I8086_RET_Iw(BYTE, I8086 &cpu) {
+    const WORD extra = cpu.Fetch<WORD>();
     cpu.PC = cpu.PopDataFromStack();
-    cpu.SP += cpu.Fetch<WORD>();
+    cpu.SP += extra;
 }
 
 // Far RET: a far CALL pushes CS first and IP last, so RETF pops IP, then CS.
@@ -21,7 +24,8 @@ inline void I8086_RETF(BYTE, I8086 &cpu) {
 }
 
 inline void I8086_RETF_Iw(BYTE, I8086 &cpu) {
+    const WORD extra = cpu.Fetch<WORD>();
     cpu.PC = cpu.PopDataFromStack();
     cpu.CS = cpu.PopDataFromStack();
-    cpu.SP += cpu.Fetch<WORD>();
+    cpu.SP += extra;
 }

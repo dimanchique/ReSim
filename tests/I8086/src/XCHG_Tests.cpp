@@ -114,7 +114,7 @@ TEST_F(I8086_XCHG_Fixture, OR_Gv_Ev_BXSI_Addressed_WithDisp_AX) {
     cpu.SI = 0x1000;
     cpu.DS = 0x2000;
 
-    const DWORD memAddress = cpu.BX + cpu.SI + modReg.leftOp.memData.dispValue + (cpu.DS << 4);
+    const DWORD memAddress = ((cpu.BX + cpu.SI + TestDisplacement(modReg.leftOp)) & 0xFFFF) + (cpu.DS << 4);
     TestMemRegInstruction(memAddress, memValue, XCHG_Gv_Ev, modReg);
 
     WORD result = mem[memAddress];

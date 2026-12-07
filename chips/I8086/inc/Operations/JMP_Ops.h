@@ -40,11 +40,13 @@ void JMP_GRP5_MP(I8086 &cpu, const ModRegByte &modReg) {
     const InstructionData instructionData = cpu.GetInstructionDataNoFetch<WORD>(opSize,
                                                                                 InstructionDirection::MemReg_Imm,
                                                                                 modReg);
-    const DWORD effectiveAddress = instructionData.leftOp.operand.mem;
+    const I8086_MemoryAddress effectiveAddress = instructionData.leftOp.operand.mem;
 
-    // Far indirect jump: offset at [EA], new CS at [EA+2]
-    cpu.PC = cpu.Read<WORD>(effectiveAddress);
-    cpu.CS = cpu.Read<WORD>(effectiveAddress + 2);
+    // Far indirect jump: offset at [EA], new CS at [EA+2], each word fetched
+    // with 16-bit offset wrapping.
+    cpu.PC = cpu.ReadSegmented<WORD>(effectiveAddress.offset, effectiveAddress.segment);
+    cpu.CS = cpu.ReadSegmented<WORD>(static_cast<WORD>(effectiveAddress.offset + 2),
+                                     effectiveAddress.segment);
 }
 
 FORCE_INLINE void PerformJump(I8086 &cpu, const bool conditionFlag = true) {

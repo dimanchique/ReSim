@@ -210,6 +210,7 @@ enum I8086_OpCodes_Main : BYTE {
     PUSH_DI = 0x57,
     PUSH_ES = 0x06,
     PUSH_CS = 0x0E,
+    POP_CS = 0x0F,
     PUSH_SS = 0x16,
     PUSH_DS = 0x1E,
 
@@ -253,6 +254,9 @@ enum I8086_OpCodes_Main : BYTE {
     SBB_Gv_Ev = 0x1B,
     SBB_AL_Ib = 0x1C,
     SBB_AX_Iv = 0x1D,
+
+//  Set AL from carry (undocumented 8086 instruction)
+    SALC = 0xD6,
 
 //  Set flags...
     STC = 0xF9,             // ...carry flag

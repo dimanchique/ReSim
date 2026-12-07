@@ -1,6 +1,7 @@
 #pragma once
 
 #include "I8086.h"
+#include "INT_Ops.h"
 
 void I8086_AAA(BYTE, I8086 &cpu) {
     if ((cpu.AL & 0x0F) > 9 || cpu.Status.A) {
@@ -34,12 +35,21 @@ void I8086_AAS(BYTE, I8086 &cpu) {
 // aligned for the following instruction.
 void I8086_AAM(BYTE, I8086 &cpu) {
     const BYTE divisor = cpu.Fetch<BYTE>();
-    // A divisor of zero has no defined quotient; fall back to the canonical
-    // decimal value instead of dividing by zero in the host.
-    const BYTE decimalBase = divisor ? divisor : 0x0A;
+    // AAM 0 is a divide error on the 8086, exactly like a zero divisor for DIV.
+    if (divisor == 0) {
+        // The failed decimal division leaves the flags from a zero quotient
+        // (S=0, Z=1, P=1) and clears the arithmetic flags before #DE.
+        cpu.Status.C = 0;
+        cpu.Status.A = 0;
+        cpu.Status.O = 0;
+        cpu.Status.UpdateStatusByValue(static_cast<BYTE>(0),
+                                       I8086_Status_S | I8086_Status_Z | I8086_Status_P);
+        I8086_Interrupt(cpu, 0);
+        return;
+    }
 
-    cpu.AH = cpu.AL / decimalBase;
-    cpu.AL = cpu.AL % decimalBase;
+    cpu.AH = cpu.AL / divisor;
+    cpu.AL = cpu.AL % divisor;
 
     cpu.Status.UpdateStatusByValue(cpu.AL, I8086_Status_P | I8086_Status_Z | I8086_Status_S);
 }

@@ -91,6 +91,10 @@ public:
     }
 
     WORD *currentSegment = &DS;
+    // True only when a segment override prefix was seen for this instruction.
+    // BP-based operands default to SS otherwise; pointer comparison against
+    // &DS cannot distinguish an explicit DS override from no override.
+    bool segmentOverrideActive = false;
     void PerformSegmentOverriding(BYTE opCode);
 
     void Reset() noexcept override;
@@ -153,6 +157,40 @@ public:
         if (std::is_same_v<T, BYTE>)
             return;
         WriteByte(address + 1, (value >> 8) & 0xFF);
+    }
+
+    // ---- segment:offset accesses --------------------------------------------
+    // A word memory access increments the 16-bit offset, so offset 0xFFFF
+    // wraps to 0x0000 inside the segment. That is not the same as incrementing
+    // the 20-bit physical address (which would cross into the next segment).
+    FORCE_INLINE BYTE ReadByteSegmented(const WORD offset, const WORD segment) {
+        return bus->Read(I8086_PhysicalAddress(offset, segment));
+    }
+
+    FORCE_INLINE void WriteByteSegmented(const WORD offset, const WORD segment, const BYTE value) {
+        bus->Write(I8086_PhysicalAddress(offset, segment), value);
+    }
+
+    template<typename T>
+    FORCE_INLINE T ReadSegmented(const WORD offset, const WORD segment) {
+        static_assert(std::is_same_v<T, BYTE> || std::is_same_v<T, WORD>,
+                      "I8086 segmented accesses are byte or word only");
+        T value = 0;
+        for (std::size_t index = 0; index < sizeof(T); ++index) {
+            const BYTE byte = ReadByteSegmented(static_cast<WORD>(offset + index), segment);
+            value |= static_cast<T>(byte) << (8 * index);
+        }
+        return value;
+    }
+
+    template<typename T>
+    FORCE_INLINE void WriteSegmented(const WORD offset, const WORD segment, const T value) {
+        static_assert(std::is_same_v<T, BYTE> || std::is_same_v<T, WORD>,
+                      "I8086 segmented accesses are byte or word only");
+        for (std::size_t index = 0; index < sizeof(T); ++index) {
+            WriteByteSegmented(static_cast<WORD>(offset + index), segment,
+                               static_cast<BYTE>((value >> (8 * index)) & 0xFF));
+        }
     }
 
     FORCE_INLINE void PushDataToStack(const WORD data) {
@@ -326,7 +364,7 @@ public:
         return GetInstructionDataNoFetch<T>(operandSize, direction, modReg);
     }
 
-    DWORD GetModRegAddress(const ModRegByte &modReg) {
+    I8086_MemoryAddress GetModRegAddress(const ModRegByte &modReg) {
         switch (modReg.rm) {
             case 0b000:
                 return GetBasedIndexedAddress(&BX, &SI, modReg.mod);
@@ -348,13 +386,14 @@ public:
                 return GetBasedAddress(BX, modReg.mod);
         }
         assert(false && "unreachable ModRM addressing mode");
-        return 0;
+        return {};
     }
 
     // Getters/Setters for instruction data operands
     template<typename T>
     static void AddressSet(I8086 &cpu, const void *address, T value) {
-        cpu.Write(*(DWORD *) address, value);
+        const auto *memory = static_cast<const I8086_MemoryAddress *>(address);
+        cpu.WriteSegmented<T>(memory->offset, memory->segment, value);
     }
 
     template<typename T>
@@ -364,7 +403,8 @@ public:
 
     template<typename T>
     static T AddressGet(I8086 &cpu, const void *address) {
-        return cpu.Read<T>(*(DWORD *) address);
+        const auto *memory = static_cast<const I8086_MemoryAddress *>(address);
+        return cpu.ReadSegmented<T>(memory->offset, memory->segment);
     }
 
     template<typename T>
@@ -372,46 +412,41 @@ public:
         return *(T*)srcReg;
     }
 
-    // BP-based effective addresses default to SS. An explicit segment override prefix
-    // takes precedence (without a prefix currentSegment keeps pointing at DS).
+    // BP-based effective addresses default to SS unless an explicit segment
+    // override prefix was present for this instruction.
     FORCE_INLINE const WORD *GetDefaultSegment(const WORD *baseRegister) const {
-        if (baseRegister == &BP && currentSegment == &DS)
+        if (!segmentOverrideActive && baseRegister == &BP)
             return &SS;
         return currentSegment;
     }
 
-    // Segment used by the memory operand described by a ModRM byte
-    FORCE_INLINE const WORD *GetModRegSegment(const ModRegByte &modReg) const {
-        switch (modReg.rm) {
-            case 0b010: // [BP+SI]
-            case 0b011: // [BP+DI]
-                return GetDefaultSegment(&BP);
-            case 0b110: // [BP+disp] unless mod == 0 (direct address)
-                return modReg.mod != 0 ? GetDefaultSegment(&BP) : currentSegment;
-            default:
-                return currentSegment;
-        }
+    // Fetch a ModRM displacement. Mod=01 carries a signed 8-bit value which
+    // must be sign-extended before it is added to the 16-bit base/index.
+    FORCE_INLINE WORD FetchDisplacement(const BYTE dispSize) {
+        if (dispSize == 1)
+            return static_cast<WORD>(static_cast<SWORD>(static_cast<SBYTE>(Fetch<BYTE>())));
+        if (dispSize == 2)
+            return Fetch<WORD>();
+        return 0;
     }
 
     // Addressing modes
     // Direct addressing mode
     // Effective address is taken directly from the displacement field of the instruction
     // Takes 6 cycles
-    FORCE_INLINE DWORD GetDirectAddress() {
+    FORCE_INLINE I8086_MemoryAddress GetDirectAddress() {
         const WORD offset = Fetch<WORD>();
         // Intel 8086 Family User's Manual, Table 2-20: displacement only = 6.
         AddCycles(I8086Cycles::EA_Direct);
-        return EFFECTIVE_ADDRESS(offset, *currentSegment);
+        return {offset, *currentSegment};
     }
 
     // Base addressing mode
     // The effective address is the sum of a displacement value and the content of base registers BX or BP
     // Takes 5 cycles
     // Additional 4 cycles if displacement presented
-    FORCE_INLINE DWORD GetBasedAddress(const WORD &baseRegister, const BYTE dispSize = 0) {
-        WORD disp = 0;
-        if (dispSize != 0)
-            disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
+    FORCE_INLINE I8086_MemoryAddress GetBasedAddress(const WORD &baseRegister, const BYTE dispSize = 0) {
+        const WORD disp = FetchDisplacement(dispSize);
         // Table 2-20: base/index only = 5, base/index + displacement = 9.
         AddCycles(dispSize != 0 ? I8086Cycles::EA_BaseOrIndexDisp
                                 : I8086Cycles::EA_BaseOrIndex);
@@ -420,21 +455,19 @@ public:
         // unless a segment override prefix is present
         // See "The 8086 Family Users Manual", p.93 BaseAddressing section
         const WORD *realSegment = GetDefaultSegment(&baseRegister);
-        return EFFECTIVE_ADDRESS((baseRegister + disp), *realSegment);
+        return {static_cast<WORD>(baseRegister + disp), *realSegment};
     }
 
     // Indexed addressing mode
     // The effective address is the sum of a displacement value and the content of index registers SI or DI
     // Takes 5 cycles
     // Additional 4 cycles if displacement presented
-    FORCE_INLINE DWORD GetIndexedAddress(const WORD &indexRegister, const BYTE dispSize = 0) {
-        WORD disp = 0;
-        if (dispSize != 0)
-            disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
+    FORCE_INLINE I8086_MemoryAddress GetIndexedAddress(const WORD &indexRegister, const BYTE dispSize = 0) {
+        const WORD disp = FetchDisplacement(dispSize);
         // Table 2-20: base/index only = 5, base/index + displacement = 9.
         AddCycles(dispSize != 0 ? I8086Cycles::EA_BaseOrIndexDisp
                                 : I8086Cycles::EA_BaseOrIndex);
-        return EFFECTIVE_ADDRESS((indexRegister + disp), *currentSegment);
+        return {static_cast<WORD>(indexRegister + disp), *currentSegment};
     }
 
     // Based Indexed addressing mode
@@ -442,10 +475,8 @@ public:
     // Takes 7 cycles for BP+DI / BX+SI
     // Takes 8 cycles for BP+SI / BX+DI
     // Additional 4 cycles if displacement presented
-    FORCE_INLINE DWORD GetBasedIndexedAddress(const WORD *baseRegister, const WORD *indexRegister, const BYTE dispSize = 0) {
-        WORD disp = 0;
-        if (dispSize != 0)
-            disp += dispSize == 2 ? Fetch<WORD>() : Fetch<BYTE>();
+    FORCE_INLINE I8086_MemoryAddress GetBasedIndexedAddress(const WORD *baseRegister, const WORD *indexRegister, const BYTE dispSize = 0) {
+        const WORD disp = FetchDisplacement(dispSize);
         // Table 2-20: BP+DI / BX+SI = 7, BP+SI / BX+DI = 8, +disp = 11 / 12.
         const bool slowPair = (baseRegister == &BP && indexRegister == &SI) ||
                               (baseRegister == &BX && indexRegister == &DI);
@@ -454,7 +485,8 @@ public:
         if (dispSize != 0)
             ea += I8086Cycles::EA_DisplacementExtra;
         AddCycles(ea);
-        return EFFECTIVE_ADDRESS((*baseRegister + *indexRegister + disp), *GetDefaultSegment(baseRegister));
+        const WORD offset = static_cast<WORD>(*baseRegister + *indexRegister + disp);
+        return {offset, *GetDefaultSegment(baseRegister)};
     }
 
     // REG | R/M should be passed

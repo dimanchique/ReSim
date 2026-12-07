@@ -7,6 +7,9 @@ void I8086_LAHF(BYTE, I8086 &cpu) {
 }
 
 void I8086_SAHF(BYTE, I8086 &cpu) {
-    cpu.Status.Value &= 0xFF00; // cut LSB part
-    cpu.Status.Value |= cpu.AH;
+    // SAHF only loads SF/ZF/AF/PF/CF from AH. Bits 3 and 5 are not flags on
+    // the 8086 (they read 0); bit 1 is hardwired to 1. The upper byte is
+    // unaffected.
+    cpu.Status.Value = static_cast<WORD>((cpu.Status.Value & 0xFF00) |
+                                         (cpu.AH & 0xD5) | 0x0002);
 }
