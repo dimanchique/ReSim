@@ -12,9 +12,9 @@ public:
     I8086 cpu{};
     Bus<DWORD> bus{};
 
-    U32 cyclesPassed;
-    U32 cyclesExpected;
-    DWORD effectiveAddress;
+    U32 cyclesPassed = 0;
+    U32 cyclesExpected = 0;
+    DWORD effectiveAddress = 0;
 
     void SetUp() override {
         mem.Reset();

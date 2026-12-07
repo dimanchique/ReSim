@@ -20,18 +20,14 @@ public:
     I8080 cpu{};
     Bus<WORD> bus{};
 
-    U32 cyclesPassed;
-    U32 cyclesExpected;
+    U32 cyclesPassed = 0;
+    U32 cyclesExpected = 0;
 
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
         bus.Attach(&mem, 0x0000, 0xFFFF);
         cpu.SetBusInstance(&bus);
-    }
-
-    void TearDown() override {
-        std::printf("Cycles passed %d expected %d\n", cyclesPassed, cyclesExpected);
     }
 
     void CheckCyclesCount() const noexcept {
