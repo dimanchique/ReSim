@@ -48,13 +48,13 @@ T PerformROR(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
 
     const BYTE highOrderBitPosition = (sizeof(T) * 8) - 1;
     for (BYTE idx = 0; idx < count; ++idx) {
-        cpu.Status.C = value & 0x01;
+        cpu.Status.C(value & 0x01);
         value = static_cast<T>(value >> 1);
-        value = static_cast<T>(value | (cpu.Status.C << highOrderBitPosition));
+        value = static_cast<T>(value | (cpu.Status.C() << highOrderBitPosition));
     }
 
     if (count == 1)
-        cpu.Status.O = MsbR<T>(value) != NextMsbR<T>(value);
+        cpu.Status.O(MsbR<T>(value) != NextMsbR<T>(value));
 
     return value;
 }
@@ -67,14 +67,14 @@ T PerformRCR(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
 
     const BYTE highOrderBitPosition = (sizeof(T) * 8) - 1;
     for (BYTE idx = 0; idx < count; ++idx) {
-        const BYTE oldCarry = cpu.Status.C;
-        cpu.Status.C = value & 0x01;
+        const BYTE oldCarry = cpu.Status.C();
+        cpu.Status.C(value & 0x01);
         value = static_cast<T>(value >> 1);
         value = static_cast<T>(value | (oldCarry << highOrderBitPosition));
     }
 
     if (count == 1)
-        cpu.Status.O = MsbR<T>(value) != NextMsbR<T>(value);
+        cpu.Status.O(MsbR<T>(value) != NextMsbR<T>(value));
 
     return value;
 }
@@ -88,13 +88,13 @@ T PerformSAR(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
     const BYTE highOrderBitPosition = (sizeof(T) * 8) - 1;
     for (BYTE idx = 0; idx < count; ++idx) {
         const BYTE highOrderBit = MsbR<T>(value);
-        cpu.Status.C = value & 0x01;
+        cpu.Status.C(value & 0x01);
         value = static_cast<T>(value >> 1);
         value = static_cast<T>(value | (highOrderBit << highOrderBitPosition));
     }
 
     if (count == 1)
-        cpu.Status.O = 0;
+        cpu.Status.O(0);
 
     cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
     return value;
@@ -108,12 +108,12 @@ T PerformSHR(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
 
     const BYTE oldMsbR = MsbR<T>(value);
     for (BYTE idx = 0; idx < count; ++idx) {
-        cpu.Status.C = value & 0x01;
+        cpu.Status.C(value & 0x01);
         value = static_cast<T>(value >> 1);
     }
 
     if (count == 1)
-        cpu.Status.O = oldMsbR;
+        cpu.Status.O(oldMsbR);
 
     cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
     return value;

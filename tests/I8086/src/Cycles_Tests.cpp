@@ -32,7 +32,6 @@ protected:
         cpu.SS = 0x0000;
         cpu.ES = 0x0000;
         cpu.PC = CODE_OFFSET;
-        cpu.currentSegment = &cpu.DS;
         cpu.SP = 0x0300;                 // scratch stack inside the 1 MiB image
         mem.Write(0xFFFC, CODE_OFFSET & 0xFF);
         mem.Write(0xFFFD, CODE_OFFSET >> 8);
@@ -157,13 +156,13 @@ TEST_F(I8086_CyclesFixture, JMP_Near_IsFifteen) {
 }
 
 TEST_F(I8086_CyclesFixture, Jcc_Taken_IsSixteen) {
-    cpu.Status.Z = 1;
+    cpu.Status.Z(1);
     load({0x74, 0x00, 0xF4});   // JZ +0
     EXPECT_EQ(cpu.RunUnpaced(), 16u);
 }
 
 TEST_F(I8086_CyclesFixture, Jcc_NotTaken_IsFour) {
-    cpu.Status.Z = 0;
+    cpu.Status.Z(0);
     load({0x74, 0x00, 0xF4});   // JZ +0
     EXPECT_EQ(cpu.RunUnpaced(), 4u);
 }

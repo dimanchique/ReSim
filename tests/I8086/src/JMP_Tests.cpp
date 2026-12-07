@@ -11,54 +11,56 @@ protected:
         // Set appropriate flags based on opcode
         switch (opcode) {
             case JO_Jb:
-                cpu.Status.O = condition;
+                cpu.Status.O(condition);
                 break;
             case JNO_Jb:
-                cpu.Status.O = !condition;
+                cpu.Status.O(!condition);
                 break;
             case JB_Jb:
-                cpu.Status.C = condition;
+                cpu.Status.C(condition);
                 break;
             case JNB_Jb:
-                cpu.Status.C = !condition;
+                cpu.Status.C(!condition);
                 break;
             case JZ_Jb:
-                cpu.Status.Z = condition;
+                cpu.Status.Z(condition);
                 break;
             case JNZ_Jb:
-                cpu.Status.Z = !condition;
+                cpu.Status.Z(!condition);
                 break;
             case JBE_Jb:
-                cpu.Status.C = cpu.Status.Z = condition;
+                cpu.Status.Z(condition);
+                cpu.Status.C(condition);
                 break;
             case JA_Jb:
-                cpu.Status.C = cpu.Status.Z = !condition;
+                cpu.Status.Z(!condition);
+                cpu.Status.C(!condition);
                 break;
             case JS_Jb:
-                cpu.Status.S = condition;
+                cpu.Status.S(condition);
                 break;
             case JNS_Jb:
-                cpu.Status.S = !condition;
+                cpu.Status.S(!condition);
                 break;
             case JPE_Jb:
-                cpu.Status.P = condition;
+                cpu.Status.P(condition);
                 break;
             case JPO_Jb:
-                cpu.Status.P = !condition;
+                cpu.Status.P(!condition);
                 break;
             case JL_Jb:
-                if (condition) { cpu.Status.S = true; cpu.Status.O = false; }
+                if (condition) { cpu.Status.S(true); cpu.Status.O(false); }
                 break;
             case JGE_Jb:
                 if (condition) { /* S==O already from reset */ }
-                else { cpu.Status.O = true; cpu.Status.S = false; }
+                else { cpu.Status.O(true); cpu.Status.S(false); }
                 break;
             case JLE_Jb:
-                cpu.Status.Z = condition;
+                cpu.Status.Z(condition);
                 break;
             case JG_Jb:
-                cpu.Status.Z = !condition;
-                cpu.Status.S = cpu.Status.O;
+                cpu.Status.Z(!condition);
+                cpu.Status.S(cpu.Status.O());
                 break;
             default:
                 throw InvalidInstruction();
@@ -83,8 +85,8 @@ protected:
     void TestCombinedJump(BYTE opcode, bool carry, bool zero, bool taken) {
         const DWORD initialPC = cpu.PC;
         cpu.Status.Value = 0;
-        cpu.Status.C = carry;
-        cpu.Status.Z = zero;
+        cpu.Status.C(carry);
+        cpu.Status.Z(zero);
 
         mem[effectiveAddress++] = opcode;
         mem[effectiveAddress++] = 0x10;  // +16 displacement
@@ -150,7 +152,7 @@ TEST_F(I8086_JMP_Fixture, JG_NotTaken)   { TestJump(JG_Jb, false); }
 TEST_F(I8086_JMP_Fixture, JumpBackwards) {
     // given:
     const DWORD initialPC = cpu.PC;
-    cpu.Status.Z = true;
+    cpu.Status.Z(true);
     mem[effectiveAddress - 1] = I8086_STOP_OPCODE;
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFD; // -3 displacement
@@ -167,7 +169,7 @@ TEST_F(I8086_JMP_Fixture, JumpBackwards) {
 TEST_F(I8086_JMP_Fixture, JumpBackwardsNotTaken) {
     // given:
     const DWORD initialPC = cpu.PC;
-    cpu.Status.Z = false;
+    cpu.Status.Z(false);
     mem[effectiveAddress - 1] = I8086_STOP_OPCODE;
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFC; // -4 displacement

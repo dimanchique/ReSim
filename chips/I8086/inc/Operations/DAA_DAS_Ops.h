@@ -23,22 +23,22 @@ FORCE_INLINE bool I8086_DecimalHighCorrection(const BYTE oldAL, const bool oldAF
 
 void I8086_DAA(BYTE, I8086 &cpu) {
     const BYTE oldAL = cpu.AL;
-    const bool oldAF = cpu.Status.A;
-    const bool oldCF = cpu.Status.C;
+    const bool oldAF = cpu.Status.A();
+    const bool oldCF = cpu.Status.C();
 
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     if ((oldAL & 0x0F) > 9 || oldAF) {
         const BYTE adjusted = cpu.AL + 6;
-        cpu.Status.C = oldCF || (adjusted < cpu.AL);
+        cpu.Status.C(oldCF || (adjusted < cpu.AL));
         cpu.AL = adjusted;
-        cpu.Status.A = 1;
+        cpu.Status.A(1);
     } else {
-        cpu.Status.A = 0;
+        cpu.Status.A(0);
     }
 
     if (I8086_DecimalHighCorrection(oldAL, oldAF, oldCF)) {
         cpu.AL += 0x60;
-        cpu.Status.C = 1;
+        cpu.Status.C(1);
     }
 
     cpu.Status.UpdateStatusByValue(cpu.AL, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
@@ -46,22 +46,22 @@ void I8086_DAA(BYTE, I8086 &cpu) {
 
 void I8086_DAS(BYTE, I8086 &cpu) {
     const BYTE oldAL = cpu.AL;
-    const bool oldAF = cpu.Status.A;
-    const bool oldCF = cpu.Status.C;
+    const bool oldAF = cpu.Status.A();
+    const bool oldCF = cpu.Status.C();
 
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     if ((oldAL & 0x0F) > 9 || oldAF) {
         const BYTE adjusted = cpu.AL - 6;
-        cpu.Status.C = oldCF || (adjusted > cpu.AL);
+        cpu.Status.C(oldCF || (adjusted > cpu.AL));
         cpu.AL = adjusted;
-        cpu.Status.A = 1;
+        cpu.Status.A(1);
     } else {
-        cpu.Status.A = 0;
+        cpu.Status.A(0);
     }
 
     if (I8086_DecimalHighCorrection(oldAL, oldAF, oldCF)) {
         cpu.AL -= 0x60;
-        cpu.Status.C = 1;
+        cpu.Status.C(1);
     }
 
     cpu.Status.UpdateStatusByValue(cpu.AL, I8086_Status_S | I8086_Status_Z | I8086_Status_P);

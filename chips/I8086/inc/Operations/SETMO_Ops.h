@@ -15,9 +15,9 @@ inline void SETMO(I8086 &cpu, const ModRegByte &modReg) {
     const T allOnes = static_cast<T>(~static_cast<T>(0));
     data.leftOp.set(cpu, allOnes);
 
-    cpu.Status.C = 0;
-    cpu.Status.A = 0;
-    cpu.Status.O = 0;
+    cpu.Status.C(0);
+    cpu.Status.A(0);
+    cpu.Status.O(0);
     cpu.Status.UpdateStatusByValue(allOnes, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
 }
 

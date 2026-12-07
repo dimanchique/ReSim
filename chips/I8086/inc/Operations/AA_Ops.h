@@ -4,27 +4,27 @@
 #include "INT_Ops.h"
 
 void I8086_AAA(BYTE, I8086 &cpu) {
-    if ((cpu.AL & 0x0F) > 9 || cpu.Status.A) {
+    if ((cpu.AL & 0x0F) > 9 || cpu.Status.A()) {
         cpu.AL += 6;
         cpu.AH += 1;
-        cpu.Status.C = 1;
-        cpu.Status.A = 1;
+        cpu.Status.C(1);
+        cpu.Status.A(1);
     } else {
-        cpu.Status.C = 0;
-        cpu.Status.A = 0;
+        cpu.Status.C(0);
+        cpu.Status.A(0);
     }
     cpu.AL = cpu.AL & 0x0F;
 }
 
 void I8086_AAS(BYTE, I8086 &cpu) {
-    if ((cpu.AL & 0x0F) > 9 || cpu.Status.A) {
+    if ((cpu.AL & 0x0F) > 9 || cpu.Status.A()) {
         cpu.AL -= 6;
         cpu.AH -= 1;
-        cpu.Status.C = 1;
-        cpu.Status.A = 1;
+        cpu.Status.C(1);
+        cpu.Status.A(1);
     } else {
-        cpu.Status.C = 0;
-        cpu.Status.A = 0;
+        cpu.Status.C(0);
+        cpu.Status.A(0);
     }
     cpu.AL = cpu.AL & 0x0F;
 }
@@ -39,9 +39,9 @@ void I8086_AAM(BYTE, I8086 &cpu) {
     if (divisor == 0) {
         // The failed decimal division leaves the flags from a zero quotient
         // (S=0, Z=1, P=1) and clears the arithmetic flags before #DE.
-        cpu.Status.C = 0;
-        cpu.Status.A = 0;
-        cpu.Status.O = 0;
+        cpu.Status.C(0);
+        cpu.Status.A(0);
+        cpu.Status.O(0);
         cpu.Status.UpdateStatusByValue(static_cast<BYTE>(0),
                                        I8086_Status_S | I8086_Status_Z | I8086_Status_P);
         I8086_Interrupt(cpu, 0);

@@ -82,3 +82,22 @@ CMake runs the generator during configure for the I8080 chip.
 The `i8080-codegen-check` CTest enforces that generated files are current.
 
 Do not edit the generated files by hand.
+
+## I8086
+
+The I8086 opcode enum and `INSTRUCTIONS_Main.MD` checklist are still
+hand-maintained (they include 8086-only encodings such as `POP CS`, `SALC` and
+the `0x60-0x6F`/`0x82`/`C0`/`C1`/`C8`/`C9` aliases). `tools/code_gen.py` turns
+that pair into:
+
+- `chips/I8086/inc/I8086_OpCodesList_Main.h` — 256-slot hot dispatch table.
+
+Usage:
+
+```bash
+python3 tools/code_gen.py I8086          # regenerate the dispatch table
+python3 tools/code_gen.py I8086 --check  # CI: fail if it is stale
+```
+
+The `i8086-codegen-check` CTest enforces that the generated table is current.
+Instruction timing lives separately in `tools/i8086_cycles_8086.csv`.

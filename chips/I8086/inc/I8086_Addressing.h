@@ -6,16 +6,14 @@
 
 class I8086;
 
+enum class I8086_SegmentRegister : BYTE {
+    ES, CS, SS, DS
+};
+
 class InvalidInstruction : public std::invalid_argument {
 public:
     InvalidInstruction() : std::invalid_argument("Invalid instruction encountered") {}
 };
-
-template<typename T>
-using OperandSetter = void (*)(I8086 &, const void *, T);
-
-template<typename T>
-using OperandGetter = T(*)(I8086 &, const void *);
 
 struct ModRegByte {
     explicit ModRegByte(BYTE inValue = 0) : value(inValue) {}
@@ -56,31 +54,16 @@ struct I8086_MemoryAddress {
 
 template<typename T>
 struct OperandInfo {
-    OperandType type;
+    OperandType type = OperandType::Reg;
     union {
         void *reg = nullptr;
         I8086_MemoryAddress mem;
     } operand;
 
-    void set(I8086& cpu, T value) const {
-        setterFuncPtr(cpu, type == OperandType::Reg ? operand.reg : &operand.mem, value);
-    }
-
-    T get(I8086& cpu) const {
-        return getterFuncPtr(cpu, type == OperandType::Reg ? operand.reg : &operand.mem);
-    }
-
-    void getterSet(OperandGetter<T> f) {
-        getterFuncPtr = f;
-    }
-
-    void setterSet(OperandSetter<T> f) {
-        setterFuncPtr = f;
-    }
-
-private:
-    OperandGetter<T> getterFuncPtr;
-    OperandSetter<T> setterFuncPtr;
+    // Defined after I8086 is complete (I8086.h): register operands resolve to
+    // a register pointer, memory operands to a segment:offset pair.
+    void set(I8086 &cpu, T value) const;
+    [[nodiscard]] T get(I8086 &cpu) const;
 };
 
 template<typename T>

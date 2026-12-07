@@ -6,8 +6,8 @@
 template<typename T>
 void PerformTEST(I8086 &cpu, InstructionResult<T> &result) {
     result.leftOp.after = result.leftOp.before & result.rightOp.before;
-    cpu.Status.C = 0;
-    cpu.Status.O = 0;
+    cpu.Status.C(0);
+    cpu.Status.O(0);
     cpu.Status.UpdateStatusByValue(result.leftOp.after, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
 }
 
@@ -63,5 +63,5 @@ void I8086_TEST_AX_Iv(BYTE, I8086 &cpu) {
 //  Mem8/16 TEST Immediate8/16
 template<typename T>
 void I8086_TEST_Ex_Ix(I8086 &cpu, const ModRegByte &modRegByte) {
-    I8086_Ex_Ix<T>(cpu, modRegByte, &PerformTEST);
+    I8086_Ex_Ix_NoStore<T>(cpu, modRegByte, &PerformTEST);
 }

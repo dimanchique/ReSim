@@ -6,7 +6,9 @@ from pathlib import Path
 from typing import Callable
 
 # Get CPU name from command line arguments or use default
-cpu_name = sys.argv[1] if len(sys.argv) > 1 else "I8086"
+args = [argument for argument in sys.argv[1:] if argument != "--check"]
+check_only = "--check" in sys.argv[1:]
+cpu_name = args[0] if args else "I8086"
 
 if cpu_name == "MOS6502":
     print("MOS6502 is generated from tools/opcodes/mos6502.csv.")
@@ -104,6 +106,7 @@ def scan_regex(path: str, re_exp: str, callback: Callable) -> None:
 
 total_used_instructions = 0
 detected_instructions = 0
+stale_files = []
 
 # Process each instruction group
 for group_name, group_instructions_file in instructions_targets.items():
@@ -179,11 +182,19 @@ for group_name, group_instructions_file in instructions_targets.items():
 
     out_content = disclaimer_string + "\n".join(ops_strings)
 
-    # Write the generated lookup table to output file
-    with open(
-        os.path.join(cpu_include_root, f"{cpu_name}_OpCodesList_{group_name}.h"), "w"
-    ) as out_file:
-        out_file.writelines(out_content)
+    output_path = os.path.join(cpu_include_root, f"{cpu_name}_OpCodesList_{group_name}.h")
+    if check_only:
+        try:
+            with open(output_path, "r") as out_file:
+                existing = out_file.read()
+        except FileNotFoundError:
+            existing = None
+        if existing != out_content:
+            print(f"ERROR: {output_path} is out of date; run tools/code_gen.py {cpu_name}")
+            stale_files.append(output_path)
+    else:
+        with open(output_path, "w") as out_file:
+            out_file.writelines(out_content)
 
 used_instructions_percentage = (total_used_instructions / detected_instructions) * 100
 print("----------------------------------------------------------------------------")
@@ -191,3 +202,5 @@ print(
     f"Used instructions: {total_used_instructions}/{detected_instructions} ({used_instructions_percentage:.2f}%)"
 )
 print()
+if stale_files:
+    sys.exit(1)

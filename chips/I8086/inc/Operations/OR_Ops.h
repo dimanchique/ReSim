@@ -7,8 +7,8 @@ template<typename T>
 void PerformOR(I8086 &cpu, InstructionResult<T> &result) {
     result.leftOp.after = result.leftOp.before | result.rightOp.before;
     result.rightOp.after = result.rightOp.before;
-    cpu.Status.C = 0;
-    cpu.Status.O = 0;
+    cpu.Status.C(0);
+    cpu.Status.O(0);
     cpu.Status.UpdateStatusByValue(result.leftOp.after, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
 }
 

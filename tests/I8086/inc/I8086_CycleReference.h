@@ -34,8 +34,7 @@ inline bool IsPrefix(const BYTE opCode) {
 }
 
 inline BYTE ReadCodeByte(const I8086 &cpu, const DWORD address) {
-    // I8086::ReadByte() is a pure bus read but is not declared const.
-    return const_cast<I8086 &>(cpu).ReadByte(address);
+    return cpu.ReadByte(address);
 }
 
 // Documented cycle count for the single instruction that starts at

@@ -28,12 +28,12 @@ TEST_F(I8086_CMP_Fixture, CMP_Ev_Gv_BX_Addressed_AX) {
     result |= (mem[memAddress + 1] << 8);
     EXPECT_EQ(result, memValue);
 
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 // CMP AX, BX — flags only, no write
@@ -49,72 +49,72 @@ TEST_F(I8086_CMP_Fixture, CMP_Gv_Ev_AX_BX) {
     EXPECT_EQ(cpu.AX, 0x4336);
     EXPECT_EQ(cpu.BX, 0x0136);
 
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AL_Ib_Test1) {
     TestAccumulatorWithImmediateData<BYTE>(0x61, 0x65, CMP_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x61);
 
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AL_Ib_Equal) {
     TestAccumulatorWithImmediateData<BYTE>(0xFF, 0xFF, CMP_AL_Ib);
     EXPECT_EQ(cpu.AL, 0xFF);
 
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AX_Iv_Test1) {
     TestAccumulatorWithImmediateData<WORD>(0x1111, 0x2222, CMP_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x1111);
 
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AX_Iv_Borrow) {
     TestAccumulatorWithImmediateData<WORD>(0x0000, 0x0001, CMP_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x0000);
 
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AX_Iv_NoBorrow) {
     TestAccumulatorWithImmediateData<WORD>(0x8001, 0x0001, CMP_AX_Iv);
     EXPECT_EQ(cpu.AX, 0x8001);
 
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P); // parity uses the low byte only (0x00)
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P()); // parity uses the low byte only (0x00)
 }
 
 TEST_F(I8086_CMP_Fixture, CMP_Ev_Gv_BP_Addressed_WithDisp_DX) {
@@ -152,18 +152,18 @@ TEST_F(I8086_CMP_Fixture, CMP_Gb_Eb_AL_BH) {
     EXPECT_EQ(cpu.AL, 0x41);
     EXPECT_EQ(cpu.BH, 0x5A);
 
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_CMP_IM_Fixture, CMP_AL_Ib_Zero) {
     TestAccumulatorWithImmediateData<BYTE>(0x00, 0x00, CMP_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x00);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.P());
 }

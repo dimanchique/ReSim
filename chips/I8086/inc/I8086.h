@@ -90,12 +90,22 @@ public:
         trapOccurred = false;
     }
 
-    WORD *currentSegment = &DS;
+    I8086_SegmentRegister currentSegment = I8086_SegmentRegister::DS;
     // True only when a segment override prefix was seen for this instruction.
-    // BP-based operands default to SS otherwise; pointer comparison against
-    // &DS cannot distinguish an explicit DS override from no override.
+    // BP-based operands default to SS otherwise; the segment index alone
+    // cannot distinguish an explicit DS override from no override.
     bool segmentOverrideActive = false;
     void PerformSegmentOverriding(BYTE opCode);
+
+    FORCE_INLINE WORD GetSegmentValue(const I8086_SegmentRegister segment) const {
+        switch (segment) {
+            case I8086_SegmentRegister::ES: return ES;
+            case I8086_SegmentRegister::CS: return CS;
+            case I8086_SegmentRegister::SS: return SS;
+            case I8086_SegmentRegister::DS: return DS;
+        }
+        return DS;
+    }
 
     void Reset() noexcept override;
 
@@ -116,11 +126,13 @@ public:
 
     template<typename T>
     FORCE_INLINE T Fetch() {
+        static_assert(std::is_same_v<T, BYTE> || std::is_same_v<T, WORD>,
+                      "I8086 fetch is byte or word only");
         const BYTE ll = FetchByte();
-        if (std::is_same_v<T, BYTE>)
+        if constexpr (sizeof(T) == 1)
             return ll;
         const BYTE hh = FetchByte();
-        return (hh << 8) | ll;
+        return static_cast<T>((hh << 8) | ll);
     }
 
     // Return the ModRM byte cached by Step(). Falls back to a normal fetch for
@@ -132,19 +144,21 @@ public:
         return fetchedModRM;
     }
 
-    FORCE_INLINE BYTE ReadByte(const DWORD address) {
+    FORCE_INLINE BYTE ReadByte(const DWORD address) const {
         return bus->Read(address & I8086_PHYSICAL_ADDRESS_MASK);
     }
 
     template<typename T>
-    FORCE_INLINE T Read(const DWORD address) {
+    FORCE_INLINE T Read(const DWORD address) const {
+        static_assert(std::is_same_v<T, BYTE> || std::is_same_v<T, WORD>,
+                      "I8086 read is byte or word only");
         const BYTE ll = ReadByte(address);
-        if (std::is_same_v<T, BYTE>)
+        if constexpr (sizeof(T) == 1)
             return ll;
         // ReadByte() masks the second byte too: a word read at 0xFFFFF wraps
         // to 0x00000 exactly like the 8086 address bus does.
         const BYTE hh = ReadByte(address + 1);
-        return (hh << 8) | ll;
+        return static_cast<T>((hh << 8) | ll);
     }
 
     FORCE_INLINE void WriteByte(const DWORD address, const BYTE value) {
@@ -153,10 +167,11 @@ public:
 
     template<typename T>
     FORCE_INLINE void Write(const DWORD address, const T value) {
-        WriteByte(address, value & 0xFF);
-        if (std::is_same_v<T, BYTE>)
-            return;
-        WriteByte(address + 1, (value >> 8) & 0xFF);
+        static_assert(std::is_same_v<T, BYTE> || std::is_same_v<T, WORD>,
+                      "I8086 write is byte or word only");
+        WriteByte(address, static_cast<BYTE>(value & 0xFF));
+        if constexpr (sizeof(T) == 2)
+            WriteByte(address + 1, static_cast<BYTE>((value >> 8) & 0xFF));
     }
 
     // ---- segment:offset accesses --------------------------------------------
@@ -310,11 +325,6 @@ public:
         if (modReg.mod == 0b11) {
             OperandType regOperands = OperandType::Reg;
             instructionData.leftOp.type = instructionData.rightOp.type = regOperands;
-            instructionData.leftOp.getterSet(&RegisterGet);
-            instructionData.rightOp.getterSet(&RegisterGet);
-            instructionData.leftOp.setterSet(&RegisterSet);
-            instructionData.rightOp.setterSet(&RegisterSet);
-
             // MemReg_Imm instruction direction in this branch covers only Register destination
             // Only one operand needed if instruction direction is MemReg_Imm
             // (REG is the group opcode extension there, so the r/m field is the operand)
@@ -335,8 +345,6 @@ public:
             OperandInfo<T> op1;
             op1.type = OperandType::Mem;
             op1.operand.mem = GetModRegAddress(modReg);
-            op1.getterSet(&AddressGet);
-            op1.setterSet (&AddressSet);
 
             // MemReg_Imm instruction direction in this branch covers only Memory destination
             // Only one operand needed if instruction direction is MemReg_Imm
@@ -348,8 +356,6 @@ public:
             OperandInfo<T> op2;
             op2.type = OperandType::Reg;
             op2.operand.reg = regRegPtr;
-            op2.getterSet(&RegisterGet);
-            op2.setterSet(&RegisterSet);
 
             instructionData.leftOp = direction == InstructionDirection::MemReg_Reg ? op1 : op2;
             instructionData.rightOp = direction == InstructionDirection::MemReg_Reg ? op2 : op1;
@@ -389,34 +395,11 @@ public:
         return {};
     }
 
-    // Getters/Setters for instruction data operands
-    template<typename T>
-    static void AddressSet(I8086 &cpu, const void *address, T value) {
-        const auto *memory = static_cast<const I8086_MemoryAddress *>(address);
-        cpu.WriteSegmented<T>(memory->offset, memory->segment, value);
-    }
-
-    template<typename T>
-    static void RegisterSet(I8086&, const void *destReg, T value) {
-        *(T*)destReg = value;
-    }
-
-    template<typename T>
-    static T AddressGet(I8086 &cpu, const void *address) {
-        const auto *memory = static_cast<const I8086_MemoryAddress *>(address);
-        return cpu.ReadSegmented<T>(memory->offset, memory->segment);
-    }
-
-    template<typename T>
-    static T RegisterGet(I8086&, const void *srcReg) {
-        return *(T*)srcReg;
-    }
-
     // BP-based effective addresses default to SS unless an explicit segment
     // override prefix was present for this instruction.
-    FORCE_INLINE const WORD *GetDefaultSegment(const WORD *baseRegister) const {
+    FORCE_INLINE I8086_SegmentRegister GetDefaultSegment(const WORD *baseRegister) const {
         if (!segmentOverrideActive && baseRegister == &BP)
-            return &SS;
+            return I8086_SegmentRegister::SS;
         return currentSegment;
     }
 
@@ -438,7 +421,7 @@ public:
         const WORD offset = Fetch<WORD>();
         // Intel 8086 Family User's Manual, Table 2-20: displacement only = 6.
         AddCycles(I8086Cycles::EA_Direct);
-        return {offset, *currentSegment};
+        return {offset, GetSegmentValue(currentSegment)};
     }
 
     // Base addressing mode
@@ -454,8 +437,8 @@ public:
         // if BP was chosen as a Base register, SS is the default segment register
         // unless a segment override prefix is present
         // See "The 8086 Family Users Manual", p.93 BaseAddressing section
-        const WORD *realSegment = GetDefaultSegment(&baseRegister);
-        return {static_cast<WORD>(baseRegister + disp), *realSegment};
+        const I8086_SegmentRegister realSegment = GetDefaultSegment(&baseRegister);
+        return {static_cast<WORD>(baseRegister + disp), GetSegmentValue(realSegment)};
     }
 
     // Indexed addressing mode
@@ -467,7 +450,7 @@ public:
         // Table 2-20: base/index only = 5, base/index + displacement = 9.
         AddCycles(dispSize != 0 ? I8086Cycles::EA_BaseOrIndexDisp
                                 : I8086Cycles::EA_BaseOrIndex);
-        return {static_cast<WORD>(indexRegister + disp), *currentSegment};
+        return {static_cast<WORD>(indexRegister + disp), GetSegmentValue(currentSegment)};
     }
 
     // Based Indexed addressing mode
@@ -486,7 +469,7 @@ public:
             ea += I8086Cycles::EA_DisplacementExtra;
         AddCycles(ea);
         const WORD offset = static_cast<WORD>(*baseRegister + *indexRegister + disp);
-        return {offset, *GetDefaultSegment(baseRegister)};
+        return {offset, GetSegmentValue(GetDefaultSegment(baseRegister))};
     }
 
     // REG | R/M should be passed
@@ -516,3 +499,18 @@ public:
 private:
     IO_Device<WORD> *portDevice = nullptr;
 };
+
+template<typename T>
+FORCE_INLINE void OperandInfo<T>::set(I8086 &cpu, const T value) const {
+    if (type == OperandType::Reg)
+        *static_cast<T *>(operand.reg) = value;
+    else
+        cpu.WriteSegmented<T>(operand.mem.offset, operand.mem.segment, value);
+}
+
+template<typename T>
+FORCE_INLINE T OperandInfo<T>::get(I8086 &cpu) const {
+    if (type == OperandType::Reg)
+        return *static_cast<const T *>(operand.reg);
+    return cpu.ReadSegmented<T>(operand.mem.offset, operand.mem.segment);
+}

@@ -25,7 +25,6 @@ protected:
         cpu.SS = 0x0000;
         cpu.ES = 0x0000;
         cpu.PC = CODE_OFFSET;  // Step()-based tests do not read the reset vector
-        cpu.currentSegment = &cpu.DS;
         // Reset vector used by Run() is a real memory read.
         mem.Write(0xFFFC, CODE_OFFSET & 0xFF);
         mem.Write(0xFFFD, CODE_OFFSET >> 8);
@@ -99,7 +98,7 @@ TEST_F(I8086_IntegrationFixture, Group1_CmpDoesNotThrowAndSetsZ) {
     cpu.AL = 0x05;
     EXPECT_NO_THROW(cpu.RunUnpaced());
     EXPECT_EQ(cpu.AL, 0x05);
-    EXPECT_EQ(cpu.Status.Z, 1);
+    EXPECT_EQ(cpu.Status.Z(), 1);
 }
 
 TEST_F(I8086_IntegrationFixture, BPPlusSI_DefaultsToSS) {
@@ -121,12 +120,12 @@ TEST_F(I8086_IntegrationFixture, MOV_PreservesFlags) {
     load({0xB8, 0x34, 0x12, 0xF4});
     cpu.Status.Value = 0x08FD;
     cpu.RunUnpaced();
-    EXPECT_EQ(cpu.Status.C, 1);
-    EXPECT_EQ(cpu.Status.Z, 1);
-    EXPECT_EQ(cpu.Status.S, 1);
-    EXPECT_EQ(cpu.Status.P, 1);
-    EXPECT_EQ(cpu.Status.O, 1);
-    EXPECT_EQ(cpu.Status.A, 1);
+    EXPECT_EQ(cpu.Status.C(), 1);
+    EXPECT_EQ(cpu.Status.Z(), 1);
+    EXPECT_EQ(cpu.Status.S(), 1);
+    EXPECT_EQ(cpu.Status.P(), 1);
+    EXPECT_EQ(cpu.Status.O(), 1);
+    EXPECT_EQ(cpu.Status.A(), 1);
 }
 
 TEST_F(I8086_IntegrationFixture, LES_ReadsFarPointerFromMemory) {
@@ -180,7 +179,7 @@ TEST_F(I8086_IntegrationFixture, DAA_FA_Produces60AndCarry) {
     cpu.AL = 0xFA;
     cpu.RunUnpaced();
     EXPECT_EQ(cpu.AL, 0x60);
-    EXPECT_EQ(cpu.Status.C, 1);
+    EXPECT_EQ(cpu.Status.C(), 1);
 }
 
 TEST_F(I8086_IntegrationFixture, HLT_StopsWithoutCycleUnderflow) {

@@ -46,7 +46,6 @@ protected:
         cpu.SS = 0x0000;
         cpu.ES = 0x0000;
         cpu.PC = CODE_OFFSET;
-        cpu.currentSegment = &cpu.DS;
         // Reset vector used by Run() is a real memory read.
         mem.Write(0xFFFC, CODE_OFFSET & 0xFF);
         mem.Write(0xFFFD, CODE_OFFSET >> 8);

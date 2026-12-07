@@ -1,9 +1,76 @@
+#include <iterator>
+
 #include "I8086.h"
 #include "I8086_Condition.h"
 #include "I8086_Cycles.h"
 #include "I8086_OpCodes_Main.h"
-#include "I8086_OpHelpers.h"
 #include "Operations/INT_Ops.h"
+#include "Operations/ADD_Ops.h"
+#include "Operations/SBB_Ops.h"
+#include "Operations/CMP_Ops.h"
+#include "Operations/SUB_Ops.h"
+#include "Operations/NOP_Ops.h"
+#include "Operations/GRP_Ops.h"
+#include "Operations/CALL_Ops.h"
+#include "Operations/OR_Ops.h"
+#include "Operations/AND_Ops.h"
+#include "Operations/XCHG_Ops.h"
+#include "Operations/ST_CL_Ops.h"
+#include "Operations/LAHF_SAHF_Ops.h"
+#include "Operations/CBW_CWD_Ops.h"
+#include "Operations/PUSH_POP_Ops.h"
+#include "Operations/MOV_Ops.h"
+#include "Operations/MOV_Imm_Ops.h"
+#include "Operations/MOV_Direct_Ops.h"
+#include "Operations/LOAD_Ops.h"
+#include "Operations/XLAT_Ops.h"
+#include "Operations/JMP_Ops.h"
+#include "Operations/LOOP_Ops.h"
+#include "Operations/TEST_Ops.h"
+#include "Operations/DAA_DAS_Ops.h"
+#include "Operations/AA_Ops.h"
+#include "Operations/MISC_Ops.h"
+#include "Operations/RET_Ops.h"
+#include "Operations/STRING_Ops.h"
+#include "Operations/PORT_Ops.h"
+#include "Operations/ESC_Ops.h"
+
+namespace {
+
+void I8086_INVALID_OP(BYTE, I8086 &) {}
+
+using OpSignature = void (*)(BYTE, I8086 &);
+
+constexpr OpSignature Ops[] = {
+#ifndef ADD_CALL
+#define ADD_CALL(call) I8086_##call
+#include "I8086_OpCodesList_Main.h"
+#undef ADD_CALL
+#endif
+};
+
+static_assert(std::size(Ops) == 256, "opcode table must cover the whole 8-bit space");
+
+StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
+    if (opcode == I8086_STOP_OPCODE) {
+        // HLT is a deliberate stop, not an invalid opcode.
+        cpu.Stop();
+        return StepResult::Stopped;
+    }
+
+    const OpSignature instruction = Ops[opcode];
+    if (instruction == I8086_INVALID_OP) {
+        // Invalid opcodes stop the run loop as well, but are reported
+        // separately so a host can log/diagnose them.
+        cpu.Stop();
+        return StepResult::InvalidOpcode;
+    }
+
+    instruction(opcode, cpu);
+    return StepResult::Ok;
+}
+
+}  // namespace
 
 void I8086::Reset() noexcept {
     PC = 0x0000;
@@ -20,7 +87,7 @@ void I8086::Reset() noexcept {
     escCount = 0;
     ClearInterruptRequests();
     interruptInhibit = false;
-    currentSegment = &DS;
+    currentSegment = I8086_SegmentRegister::DS;
     segmentOverrideActive = false;
 
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
@@ -78,8 +145,8 @@ U32 BranchExtra(const BYTE opCode, const I8086 &cpu) {
     // false condition). This matches the documented 17/5, 18/6 and 19/5 rows.
     const bool cxRemains = cpu.CX != 1;
     switch (opCode) {
-        case LOOPNZ_Jb: return (cxRemains && cpu.Status.Z == 0) ? LoopnzTakenExtra : 0;
-        case LOOPZ_Jb:  return (cxRemains && cpu.Status.Z != 0) ? LoopzTakenExtra  : 0;
+        case LOOPNZ_Jb: return (cxRemains && cpu.Status.Z() == 0) ? LoopnzTakenExtra : 0;
+        case LOOPZ_Jb:  return (cxRemains && cpu.Status.Z() != 0) ? LoopzTakenExtra  : 0;
         case LOOP_Jb:   return cxRemains ? LoopTakenExtra : 0;
         case JCXZ_Jb:   return (cpu.CX == 0) ? JcxzTakenExtra : 0;
         default:   return 0;
@@ -106,7 +173,7 @@ StepResult I8086::Step() {
     // maskable; INTR is honoured only when IF=1. STI leaves one instruction of
     // inhibit so an interrupt is not taken immediately after it, matching the
     // 8086's documented one-instruction delay.
-    if (!interruptInhibit && (nmiPending || (intrPending && Status.I))) {
+    if (!interruptInhibit && (nmiPending || (intrPending && Status.I()))) {
         const WORD vector = nmiPending ? 2 : intrVector;
         if (nmiPending)
             nmiPending = false;
@@ -121,7 +188,7 @@ StepResult I8086::Step() {
     // Reset segment to default (DS) before each instruction fetch.
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
     // will change this for the following instruction only.
-    currentSegment = &DS;
+    currentSegment = I8086_SegmentRegister::DS;
     segmentOverrideActive = false;
     repeatPrefix = 0;
     modRMReady = false;
@@ -206,8 +273,8 @@ StepResult I8086::Step() {
                 // ZF now reflects the comparison just performed. REPZ/REPE keeps
                 // going while ZF=1; REPNZ/REPNE keeps going while ZF=0.
                 const bool keepGoing = repeatPrefix == I8086_OpCodes_Main::REPZ
-                                       ? Status.Z != 0
-                                       : Status.Z == 0;
+                                       ? Status.Z() != 0
+                                       : Status.Z() == 0;
                 if (!keepGoing)
                     break;
             }
@@ -241,35 +308,38 @@ StepResult I8086::Step() {
 }
 
 void I8086::PerformSegmentOverriding(BYTE opCode) {
-    WORD *newSegment = nullptr;
+    I8086_SegmentRegister newSegment;
     switch (opCode) {
-        case I8086_OpCodes_Main::ES: newSegment = &ES; break;
-        case I8086_OpCodes_Main::CS: newSegment = &CS; break;
-        case I8086_OpCodes_Main::SS: newSegment = &SS; break;
-        case I8086_OpCodes_Main::DS: newSegment = &DS; break;
-        default: break;
+        case I8086_OpCodes_Main::ES: newSegment = I8086_SegmentRegister::ES; break;
+        case I8086_OpCodes_Main::CS: newSegment = I8086_SegmentRegister::CS; break;
+        case I8086_OpCodes_Main::SS: newSegment = I8086_SegmentRegister::SS; break;
+        case I8086_OpCodes_Main::DS: newSegment = I8086_SegmentRegister::DS; break;
+        default: return;
     }
-    if (newSegment) {
-        currentSegment = newSegment;
-        segmentOverrideActive = true;
-    }
+    currentSegment = newSegment;
+    segmentOverrideActive = true;
     // The 2-clock cost is charged by Step() along with the other prefixes.
 }
 
 U32 I8086::RunImpl(const RunMode mode) {
+    if (stop_requested)
+        return 0;
+
+    U32 totalCycles = 0;
     const bool paced = mode == RunMode::Paced;
 
     while (!stop_requested) {
-        const U32 cyclesBefore = cycles;
+        cycles = 0;
         const StepResult result = Step();
+        totalCycles += cycles;
 
-        if (result != StepResult::Ok)
+        if (result != StepResult::Ok || stop_requested)
             break;
 
         if (paced)
-            Pace(cycles - cyclesBefore);
+            Pace(cycles);
     }
-    return cycles;
+    return totalCycles;
 }
 
 double I8086::DefaultClockHz() const {

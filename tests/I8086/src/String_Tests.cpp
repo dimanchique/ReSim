@@ -26,7 +26,6 @@ protected:
         cpu.SS = 0x0000;
         cpu.ES = 0x0000;
         cpu.PC = CODE_OFFSET;
-        cpu.currentSegment = &cpu.DS;
         // Reset vector used by Run() is a real memory read.
         mem.Write(0xFFFC, CODE_OFFSET & 0xFF);
         mem.Write(0xFFFD, CODE_OFFSET >> 8);
@@ -50,7 +49,7 @@ TEST_F(I8086_StringFixture, STOSB_Forward_WritesALToES_DI_AndIncrementsDI) {
     load({0xAA, 0xF4});  // STOSB ; HLT
     cpu.AL = 0x5A;
     cpu.DI = 0x0200;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -62,7 +61,7 @@ TEST_F(I8086_StringFixture, STOSB_Backward_DecrementsDI) {
     load({0xAA, 0xF4});  // STOSB ; HLT
     cpu.AL = 0xA5;
     cpu.DI = 0x0200;
-    cpu.Status.D = 1;
+    cpu.Status.D(1);
 
     cpu.RunUnpaced();
 
@@ -74,7 +73,7 @@ TEST_F(I8086_StringFixture, STOSW_Forward_WritesAXLittleEndianAndAddsTwoToDI) {
     load({0xAB, 0xF4});  // STOSW ; HLT
     cpu.AX = 0x1234;
     cpu.DI = 0x0300;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -87,7 +86,7 @@ TEST_F(I8086_StringFixture, STOSW_Backward_SubtractsTwoFromDI) {
     load({0xAB, 0xF4});  // STOSW ; HLT
     cpu.AX = 0xBEEF;
     cpu.DI = 0x0302;
-    cpu.Status.D = 1;
+    cpu.Status.D(1);
 
     cpu.RunUnpaced();
 
@@ -116,7 +115,7 @@ TEST_F(I8086_StringFixture, LODSW_LoadsAXFromDS_SI_AndPreservesFlags) {
     mem.Write(0x0402, 0xCD);
     mem.Write(0x0403, 0xAB);
     cpu.Status.Value = 0x08FD;  // DF=0
-    cpu.Status.D = 1;           // exercise backward stepping as well
+    cpu.Status.D(1);           // exercise backward stepping as well
     const WORD flagsBefore = cpu.Status.Value;
 
     cpu.RunUnpaced();
@@ -132,13 +131,13 @@ TEST_F(I8086_StringFixture, CMPSB_EqualSetsZFAndAdvancesBothPointers) {
     cpu.DI = 0x0600;
     mem.Write(0x0500, 0x42);
     mem.Write(0x0600, 0x42);
-    cpu.Status.Z = 0;  // pre-set opposite values so the compare must update them
-    cpu.Status.C = 1;
+    cpu.Status.Z(0);  // pre-set opposite values so the compare must update them
+    cpu.Status.C(1);
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.Status.Z, 1) << "equal bytes must set ZF";
-    EXPECT_EQ(cpu.Status.C, 0) << "equal bytes must clear CF";
+    EXPECT_EQ(cpu.Status.Z(), 1) << "equal bytes must set ZF";
+    EXPECT_EQ(cpu.Status.C(), 0) << "equal bytes must clear CF";
     EXPECT_EQ(cpu.SI, 0x0501u);
     EXPECT_EQ(cpu.DI, 0x0601u);
     EXPECT_EQ(mem.Read(0x0500), 0x42) << "CMPSB must not write back the source";
@@ -151,13 +150,13 @@ TEST_F(I8086_StringFixture, CMPSB_UnequalClearsZFAndSetsCFWithoutWritingBack) {
     cpu.DI = 0x0600;
     mem.Write(0x0500, 0x10);
     mem.Write(0x0600, 0x20);
-    cpu.Status.Z = 1;  // 0x10 - 0x20 borrows: ZF=0, CF=1
-    cpu.Status.C = 0;
+    cpu.Status.Z(1);  // 0x10 - 0x20 borrows: ZF=0, CF=1
+    cpu.Status.C(0);
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.Status.Z, 0) << "unequal bytes must clear ZF";
-    EXPECT_EQ(cpu.Status.C, 1) << "0x10 - 0x20 must borrow";
+    EXPECT_EQ(cpu.Status.Z(), 0) << "unequal bytes must clear ZF";
+    EXPECT_EQ(cpu.Status.C(), 1) << "0x10 - 0x20 must borrow";
     EXPECT_EQ(cpu.SI, 0x0501u);
     EXPECT_EQ(cpu.DI, 0x0601u);
     EXPECT_EQ(mem.Read(0x0500), 0x10);
@@ -169,11 +168,11 @@ TEST_F(I8086_StringFixture, SCASB_EqualSetsZFAndAdvancesDIWithoutWritingBack) {
     cpu.AL = 0x42;
     cpu.DI = 0x0700;
     mem.Write(0x0700, 0x42);
-    cpu.Status.Z = 0;
+    cpu.Status.Z(0);
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.Status.Z, 1) << "AL equal to ES:[DI] must set ZF";
+    EXPECT_EQ(cpu.Status.Z(), 1) << "AL equal to ES:[DI] must set ZF";
     EXPECT_EQ(cpu.DI, 0x0701u) << "DF=0 must increment DI by one";
     EXPECT_EQ(mem.Read(0x0700), 0x42) << "SCASB must not modify the scanned byte";
 }
@@ -183,11 +182,11 @@ TEST_F(I8086_StringFixture, SCASB_UnequalClearsZFAndAdvancesDI) {
     cpu.AL = 0x42;
     cpu.DI = 0x0700;
     mem.Write(0x0700, 0x24);
-    cpu.Status.Z = 1;
+    cpu.Status.Z(1);
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.Status.Z, 0) << "AL unequal to ES:[DI] must clear ZF";
+    EXPECT_EQ(cpu.Status.Z(), 0) << "AL unequal to ES:[DI] must clear ZF";
     EXPECT_EQ(cpu.DI, 0x0701u);
     EXPECT_EQ(mem.Read(0x0700), 0x24);
 }
@@ -200,7 +199,7 @@ TEST_F(I8086_StringFixture, MOVSB_UsesDSForSourceAndESForDestination) {
     cpu.SI = 0x0200;  // DS:[SI] -> physical 0x10200
     cpu.DI = 0x0300;  // ES:[DI] -> physical 0x00300
     mem.Write(0x10200, 0x77);
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
     const WORD flagsBefore = cpu.Status.Value;
 
     cpu.RunUnpaced();

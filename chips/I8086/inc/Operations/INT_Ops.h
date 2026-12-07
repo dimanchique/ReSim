@@ -35,8 +35,8 @@ FORCE_INLINE void I8086_Interrupt(I8086 &cpu, const WORD vector) {
     const WORD handlerCs = cpu.Read<WORD>(vectorAddress + 2);
 
     cpu.PushDataToStack(cpu.Status.Value);
-    cpu.Status.I = 0;
-    cpu.Status.T = 0;
+    cpu.Status.I(0);
+    cpu.Status.T(0);
 
     cpu.PushDataToStack(cpu.CS);
     cpu.PushDataToStack(cpu.PC);
@@ -57,7 +57,7 @@ inline void I8086_INT_Ib(BYTE, I8086 &cpu) {
 
 // INTO -- vector 4 only when OF is set, otherwise a one-byte no-op.
 inline void I8086_INTO(BYTE, I8086 &cpu) {
-    if (cpu.Status.O)
+    if (cpu.Status.O())
         I8086_Interrupt(cpu, 4);
 }
 

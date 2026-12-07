@@ -7,9 +7,9 @@ FORCE_INLINE void I8086_MOV_Ax_0x(I8086 &cpu, T &targetRegister, InstructionDire
     const WORD directAddress = cpu.Fetch<WORD>();
 
     if (direction == InstructionDirection::MemReg_Reg)
-        targetRegister = cpu.ReadSegmented<T>(directAddress, *cpu.currentSegment);
+        targetRegister = cpu.ReadSegmented<T>(directAddress, cpu.GetSegmentValue(cpu.currentSegment));
     else
-        cpu.WriteSegmented<T>(directAddress, *cpu.currentSegment, targetRegister);
+        cpu.WriteSegmented<T>(directAddress, cpu.GetSegmentValue(cpu.currentSegment), targetRegister);
 }
 
 void I8086_MOV_AL_Ob(BYTE, I8086 &cpu) {

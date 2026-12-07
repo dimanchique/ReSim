@@ -16,16 +16,16 @@ FORCE_INLINE void PerformStringSubtract(I8086 &cpu, const T left, const T right)
     const T result = static_cast<T>(static_cast<DWORD>(left) - static_cast<DWORD>(right));
     const DWORD signBit = 1u << (sizeof(T) * 8 - 1);
 
-    cpu.Status.C = left < right;
-    cpu.Status.A = (left & 0xF) < (right & 0xF);
-    cpu.Status.O = (((left ^ right) & (left ^ result)) & signBit) != 0;
+    cpu.Status.C(left < right);
+    cpu.Status.A((left & 0xF) < (right & 0xF));
+    cpu.Status.O((((left ^ right) & (left ^ result)) & signBit) != 0);
     cpu.Status.UpdateStatusByValue(result, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
 }
 
 template<typename T>
 FORCE_INLINE int StringStep(const I8086 &cpu) {
     const int width = static_cast<int>(sizeof(T));
-    return cpu.Status.D == 0 ? width : -width;
+    return cpu.Status.D() == 0 ? width : -width;
 }
 
 // DS:[SI] - ES:[DI], flags only
@@ -35,7 +35,7 @@ FORCE_INLINE void I8086_CMPSX(I8086 &cpu) {
     // always ES. currentSegment is DS unless a prefix changed it. Both word
     // accesses wrap at their 16-bit offset boundary (SI/DI 0xFFFF -> 0x0000).
     PerformStringSubtract<T>(cpu,
-                             cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment),
+                             cpu.ReadSegmented<T>(cpu.SI, cpu.GetSegmentValue(cpu.currentSegment)),
                              cpu.ReadSegmented<T>(cpu.DI, cpu.ES));
     const int step = StringStep<T>(cpu);
     cpu.SI += step;
@@ -60,7 +60,7 @@ template<typename T>
 FORCE_INLINE void I8086_LODSX(I8086 &cpu, T &accumulator) {
     // 8086 allows a segment override on the string source; destination is
     // always ES. currentSegment is DS unless a prefix changed it.
-    accumulator = cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment);
+    accumulator = cpu.ReadSegmented<T>(cpu.SI, cpu.GetSegmentValue(cpu.currentSegment));
     cpu.SI += StringStep<T>(cpu);
 }
 

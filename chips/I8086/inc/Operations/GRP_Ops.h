@@ -189,17 +189,17 @@ void I8086_GRP2_Ev_CL(BYTE, I8086 &cpu) {
 // are routed through the real INT 0 vector instead of an uncaught C++ exception.
 template<typename T>
 FORCE_INLINE void GRP_ClearArithmeticFlags(I8086 &cpu) {
-    cpu.Status.C = 0;
-    cpu.Status.O = 0;
-    cpu.Status.A = 0;
-    cpu.Status.S = 0;
-    cpu.Status.Z = 0;
-    cpu.Status.P = 0;
+    cpu.Status.C(0);
+    cpu.Status.O(0);
+    cpu.Status.A(0);
+    cpu.Status.S(0);
+    cpu.Status.Z(0);
+    cpu.Status.P(0);
 }
 
 FORCE_INLINE void GRP_SetMultiplyOverflow(I8086 &cpu, const bool overflow) {
-    cpu.Status.C = overflow;
-    cpu.Status.O = overflow;
+    cpu.Status.C(overflow);
+    cpu.Status.O(overflow);
 }
 
 // Sign extension helpers avoid relying on unsigned -> signed conversions of

@@ -43,13 +43,13 @@ T PerformROL(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
         return value;
 
     for (BYTE idx = 0; idx < count; ++idx) {
-        cpu.Status.C = MsbL<T>(value);
-        value = static_cast<T>((value << 1) | cpu.Status.C);
+        cpu.Status.C(MsbL<T>(value));
+        value = static_cast<T>((value << 1) | cpu.Status.C());
     }
 
     // For a 1-bit rotate CF is the bit rotated into the LSB.
     if (count == 1)
-        cpu.Status.O = MsbL<T>(value) != cpu.Status.C;
+        cpu.Status.O(MsbL<T>(value) != cpu.Status.C());
 
     return value;
 }
@@ -64,13 +64,13 @@ T PerformRCL(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
     // MSB (which is also the resulting CF for a 1-bit rotate).
     const BYTE oldMsbL = MsbL<T>(value);
     for (BYTE idx = 0; idx < count; ++idx) {
-        const BYTE oldCarry = cpu.Status.C;
-        cpu.Status.C = MsbL<T>(value);
+        const BYTE oldCarry = cpu.Status.C();
+        cpu.Status.C(MsbL<T>(value));
         value = static_cast<T>((value << 1) | oldCarry);
     }
 
     if (count == 1)
-        cpu.Status.O = MsbL<T>(value) != oldMsbL;
+        cpu.Status.O(MsbL<T>(value) != oldMsbL);
 
     return value;
 }
@@ -82,12 +82,12 @@ T PerformSAL_SHL(I8086 &cpu, T value, const BYTE *countPtr = nullptr) {
         return value;
 
     for (BYTE idx = 0; idx < count; ++idx) {
-        cpu.Status.C = MsbL<T>(value);
+        cpu.Status.C(MsbL<T>(value));
         value = static_cast<T>(value << 1);
     }
 
     if (count == 1)
-        cpu.Status.O = MsbL<T>(value) != cpu.Status.C;
+        cpu.Status.O(MsbL<T>(value) != cpu.Status.C());
 
     cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
     return value;

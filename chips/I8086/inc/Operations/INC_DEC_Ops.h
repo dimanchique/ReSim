@@ -39,7 +39,7 @@ namespace INC_DEC {
 template<typename T>
 static inline void UpdateIncDecStatus(I8086 &cpu, const T oldValue, const T newValue) {
     cpu.Status.UpdateStatusByValue<T>(newValue, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
-    cpu.Status.A = ((oldValue ^ newValue) & 0x10) != 0;
+    cpu.Status.A(((oldValue ^ newValue) & 0x10) != 0);
 }
 
 template<typename T>
@@ -49,7 +49,7 @@ T PerformINC(I8086 &cpu, T value) {
 
     UpdateIncDecStatus(cpu, cached, value);
     const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
-    cpu.Status.O = cached == static_cast<T>(signBit - 1); // 0x7F->0x80 / 0x7FFF->0x8000
+    cpu.Status.O(cached == static_cast<T>(signBit - 1)); // 0x7F->0x80 / 0x7FFF->0x8000
     return value;
 }
 
@@ -60,7 +60,7 @@ T PerformDEC(I8086 &cpu, T value) {
 
     UpdateIncDecStatus(cpu, cached, value);
     const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
-    cpu.Status.O = cached == signBit; // 0x80->0x7F / 0x8000->0x7FFF
+    cpu.Status.O(cached == signBit); // 0x80->0x7F / 0x8000->0x7FFF
     return value;
 }
 

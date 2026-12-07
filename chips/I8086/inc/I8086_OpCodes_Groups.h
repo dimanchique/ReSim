@@ -20,11 +20,13 @@ enum I8086_OpCodes_GRP2 : BYTE {
     GRP2_RCR = 0x03,
     GRP2_SHL = 0x04,
     GRP2_SHR = 0x05,
+    GRP2_SETMO = 0x06,  // undocumented 8086: store all ones
     GRP2_SAR = 0x07
 };
 
 enum I8086_OpCodes_GRP3a : BYTE {
     GRP3a_TEST_Eb_Ib = 0x00,
+    GRP3a_TEST_ALIAS = 0x01,  // 8086 alias of /0
     GRP3a_NOT        = 0x02,
     GRP3a_NEG        = 0x03,
     GRP3a_MUL        = 0x04,
@@ -35,6 +37,7 @@ enum I8086_OpCodes_GRP3a : BYTE {
 
 enum I8086_OpCodes_GRP3b : BYTE {
     GRP3b_TEST_Ev_Iv = 0x00,
+    GRP3b_TEST_ALIAS = 0x01,  // 8086 alias of /0
     GRP3b_NOT        = 0x02,
     GRP3b_NEG        = 0x03,
     GRP3b_MUL        = 0x04,
@@ -55,5 +58,6 @@ enum I8086_OpCodes_GRP5 : BYTE {
     GRP5_CALL_Mp = 0x03,
     GRP5_JMP     = 0x04,
     GRP5_JMP_Mp  = 0x05,
-    GRP5_PUSH    = 0x06
+    GRP5_PUSH    = 0x06,
+    GRP5_PUSH_ALIAS = 0x07  // 8086 alias of /6
 };

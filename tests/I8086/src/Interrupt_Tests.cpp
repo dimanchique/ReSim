@@ -69,10 +69,10 @@ TEST_F(I8086_InterruptFixture, IntImmediatePushesFrameAndJumpsToVector) {
     EXPECT_TRUE(cpu.trapOccurred);
 
     // IF and TF are cleared by the interrupt sequence; other flags survive.
-    EXPECT_EQ(cpu.Status.I, 0);
-    EXPECT_EQ(cpu.Status.T, 0);
-    EXPECT_EQ(cpu.Status.C, 1);
-    EXPECT_EQ(cpu.Status.Z, 1);
+    EXPECT_EQ(cpu.Status.I(), 0);
+    EXPECT_EQ(cpu.Status.T(), 0);
+    EXPECT_EQ(cpu.Status.C(), 1);
+    EXPECT_EQ(cpu.Status.Z(), 1);
 }
 
 TEST_F(I8086_InterruptFixture, Int3UsesFixedVector3) {
@@ -88,7 +88,7 @@ TEST_F(I8086_InterruptFixture, Int3UsesFixedVector3) {
 TEST_F(I8086_InterruptFixture, IntoWithoutOverflowDoesNothing) {
     load({0xCE});
     setVector(4, 0x1111, 0x2222);
-    cpu.Status.O = 0;
+    cpu.Status.O(0);
     cpu.SP = STACK_OFF;
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
@@ -101,7 +101,7 @@ TEST_F(I8086_InterruptFixture, IntoWithoutOverflowDoesNothing) {
 TEST_F(I8086_InterruptFixture, IntoWithOverflowUsesVector4) {
     load({0xCE});
     setVector(4, 0x1111, 0x2222);
-    cpu.Status.O = 1;
+    cpu.Status.O(1);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.PC, 0x1111);
@@ -131,7 +131,7 @@ TEST_F(I8086_InterruptFixture, IretRestoresIpCsAndFlags) {
 
 TEST_F(I8086_InterruptFixture, IntrLineIsMaskedWhenIfIsClear) {
     load({0x90});  // NOP
-    cpu.Status.I = 0;
+    cpu.Status.I(0);
     cpu.RequestInterrupt(0x08);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
@@ -143,7 +143,7 @@ TEST_F(I8086_InterruptFixture, IntrLineIsMaskedWhenIfIsClear) {
 
 TEST_F(I8086_InterruptFixture, IntrLineIsTakenWhenIfIsSet) {
     setVector(0x08, 0x0100, 0x3000);
-    cpu.Status.I = 1;
+    cpu.Status.I(1);
     cpu.RequestInterrupt(0x08);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
@@ -155,7 +155,7 @@ TEST_F(I8086_InterruptFixture, IntrLineIsTakenWhenIfIsSet) {
 
 TEST_F(I8086_InterruptFixture, NmiIsTakenWithIfClearAndUsesVector2) {
     setVector(2, 0x0077, 0x4000);
-    cpu.Status.I = 0;
+    cpu.Status.I(0);
     cpu.RequestNmi();
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
@@ -168,7 +168,7 @@ TEST_F(I8086_InterruptFixture, NmiIsTakenWithIfClearAndUsesVector2) {
 TEST_F(I8086_InterruptFixture, NmiHasPriorityOverIntr) {
     setVector(2, 0x0200, 0x5000);
     setVector(0x09, 0x0300, 0x6000);
-    cpu.Status.I = 1;
+    cpu.Status.I(1);
     cpu.RequestNmi();
     cpu.RequestInterrupt(0x09);
 
@@ -181,12 +181,12 @@ TEST_F(I8086_InterruptFixture, NmiHasPriorityOverIntr) {
 TEST_F(I8086_InterruptFixture, StiDelaysIntrByOneInstruction) {
     load({0xFB, 0x90, 0xF4});  // STI ; NOP ; HLT
     setVector(0x0A, 0x1234, 0x3456);
-    cpu.Status.I = 0;
+    cpu.Status.I(0);
     cpu.RequestInterrupt(0x0A);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);  // STI: IF=1, one-instruction inhibit
     EXPECT_EQ(cpu.PC, CODE_OFF + 1);
-    EXPECT_EQ(cpu.Status.I, 1);
+    EXPECT_EQ(cpu.Status.I(), 1);
     EXPECT_FALSE(cpu.trapOccurred);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);  // NOP executes before INTR is taken

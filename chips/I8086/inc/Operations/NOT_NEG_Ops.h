@@ -30,9 +30,9 @@ T PerformNEG(I8086 &cpu, T value) {
 
     cpu.Status.UpdateStatusByValue<T>(value, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
     const T signBit = static_cast<T>(1u << ((sizeof(T) * 8) - 1));
-    cpu.Status.C = (cached != 0);
-    cpu.Status.O = (cached == signBit);
-    cpu.Status.A = ((cached ^ value) & 0x10) != 0;
+    cpu.Status.C((cached != 0));
+    cpu.Status.O((cached == signBit));
+    cpu.Status.A(((cached ^ value) & 0x10) != 0);
     return value;
 }
 

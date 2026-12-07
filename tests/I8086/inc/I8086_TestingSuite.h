@@ -37,9 +37,9 @@ public:
     }
 
     void CheckStatus(const I8086_Status &targetStatus) const {
-        EXPECT_EQ(cpu.Status.C, targetStatus.C);
-        EXPECT_EQ(cpu.Status.Z, targetStatus.Z);
-        EXPECT_EQ(cpu.Status.P, targetStatus.P);
-        EXPECT_EQ(cpu.Status.S, targetStatus.S);
+        EXPECT_EQ(cpu.Status.C(), targetStatus.C());
+        EXPECT_EQ(cpu.Status.Z(), targetStatus.Z());
+        EXPECT_EQ(cpu.Status.P(), targetStatus.P());
+        EXPECT_EQ(cpu.Status.S(), targetStatus.S());
     }
 };

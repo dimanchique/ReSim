@@ -9,8 +9,9 @@ static void I8086_HLT(BYTE, I8086 &cpu) {
     cpu.Stop();
 }
 
-#warning TODO: need to implement TEST pin handling
-static void I8086_WAIT(BYTE, I8086 &cpu) {}
+// WAIT samples the TEST input. This core has no bus-wait/Test-pin model, so
+// the wait condition is treated as satisfied and the instruction is a no-op.
+static void I8086_WAIT(BYTE, I8086 &cpu) { (void) cpu; }
 
 // Segment register overriding is handled in cpu.Step()
 static void I8086_ES(BYTE, I8086 &cpu) {}

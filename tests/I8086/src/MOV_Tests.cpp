@@ -212,7 +212,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSB) {
     cpu.DI = 0x0500;
     cpu.DS = 0x2000;
     cpu.ES = 0x3000;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     const DWORD src = EFFECTIVE_ADDRESS(cpu.SI, cpu.DS);
     const DWORD dst = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);
@@ -238,7 +238,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSW) {
     cpu.DI = 0x0500;
     cpu.DS = 0x2000;
     cpu.ES = 0x3000;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     const DWORD src = EFFECTIVE_ADDRESS(cpu.SI, cpu.DS);
     const DWORD dst = EFFECTIVE_ADDRESS(cpu.DI, cpu.ES);

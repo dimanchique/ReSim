@@ -79,7 +79,7 @@ TEST_F(I8086_PUSH_Ev_Fixture, PUSH_Ev) {
     modReg.leftOp.memData.dispSize = 0;
     modReg.leftOp.memData.mode = modeBX;
 
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     cpu.AX = 0x0060;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;
@@ -103,7 +103,7 @@ TEST_F(I8086_POP_Ev_Fixture, POP_Ev) {
     modReg.leftOp.memData.dispSize = 0;
     modReg.leftOp.memData.mode = modeBX;
 
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     cpu.AX = 0x0060;
     cpu.BX = 0x009A;
     cpu.DS = 0x4000;

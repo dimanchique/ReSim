@@ -26,13 +26,13 @@ public:
 
     void CM_CanComplimentCarry(bool initialCarry) {
         // given:
-        cpu.Status.C = initialCarry;
+        cpu.Status.C(initialCarry);
 
         // when:
         TestImpliedInstruction(CMC);
 
         // then:
-        EXPECT_EQ(cpu.Status.C, !initialCarry);
+        EXPECT_EQ(cpu.Status.C(), !initialCarry);
     }
 };
 
@@ -80,9 +80,9 @@ TEST_F(I8086_ST_CL_CM_Fixture, HLT_StopsRunWithoutCycleUnderflow) {
     EXPECT_LT(cycles, 64u);
     EXPECT_EQ(cpu.PC, 0x1002);
 
-    // A second Run() must not execute anything else.
+    // A second Run() must not execute anything else, so it reports no cycles.
     const U32 cyclesAgain = cpu.RunUnpaced();
-    EXPECT_EQ(cyclesAgain, cycles);
+    EXPECT_EQ(cyclesAgain, 0u);
     EXPECT_EQ(cpu.PC, 0x1002);
 }
 
@@ -102,7 +102,6 @@ TEST_F(I8086_ST_CL_CM_Fixture, ResetClearsStopRequest) {
     // Reset restores the architectural reset state; set up a small program.
     cpu.CS = 0x1000;
     cpu.PC = 0x1000;
-    cpu.currentSegment = &cpu.DS;
     mem[effectiveAddress++] = NOP;
     mem[effectiveAddress] = I8086_STOP_OPCODE;
 

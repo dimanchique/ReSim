@@ -33,12 +33,12 @@ TEST_F(I8086_ADD_Fixture, ADD_Ev_Gv_BX_Addressed_AX) {
     EXPECT_EQ(result, refValue);
 
 // Test flags
-    EXPECT_FALSE(cpu.Status.C); // No carry
-    EXPECT_FALSE(cpu.Status.A);  // Auxiliary carry occurred
-    EXPECT_FALSE(cpu.Status.O); // No overflow
-    EXPECT_FALSE(cpu.Status.S);  // Not negative
-    EXPECT_FALSE(cpu.Status.Z);  // Not zero
-    EXPECT_FALSE(cpu.Status.P);  // 0x8C has odd parity in its low byte
+    EXPECT_FALSE(cpu.Status.C()); // No carry
+    EXPECT_FALSE(cpu.Status.A());  // Auxiliary carry occurred
+    EXPECT_FALSE(cpu.Status.O()); // No overflow
+    EXPECT_FALSE(cpu.Status.S());  // Not negative
+    EXPECT_FALSE(cpu.Status.Z());  // Not zero
+    EXPECT_FALSE(cpu.Status.P());  // 0x8C has odd parity in its low byte
 }
 
 // AX <-- AX + BX
@@ -54,12 +54,12 @@ TEST_F(I8086_ADD_Fixture, ADD_Gv_Ev_AX_BX) {
     EXPECT_EQ(cpu.AX, refValue);
 
 // Test flags
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test1) {
@@ -67,12 +67,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test1) {
     EXPECT_EQ(cpu.AL, 0x11 + 0x22);
 
     // Test flags
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P); // 0x33 has even parity
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P()); // 0x33 has even parity
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test2_WithCarry) {
@@ -80,12 +80,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test2_WithCarry) {
     EXPECT_EQ(cpu.AL, 0x00);
 
     // Test flags
-    EXPECT_TRUE(cpu.Status.C); // Carry occurred
-    EXPECT_TRUE(cpu.Status.A); // Auxiliary carry occurred
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.Z); // Zero result
-    EXPECT_TRUE(cpu.Status.P); // 0x00 has even parity
+    EXPECT_TRUE(cpu.Status.C()); // Carry occurred
+    EXPECT_TRUE(cpu.Status.A()); // Auxiliary carry occurred
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.Z()); // Zero result
+    EXPECT_TRUE(cpu.Status.P()); // 0x00 has even parity
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test3_WithOverflow) {
@@ -93,12 +93,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_Test3_WithOverflow) {
     EXPECT_EQ(cpu.AL, 0x80);
 
     // Test flags
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_TRUE(cpu.Status.O); // Signed overflow occurred
-    EXPECT_TRUE(cpu.Status.S); // Negative result
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.P);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_TRUE(cpu.Status.O()); // Signed overflow occurred
+    EXPECT_TRUE(cpu.Status.S()); // Negative result
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.P());
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test1) {
@@ -106,12 +106,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test1) {
     EXPECT_EQ(cpu.AX, 0x1111 + 0x2222);
 
     // Test flags
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_FALSE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_FALSE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test2_WithCarry) {
@@ -119,12 +119,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test2_WithCarry) {
     EXPECT_EQ(cpu.AX, 0x0000);
 
     // Test flags
-    EXPECT_TRUE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_FALSE(cpu.Status.O);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_FALSE(cpu.Status.O());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test3_WithOverflow) {
@@ -132,12 +132,12 @@ TEST_F(I8086_ADD_IM_Fixture, ADD_AX_Iv_Test3_WithOverflow) {
     EXPECT_EQ(cpu.AX, 0x8000);
 
     // Test flags
-    EXPECT_FALSE(cpu.Status.C);
-    EXPECT_TRUE(cpu.Status.A);
-    EXPECT_TRUE(cpu.Status.O);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.Z);
-    EXPECT_TRUE(cpu.Status.P); // parity uses the low byte only (0x00)
+    EXPECT_FALSE(cpu.Status.C());
+    EXPECT_TRUE(cpu.Status.A());
+    EXPECT_TRUE(cpu.Status.O());
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.Z());
+    EXPECT_TRUE(cpu.Status.P()); // parity uses the low byte only (0x00)
 }
 
 // Test with different addressing modes
@@ -183,9 +183,9 @@ TEST_F(I8086_ADD_Fixture, ADD_Gb_Eb_AL_BH) {
 TEST_F(I8086_ADD_IM_Fixture, ADD_AL_Ib_ZeroResult) {
     TestAccumulatorWithImmediateData<BYTE>(0x00, 0x00, ADD_AL_Ib);
     EXPECT_EQ(cpu.AL, 0x00);
-    EXPECT_TRUE(cpu.Status.Z);
-    EXPECT_FALSE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.Z());
+    EXPECT_FALSE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 // 00 C7 = ADD BH, AL: reg=AL (source), r/m=BH (destination)

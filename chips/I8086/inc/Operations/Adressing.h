@@ -57,12 +57,7 @@ FORCE_INLINE void I8086_Ex_Ix(I8086 &cpu,
 
     callback(cpu, instructionResult);
 
-    // TEST (F6/F7 /0) computes its AND result only for the flags and must not
-    // modify the operand. Keep this guard in the shared helper so callers
-    // still using the old default cannot corrupt the operand; new callers
-    // should use I8086_Ex_Ix_NoStore() / pass shouldStoreResult = false.
-    const bool isFlagsOnlyTest = (callback == &PerformTEST<T>);
-    if (shouldStoreResult && !isFlagsOnlyTest)
+    if (shouldStoreResult)
         instructionData.leftOp.set(cpu, instructionResult.leftOp.after);
 }
 

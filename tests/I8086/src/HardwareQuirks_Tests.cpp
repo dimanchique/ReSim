@@ -81,7 +81,7 @@ TEST_F(I8086_HardwareQuirksFixture, DaaOf9AWithAuxCarrySkipsHighCorrection) {
     // With AF=1, 0x9A receives only the +6 low correction: 0xA0.
     load({0x27, 0x27, 0xF4});  // DAA ; DAA ; HLT
     cpu.AL = 0x9A;
-    cpu.Status.A = 1;
+    cpu.Status.A(1);
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.AL, 0xA0);
 
@@ -90,10 +90,10 @@ TEST_F(I8086_HardwareQuirksFixture, DaaOf9AWithAuxCarrySkipsHighCorrection) {
     cpu.CS = CODE_SEG;
     cpu.PC = CODE_OFF;
     cpu.AL = 0x9A;
-    cpu.Status.A = 0;
+    cpu.Status.A(0);
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.AL, 0x00);
-    EXPECT_EQ(cpu.Status.C, 1);
+    EXPECT_EQ(cpu.Status.C(), 1);
 }
 
 TEST_F(I8086_HardwareQuirksFixture, RepPrefixNegatesImulProduct) {
@@ -150,11 +150,11 @@ TEST_F(I8086_HardwareQuirksFixture, SetmoStoresAllOnes) {
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.DL, 0xFF);
-    EXPECT_EQ(cpu.Status.C, 0);
-    EXPECT_EQ(cpu.Status.A, 0);
-    EXPECT_EQ(cpu.Status.O, 0);
-    EXPECT_EQ(cpu.Status.S, 1);
-    EXPECT_EQ(cpu.Status.Z, 0);
+    EXPECT_EQ(cpu.Status.C(), 0);
+    EXPECT_EQ(cpu.Status.A(), 0);
+    EXPECT_EQ(cpu.Status.O(), 0);
+    EXPECT_EQ(cpu.Status.S(), 1);
+    EXPECT_EQ(cpu.Status.Z(), 0);
 }
 
 TEST_F(I8086_HardwareQuirksFixture, AamZeroRaisesDivideError) {
@@ -173,7 +173,7 @@ TEST_F(I8086_HardwareQuirksFixture, AamZeroRaisesDivideError) {
 TEST_F(I8086_HardwareQuirksFixture, Opcode60AliasesConditionalJump70) {
     // 60 is an 8086 alias of JO (0x70). OF=1, disp=0x02.
     load({0x60, 0x02, 0xF4});
-    cpu.Status.O = 1;
+    cpu.Status.O(1);
 
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.PC, CODE_OFF + 4);

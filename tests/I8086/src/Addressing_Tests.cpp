@@ -4,6 +4,7 @@
 #include "I8086.h"
 #include "bus.h"
 #include "memory.h"
+#include "io_device.h"
 
 // Physical-address conformance for the 8086's 20-bit bus.
 //
@@ -12,6 +13,24 @@
 // must not leak outside the 1 MiB address space: before this was fixed the
 // macro returned plain integers, so segment 0xFFFF:0x0010 read address 0x100000
 // (out of range -> 0xFF) instead of wrapping to 0x00000.
+namespace {
+
+// Catches any bus cycle that escapes the 8086's 1 MiB physical address space.
+class OutOfRangeProbe : public IO_Device<DWORD> {
+public:
+    mutable U32 reads = 0;
+    U32 writes = 0;
+
+    BYTE Read(DWORD) const override {
+        ++reads;
+        return 0x5A;
+    }
+
+    void Write(DWORD, BYTE) override { ++writes; }
+};
+
+}  // namespace
+
 class I8086_AddressingFixture : public testing::Test {
 protected:
     Memory<DWORD> mem{1024 * 1024};
@@ -151,4 +170,25 @@ TEST_F(I8086_AddressingFixture, IndirectFarPointerWrapsAtTopOfMemory) {
     ASSERT_EQ(cpu.Step(), StepResult::Ok);
     EXPECT_EQ(cpu.PC, 0x0040);
     EXPECT_EQ(cpu.CS, 0x2000);
+}
+
+TEST_F(I8086_AddressingFixture, NoBusCycleEscapesOneMegabyte) {
+    OutOfRangeProbe probe;
+    ASSERT_TRUE(bus.Attach(&probe, 0x100000, 0x10001F));
+
+    // Every path that used to compute a 21-bit address.
+    cpu.Read<WORD>(0xFFFFF);
+    cpu.Write<WORD>(0xFFFFF, 0x1234);
+    cpu.ReadSegmented<WORD>(0xFFFF, 0xFFFF);
+    cpu.WriteSegmented<WORD>(0xFFFF, 0xFFFF, 0x1234);
+
+    cpu.SS = 0xFFFF;
+    cpu.SP = 0x0000;
+    cpu.PushDataToStack(0x1234);
+    cpu.SS = 0xFFFF;
+    cpu.SP = 0x0000;
+    cpu.PopDataFromStack();
+
+    EXPECT_EQ(probe.reads, 0u);
+    EXPECT_EQ(probe.writes, 0u);
 }

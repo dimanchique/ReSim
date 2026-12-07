@@ -61,10 +61,10 @@ void I8086_MOV_Ew_Sw(BYTE, I8086 &cpu) {
 
 template<typename T>
 void I8086_MOVSX(I8086 &cpu) {
-    const T data = cpu.ReadSegmented<T>(cpu.SI, *cpu.currentSegment);
+    const T data = cpu.ReadSegmented<T>(cpu.SI, cpu.GetSegmentValue(cpu.currentSegment));
     cpu.WriteSegmented<T>(cpu.DI, cpu.ES, data);
 
-    const int8_t bias = sizeof(T) * (cpu.Status.D == 0 ? 1 : -1);
+    const int8_t bias = sizeof(T) * (cpu.Status.D() == 0 ? 1 : -1);
     cpu.SI += bias;
     cpu.DI += bias;
 }

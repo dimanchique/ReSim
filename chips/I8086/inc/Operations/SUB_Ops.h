@@ -11,10 +11,9 @@ void PerformSUB(I8086 &cpu, InstructionResult<T> &result) {
     result.rightOp.after = result.rightOp.before; // Preserve source operand
 
     // Calculate flags
-    cpu.Status.C = before < result.rightOp.before; // Carry
-    cpu.Status.A = (before & 0xF) < (result.rightOp.before & 0xF); // Auxiliary
-    cpu.Status.O =
-            ((before ^ result.rightOp.before) & (before ^ result.leftOp.after)) >> (sizeof(T) * 8 - 1); // Overflow
+    cpu.Status.C(before < result.rightOp.before); // Carry
+    cpu.Status.A((before & 0xF) < (result.rightOp.before & 0xF)); // Auxiliary
+    cpu.Status.O(((before ^ result.rightOp.before) & (before ^ result.leftOp.after)) >> (sizeof(T) * 8 - 1)); // Overflow
     cpu.Status.UpdateStatusByValue(result.leftOp.after, I8086_Status_S | I8086_Status_Z | I8086_Status_P);
 }
 

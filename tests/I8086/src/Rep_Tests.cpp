@@ -24,7 +24,6 @@ protected:
         cpu.SS = 0x0000;
         cpu.ES = 0x0000;
         cpu.PC = CODE_OFFSET;
-        cpu.currentSegment = &cpu.DS;
         // Reset vector used by Run() is a real memory read.
         mem.Write(0xFFFC, CODE_OFFSET & 0xFF);
         mem.Write(0xFFFD, CODE_OFFSET >> 8);
@@ -51,7 +50,7 @@ TEST_F(I8086_RepFixture, REP_MOVSB_CopiesCXBytesAndClearsCX) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 4;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -71,7 +70,7 @@ TEST_F(I8086_RepFixture, REP_MOVSW_CopiesCXWordsAndAdvancesIndexesByFour) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 2;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -89,7 +88,7 @@ TEST_F(I8086_RepFixture, REP_STOSB_FillsCXBytesFromAL) {
     cpu.AL = 0x5C;
     cpu.DI = 0x0500;
     cpu.CX = 3;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -112,12 +111,12 @@ TEST_F(I8086_RepFixture, REPE_CMPSB_StopsOnFirstUnequalByte) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 4;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
     // Two equal pairs, then the third pair differs: three iterations executed.
-    EXPECT_EQ(cpu.Status.Z, 0) << "REPE stops with ZF clear on mismatch";
+    EXPECT_EQ(cpu.Status.Z(), 0) << "REPE stops with ZF clear on mismatch";
     EXPECT_EQ(cpu.CX, 1u) << "CX must count only the three compared pairs";
     EXPECT_EQ(cpu.SI, 0x0203u);
     EXPECT_EQ(cpu.DI, 0x0403u);
@@ -136,12 +135,12 @@ TEST_F(I8086_RepFixture, REPNE_CMPSB_StopsOnFirstEqualByte) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 4;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
     // First pair differs (continue), second pair matches (stop): two iterations.
-    EXPECT_EQ(cpu.Status.Z, 1) << "REPNE stops with ZF set on a match";
+    EXPECT_EQ(cpu.Status.Z(), 1) << "REPNE stops with ZF set on a match";
     EXPECT_EQ(cpu.CX, 2u) << "CX must count only the two compared pairs";
     EXPECT_EQ(cpu.SI, 0x0202u);
     EXPECT_EQ(cpu.DI, 0x0402u);
@@ -156,11 +155,11 @@ TEST_F(I8086_RepFixture, REPNE_SCASB_StopsWhenALMatchesScannedByte) {
     cpu.AL = 0x30;
     cpu.DI = 0x0600;
     cpu.CX = 4;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
-    EXPECT_EQ(cpu.Status.Z, 1) << "REPNE SCASB stops when AL equals ES:[DI]";
+    EXPECT_EQ(cpu.Status.Z(), 1) << "REPNE SCASB stops when AL equals ES:[DI]";
     EXPECT_EQ(cpu.CX, 1u) << "three bytes were scanned before the match";
     EXPECT_EQ(cpu.DI, 0x0603u) << "DI points just past the matching byte";
     EXPECT_EQ(mem.Read(0x0602), 0x30) << "SCASB must not modify the scanned byte";
@@ -172,7 +171,7 @@ TEST_F(I8086_RepFixture, REP_MOVSB_WithZeroCX_DoesNotExecute) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 0;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
@@ -188,7 +187,7 @@ TEST_F(I8086_RepFixture, LOCK_Prefix_MOVSB_RunsOnceAndLeavesCXAlone) {
     cpu.SI = 0x0200;
     cpu.DI = 0x0400;
     cpu.CX = 3;
-    cpu.Status.D = 0;
+    cpu.Status.D(0);
 
     cpu.RunUnpaced();
 
