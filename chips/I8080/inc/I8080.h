@@ -63,6 +63,47 @@ public:
     StepResult Step() override;
 
     /**
+     * @brief Enable interrupts (EI).
+     * @details INTE is set immediately, but interrupt recognition is delayed
+     * until after the instruction following EI, matching the 8080.
+     */
+    void EnableInterrupts() {
+        inte = true;
+        eiDelay = true;
+    }
+
+    /** @brief Disable interrupts (DI). */
+    void DisableInterrupts() {
+        inte = false;
+        eiDelay = false;
+    }
+
+    /**
+     * @brief Request a maskable interrupt with an RST vector (0..7).
+     * @details The INT line is level-sensitive on real hardware. This helper
+     * asserts it and selects the vector the device will supply during INTA.
+     * The line is cleared when the interrupt is acknowledged.
+     */
+    void RequestInterrupt(const BYTE vector) {
+        intVector = static_cast<BYTE>(vector & 0x07);
+        intLine = true;
+    }
+
+    /** @brief Assert or release the INT line without changing the vector. */
+    void SetInterruptLine(const bool active) { intLine = active; }
+
+    /** @brief Select the RST vector supplied during the next INTA. */
+    void SetInterruptVector(const BYTE vector) {
+        intVector = static_cast<BYTE>(vector & 0x07);
+    }
+
+    /** @brief Release the INT line. */
+    void ClearInterrupt() { intLine = false; }
+
+    [[nodiscard]] bool GetInterruptEnable() const { return inte; }
+    [[nodiscard]] bool GetInterruptLine() const { return intLine; }
+
+    /**
      * @brief Fetch byte from memory address PC points to.
      * @note Increments PC. Increments cycles count by 3.
      * @return Fetched byte.
@@ -182,6 +223,33 @@ public:
         *high = ReadByte(SP++);
     }
 
+private:
+    /**
+     * @brief Acknowledge a pending maskable interrupt.
+     * @details Pushes the current PC, jumps to RST vector * 8 and accounts for
+     * the 11 T-state INTA cycle. INTE is cleared; the ISR must execute EI.
+     * @return true when an interrupt was serviced.
+     */
+    FORCE_INLINE bool ServicePendingInterrupt() {
+        if (!inte || !intLine)
+            return false;
+
+        intLine = false;
+        inte = false;
+        eiDelay = false;
+
+        PushProgramCounterToStack();
+        PC = static_cast<WORD>(intVector << 3);
+        cycles += 4;  // 7 for the push above + 4 INTA/decode = 11 T-states
+        return true;
+    }
+
 protected:
     Bus<WORD>* ioBus = nullptr;
+
+private:
+    bool inte = false;
+    bool eiDelay = false;
+    bool intLine = false;
+    BYTE intVector = 7;
 };

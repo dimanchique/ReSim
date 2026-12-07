@@ -18,11 +18,22 @@ void I8080::Reset() noexcept {
     stop_requested = false;
     cycles = 0;
 
+    inte = false;
+    eiDelay = false;
+    intLine = false;
+    intVector = 7;
 }
 
 StepResult I8080::Step() {
     if (bus == nullptr)
         return StepResult::Trap;
+
+    // EI enables interrupts, but the 8080 executes one more instruction before
+    // an interrupt can be recognised. Clear the delay on that instruction.
+    if (eiDelay)
+        eiDelay = false;
+    else if (ServicePendingInterrupt())
+        return StepResult::Ok;
 
 #ifdef PRINT_DIAGNOSTICS
     std::cout << std::hex
