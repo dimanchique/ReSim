@@ -7,7 +7,9 @@
 - `chips/MOS6502/inc/MOS6502_OpNames_Main.h` — 256-slot names table (tests/docs);
 - `chips/MOS6502/inc/MOS6502_OpHandlers_Main.h` — 256-slot hot dispatch table;
 - `chips/MOS6502/inc/MOS6502_OpMetadata_Main.h` — cold metadata table;
-- `chips/MOS6502/INSTRUCTIONS_Main.MD` — instruction list and encoding table.
+- `chips/MOS6502/INSTRUCTIONS_Main.MD` — instruction list and encoding table;
+- `tests/MOS6502/inc/MOS6502_CycleReferenceTable.h` — independent test-side
+  table of base/page-cross/branch-taken cycles and instruction lengths.
 
 ## Columns
 
@@ -50,7 +52,9 @@ Do not edit the generated files by hand.
 - `chips/I8080/inc/I8080_OpCodes_Main.h` — opcode enum;
 - `chips/I8080/inc/I8080_OpHandlers_Main.h` — 256-slot hot dispatch table;
 - `chips/I8080/inc/I8080_OpMetadata_Main.h` — cold metadata table;
-- `chips/I8080/INSTRUCTIONS_Main.MD` — instruction list and encoding table.
+- `chips/I8080/INSTRUCTIONS_Main.MD` — instruction list and encoding table;
+- `tests/I8080/inc/I8080_CycleReferenceTable.h` — independent test-side table
+  of base/taken T-states and instruction lengths.
 
 ### Columns
 
