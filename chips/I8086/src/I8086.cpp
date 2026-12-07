@@ -3,6 +3,7 @@
 #include "I8086_Cycles.h"
 #include "I8086_OpCodes_Main.h"
 #include "I8086_OpHelpers.h"
+#include "Operations/INT_Ops.h"
 
 void I8086::Reset() noexcept {
     PC = 0x0000;
@@ -17,12 +18,19 @@ void I8086::Reset() noexcept {
 
     ResetTrapRecord();
     escCount = 0;
+    ClearInterruptRequests();
+    interruptInhibit = false;
 
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
     cycles = 0;
 }
 
 namespace {
+
+// Approximate 8086 interrupt response (interrupt acknowledge bus cycles plus
+// the flag/CS/IP pushes). Kept deterministic; instruction-level tests compare
+// final state, not per-cycle timing of externally requested interrupts.
+constexpr U32 InterruptResponseCycles = 61;
 
 // String opcodes are the only ones that can be repeated by F2/F3. They carry
 // no ModRM/immediate bytes, so a REP iteration can re-dispatch the same opcode
@@ -92,6 +100,22 @@ U32 GroupBase(const BYTE opCode, const BYTE extension, const bool memoryForm) {
 }  // namespace
 
 StepResult I8086::Step() {
+    // INTR/NMI are sampled between instructions. NMI has priority and is not
+    // maskable; INTR is honoured only when IF=1. STI leaves one instruction of
+    // inhibit so an interrupt is not taken immediately after it, matching the
+    // 8086's documented one-instruction delay.
+    if (!interruptInhibit && (nmiPending || (intrPending && Status.I))) {
+        const WORD vector = nmiPending ? 2 : intrVector;
+        if (nmiPending)
+            nmiPending = false;
+        else
+            intrPending = false;
+        I8086_Interrupt(*this, vector);
+        AddCycles(InterruptResponseCycles);
+        return StepResult::Ok;
+    }
+    interruptInhibit = false;
+
     // Reset segment to default (DS) before each instruction fetch.
     // Segment override prefixes (ES/CS/SS/DS at 0x26/0x2E/0x36/0x3E)
     // will change this for the following instruction only.

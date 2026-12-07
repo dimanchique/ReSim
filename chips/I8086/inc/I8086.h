@@ -58,10 +58,32 @@ public:
 
     // Observable interrupt/debug state. Kept per CPU instance so multiple
     // emulated CPUs and parallel tests never share trap records or counters.
-    // lastTrapVector: 0xFFFF = none, 0xFFFE = IRET.
+    // lastTrapVector is the last vector the CPU actually serviced.
     WORD lastTrapVector = 0xFFFF;
     bool trapOccurred = false;
     U32 escCount = 0;
+
+    // External interrupt request lines. A software INT instruction is handled
+    // by its handler; these flags model the INTR/NMI pins sampled by Step().
+    // INTR is level-sensitive and masked by IF; NMI is edge-triggered and
+    // uses the fixed vector 2.
+    bool intrPending = false;
+    WORD intrVector = 0;
+    bool nmiPending = false;
+    // STI does not recognise INTR until one more instruction has executed.
+    bool interruptInhibit = false;
+
+    void RequestInterrupt(const BYTE vector) noexcept {
+        intrPending = true;
+        intrVector = vector;
+    }
+
+    void RequestNmi() noexcept { nmiPending = true; }
+
+    void ClearInterruptRequests() noexcept {
+        intrPending = false;
+        nmiPending = false;
+    }
 
     void ResetTrapRecord() noexcept {
         lastTrapVector = 0xFFFF;

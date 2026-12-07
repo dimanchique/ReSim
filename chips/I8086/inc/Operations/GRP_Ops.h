@@ -185,7 +185,7 @@ void I8086_GRP2_Ev_CL(BYTE, I8086 &cpu) {
 //   MUL  -> CF=OF=1 if the high half of the double-width product is non-zero.
 //   IMUL -> CF=OF=1 if the high half is not the sign extension of the low half.
 // Divide errors (divide by zero, or a quotient too large for the destination)
-// are reported with the INT 0 trap stub instead of an uncaught C++ exception.
+// are routed through the real INT 0 vector instead of an uncaught C++ exception.
 template<typename T>
 FORCE_INLINE void GRP_ClearArithmeticFlags(I8086 &cpu) {
     cpu.Status.C = 0;
@@ -273,28 +273,28 @@ inline void GRP_DIV(I8086 &cpu, const ModRegByte &modReg) {
 
     if constexpr (std::is_same_v<T, BYTE>) {
         if (operand == 0) {
-            I8086_Trap(cpu, 0);  // divide error -> INT 0 trap stub
+            I8086_Interrupt(cpu, 0);  // divide error -> INT 0
             return;
         }
         const WORD dividend = cpu.AX;
         const DWORD divisor = static_cast<DWORD>(operand);
         const DWORD quotient = static_cast<DWORD>(dividend) / divisor;
         if (quotient > 0xFFu) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         cpu.AL = static_cast<BYTE>(quotient);
         cpu.AH = static_cast<BYTE>(static_cast<DWORD>(dividend) % divisor);
     } else {
         if (operand == 0) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         const DWORD dividend = (static_cast<DWORD>(cpu.DX) << 16) | static_cast<DWORD>(cpu.AX);
         const DWORD divisor = static_cast<DWORD>(operand);
         const DWORD quotient = dividend / divisor;
         if (quotient > 0xFFFFu) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         cpu.AX = static_cast<WORD>(quotient);
@@ -313,13 +313,13 @@ inline void GRP_IDIV(I8086 &cpu, const ModRegByte &modReg) {
     if constexpr (std::is_same_v<T, BYTE>) {
         const int64_t divisor = GRP_SignedByte(operand);
         if (divisor == 0) {
-            I8086_Trap(cpu, 0);  // divide error -> INT 0 trap stub
+            I8086_Interrupt(cpu, 0);  // divide error -> INT 0
             return;
         }
         const int64_t dividend = GRP_SignedWord(cpu.AX);
         const int64_t quotient = dividend / divisor;  // truncated toward zero
         if (quotient < -128 || quotient > 127) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         cpu.AL = static_cast<BYTE>(static_cast<U32>(quotient) & 0xFFu);
@@ -327,13 +327,13 @@ inline void GRP_IDIV(I8086 &cpu, const ModRegByte &modReg) {
     } else {
         const int64_t divisor = GRP_SignedWord(operand);
         if (divisor == 0) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         const int64_t dividend = GRP_SignedWordPair(cpu.DX, cpu.AX);
         const int64_t quotient = dividend / divisor;
         if (quotient < -32768 || quotient > 32767) {
-            I8086_Trap(cpu, 0);
+            I8086_Interrupt(cpu, 0);
             return;
         }
         cpu.AX = static_cast<WORD>(static_cast<U32>(quotient) & 0xFFFFu);
