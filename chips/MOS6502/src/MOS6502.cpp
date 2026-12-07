@@ -20,6 +20,11 @@ void MOS6502::Reset() noexcept {
 }
 
 StepResult MOS6502::Step() {
+    // Without a memory bus there is nothing to fetch. Report the same Trap
+    // result as the other cores instead of dereferencing a null pointer.
+    if (bus == nullptr)
+        return StepResult::Trap;
+
     // A host-requested trap is checked before the opcode fetch, so PC and
     // cycles describe the instruction that was *not* executed.
     if (trapRequested) {
@@ -39,6 +44,9 @@ StepResult MOS6502::Step() {
     const MOS6502_OpHandler instruction = MOS6502_OpHandlers_Main[opCode];
     if (instruction == nullptr) {
         NotifyInvalidOpcode(opCode);
+        // Match I8086: an invalid opcode latches the stop request so a
+        // subsequent Run() does not retry the same byte.
+        Stop();
         return StepResult::InvalidOpcode;
     }
 
@@ -92,6 +100,11 @@ bool MOS6502::ServicePendingInterrupt() {
 }
 
 U32 MOS6502::RunImpl(const RunMode mode) {
+    // A missing memory bus cannot execute anything. There is no separate I/O
+    // bus on the 6502, so this is the only bus to validate.
+    if (bus == nullptr)
+        return 0;
+
     if (stop_requested)
         return 0;
 

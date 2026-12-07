@@ -55,8 +55,12 @@ StepResult I8080::Step() {
     << ") ";
 #endif
 
-    if (instruction == nullptr)
+    if (instruction == nullptr) {
+        // Match I8086: an invalid opcode latches the stop request so a
+        // subsequent Run() does not retry the same byte.
+        Stop();
         return StepResult::InvalidOpcode;
+    }
 
     instruction(*this);
     ++cycles;  // additional decode cycle
@@ -64,6 +68,11 @@ StepResult I8080::Step() {
 }
 
 U32 I8080::RunImpl(const RunMode mode) {
+    // A missing memory bus cannot execute anything. The I/O bus is optional:
+    // IN/OUT already define open-bus behavior when it is not attached.
+    if (bus == nullptr)
+        return 0;
+
     U32 total_cycles = 0;
     StepResult result = StepResult::Stopped;
     const bool paced = mode == RunMode::Paced;
@@ -71,11 +80,15 @@ U32 I8080::RunImpl(const RunMode mode) {
     if (stop_requested)
         return 0;
 
-    do {
+#ifdef PRINT_DIAGNOSTICS
+    WORD prevPC = PC;
+#endif
+
+    while (!stop_requested) {
         cycles = 0;
 
 #ifdef PRINT_DIAGNOSTICS
-        WORD prevPC = PC;
+        prevPC = PC;
 #endif
         result = Step();
 #ifdef PRINT_DIAGNOSTICS
@@ -95,9 +108,12 @@ U32 I8080::RunImpl(const RunMode mode) {
 
         total_cycles += cycles;
 
+        if (result != StepResult::Ok)
+            break;
+
         if (paced && !stop_requested)
             Pace(cycles);
-    } while (result == StepResult::Ok && !stop_requested);
+    }
 
     if (result != StepResult::Ok && result != StepResult::Trap) {
         total_cycles -= 3;  // revert the fetch of the never-executed opcode

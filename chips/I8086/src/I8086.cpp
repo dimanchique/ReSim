@@ -38,8 +38,8 @@ namespace {
 
 StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
     if (opcode == I8086_STOP_OPCODE) {
-        // HLT is a deliberate stop, not an invalid opcode.
-        cpu.Stop();
+        // HLT is a deliberate stop, not an invalid opcode. Step() latches
+        // stop_requested for every non-Ok result.
         return StepResult::Stopped;
     }
 
@@ -47,7 +47,6 @@ StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
     if (instruction == nullptr) {
         // Invalid opcodes stop the run loop as well, but are reported
         // separately so a host can log/diagnose them.
-        cpu.Stop();
         return StepResult::InvalidOpcode;
     }
 
@@ -171,6 +170,11 @@ U32 GroupBase(const BYTE opCode, const BYTE extension, const bool memoryForm) {
 }  // namespace
 
 StepResult I8086::Step() {
+    // Without a memory bus there is nothing to fetch. Report the same Trap
+    // result as the other cores instead of dereferencing a null pointer.
+    if (bus == nullptr)
+        return StepResult::Trap;
+
     const WORD instructionPC = PC;
 
     // Reset segment to default (DS) before each instruction fetch.
@@ -371,6 +375,11 @@ void I8086::PerformSegmentOverriding(BYTE opCode) {
 }
 
 U32 I8086::RunImpl(const RunMode mode) {
+    // A missing memory bus cannot execute anything. The port device is
+    // optional: IN/OUT already define open-bus behavior when it is not attached.
+    if (bus == nullptr)
+        return 0;
+
     if (stop_requested)
         return 0;
 

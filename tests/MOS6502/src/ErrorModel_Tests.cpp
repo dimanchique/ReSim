@@ -35,6 +35,20 @@ public:
     }
 };
 
+TEST_F(MOS6502_ErrorModelFixture, StepWithoutBusReturnsTrap) {
+    cpu.SetBusInstance(nullptr);
+
+    EXPECT_EQ(cpu.Step(), StepResult::Trap);
+    EXPECT_EQ(ErrorRecorder::invalidCount, 0);
+    EXPECT_EQ(ErrorRecorder::trapCount, 0);
+}
+
+TEST_F(MOS6502_ErrorModelFixture, RunUnpacedWithoutBusReturnsZero) {
+    cpu.SetBusInstance(nullptr);
+
+    EXPECT_EQ(cpu.RunUnpaced(), 0u);
+}
+
 TEST_F(MOS6502_ErrorModelFixture, ValidInstructionReturnsOk) {
     cpu.PC = effectiveAddress;
     mem[effectiveAddress] = NOP_IMPL;
@@ -104,6 +118,11 @@ TEST_F(MOS6502_ErrorModelFixture, ResetClearsPendingTrap) {
 TEST_F(MOS6502_ErrorModelFixture, RunUnpacedStopsOnInvalidOpcode) {
     mem[effectiveAddress] = 0x02;
 
+    EXPECT_EQ(cpu.RunUnpaced(), 0u);
+    EXPECT_EQ(cpu.PC, effectiveAddress);
+    EXPECT_EQ(ErrorRecorder::invalidCount, 1);
+
+    // InvalidOpcode latches Stop(): a second Run() must not retry the byte.
     EXPECT_EQ(cpu.RunUnpaced(), 0u);
     EXPECT_EQ(cpu.PC, effectiveAddress);
     EXPECT_EQ(ErrorRecorder::invalidCount, 1);
