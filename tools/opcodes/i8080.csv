@@ -1,0 +1,257 @@
+opcode,name,mnemonic,operands,handler,bytes,cycles,cycles_taken,flags,undocumented,description
+0xCE,ACI,ACI,"A,nn",OpALUImmediate<I8080_AluOp::Adc>,2,7,0,CZPSA,0,Add Immediate Data to Accumulator with Carry
+0x88,ADC_B,ADC,"A,B","OpALU<I8080_AluOp::Adc, I8080_Reg::B>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x89,ADC_C,ADC,"A,C","OpALU<I8080_AluOp::Adc, I8080_Reg::C>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8A,ADC_D,ADC,"A,D","OpALU<I8080_AluOp::Adc, I8080_Reg::D>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8B,ADC_E,ADC,"A,E","OpALU<I8080_AluOp::Adc, I8080_Reg::E>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8C,ADC_H,ADC,"A,H","OpALU<I8080_AluOp::Adc, I8080_Reg::H>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8D,ADC_L,ADC,"A,L","OpALU<I8080_AluOp::Adc, I8080_Reg::L>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8E,ADC_M,ADC,"A,M","OpALU<I8080_AluOp::Adc, I8080_Reg::M>",1,7,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x8F,ADC_A,ADC,"A,A","OpALU<I8080_AluOp::Adc, I8080_Reg::A>",1,4,0,CZPSA,0,Add Register or Memory to Accumulator with Carry
+0x80,ADD_B,ADD,"A,B","OpALU<I8080_AluOp::Add, I8080_Reg::B>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x81,ADD_C,ADD,"A,C","OpALU<I8080_AluOp::Add, I8080_Reg::C>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x82,ADD_D,ADD,"A,D","OpALU<I8080_AluOp::Add, I8080_Reg::D>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x83,ADD_E,ADD,"A,E","OpALU<I8080_AluOp::Add, I8080_Reg::E>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x84,ADD_H,ADD,"A,H","OpALU<I8080_AluOp::Add, I8080_Reg::H>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x85,ADD_L,ADD,"A,L","OpALU<I8080_AluOp::Add, I8080_Reg::L>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0x86,ADD_M,ADD,"A,M","OpALU<I8080_AluOp::Add, I8080_Reg::M>",1,7,0,CZPSA,0,Add Register or Memory To Accumulator
+0x87,ADD_A,ADD,"A,A","OpALU<I8080_AluOp::Add, I8080_Reg::A>",1,4,0,CZPSA,0,Add Register or Memory To Accumulator
+0xC6,ADI,ADI,"A,nn",OpALUImmediate<I8080_AluOp::Add>,2,7,0,CZPSA,0,Add Immediate Data to Accumulator
+0xA0,ANA_B,ANA,"A,B","OpALU<I8080_AluOp::Ana, I8080_Reg::B>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA1,ANA_C,ANA,"A,C","OpALU<I8080_AluOp::Ana, I8080_Reg::C>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA2,ANA_D,ANA,"A,D","OpALU<I8080_AluOp::Ana, I8080_Reg::D>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA3,ANA_E,ANA,"A,E","OpALU<I8080_AluOp::Ana, I8080_Reg::E>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA4,ANA_H,ANA,"A,H","OpALU<I8080_AluOp::Ana, I8080_Reg::H>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA5,ANA_L,ANA,"A,L","OpALU<I8080_AluOp::Ana, I8080_Reg::L>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA6,ANA_M,ANA,"A,M","OpALU<I8080_AluOp::Ana, I8080_Reg::M>",1,7,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xA7,ANA_A,ANA,"A,A","OpALU<I8080_AluOp::Ana, I8080_Reg::A>",1,4,0,CZPSA,0,Logical AND Register or Memory with Accumulator
+0xE6,ANI,ANI,"A,nn",OpALUImmediate<I8080_AluOp::Ana>,2,7,0,CZPSA,0,Logical AND Immediate Data with Accumulator
+0xCD,CALL,CALL,nn,OpCALL,3,17,0,-,0,Call
+0xDD,CALL_DD,CALL,nn,OpCALL,3,17,0,-,1,Call
+0xED,CALL_ED,CALL,nn,OpCALL,3,17,0,-,1,Call
+0xFD,CALL_FD,CALL,nn,OpCALL,3,17,0,-,1,Call
+0xDC,CC,CC,nn,OpCall<I8080_Condition::C>,3,11,17,-,0,Call if Carry bit is one
+0xFC,CM,CM,nn,OpCall<I8080_Condition::M>,3,11,17,-,0,Call if Sign bit is one
+0x2F,CMA,CMA,,I8080_CMA,1,4,0,-,0,Complement Accumulator
+0x3F,CMC,CMC,,I8080_CMC,1,4,0,C,0,Complement Carry
+0xB8,CMP_B,CMP,"A,B","OpALU<I8080_AluOp::Cmp, I8080_Reg::B>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xB9,CMP_C,CMP,"A,C","OpALU<I8080_AluOp::Cmp, I8080_Reg::C>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBA,CMP_D,CMP,"A,D","OpALU<I8080_AluOp::Cmp, I8080_Reg::D>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBB,CMP_E,CMP,"A,E","OpALU<I8080_AluOp::Cmp, I8080_Reg::E>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBC,CMP_H,CMP,"A,H","OpALU<I8080_AluOp::Cmp, I8080_Reg::H>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBD,CMP_L,CMP,"A,L","OpALU<I8080_AluOp::Cmp, I8080_Reg::L>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBE,CMP_M,CMP,"A,M","OpALU<I8080_AluOp::Cmp, I8080_Reg::M>",1,7,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xBF,CMP_A,CMP,"A,A","OpALU<I8080_AluOp::Cmp, I8080_Reg::A>",1,4,0,CZPSA,0,Compare Register or Memory with Accumulator
+0xD4,CNC,CNC,nn,OpCall<I8080_Condition::NC>,3,11,17,-,0,Call if Carry bit is zero
+0xC4,CNZ,CNZ,nn,OpCall<I8080_Condition::NZ>,3,11,17,-,0,Call if Zero bit is zero
+0xF4,CP,CP,nn,OpCall<I8080_Condition::P>,3,11,17,-,0,Call if Sign bit is zero
+0xEC,CPE,CPE,nn,OpCall<I8080_Condition::PE>,3,11,17,-,0,Call if Parity Even
+0xFE,CPI,CPI,"A,nn",OpALUImmediate<I8080_AluOp::Cmp>,2,7,0,CZPSA,0,Compare Immediate Data with Accumulator
+0xE4,CPO,CPO,nn,OpCall<I8080_Condition::PO>,3,11,17,-,0,Call if Parity Odd
+0xCC,CZ,CZ,nn,OpCall<I8080_Condition::Z>,3,11,17,-,0,Call if Zero bit is one
+0x27,DAA,DAA,,I8080_DAA,1,4,0,CZPSA,0,Decimal Adjust Accumulator
+0x09,DAD_B,DAD,"HL,B",OpDAD<I8080_Pair::B>,1,10,0,C,0,"Add 16-bit number stored in B and C, H and L, D and E Registers"
+0x19,DAD_D,DAD,"HL,D",OpDAD<I8080_Pair::D>,1,10,0,C,0,"Add 16-bit number stored in B and C, H and L, D and E Registers"
+0x29,DAD_H,DAD,"HL,H",OpDAD<I8080_Pair::H>,1,10,0,C,0,"Add 16-bit number stored in B and C, H and L, D and E Registers"
+0x39,DAD_SP,DAD,"HL,SP",OpDAD<I8080_Pair::SP>,1,10,0,C,0,"Add 16-bit number stored in B and C, H and L, D and E Registers"
+0x05,DCR_B,DCR,B,OpDCR<I8080_Reg::B>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x0D,DCR_C,DCR,C,OpDCR<I8080_Reg::C>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x15,DCR_D,DCR,D,OpDCR<I8080_Reg::D>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x1D,DCR_E,DCR,E,OpDCR<I8080_Reg::E>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x25,DCR_H,DCR,H,OpDCR<I8080_Reg::H>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x2D,DCR_L,DCR,L,OpDCR<I8080_Reg::L>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x35,DCR_M,DCR,M,OpDCR<I8080_Reg::M>,1,10,0,ZPSA,0,Decrement Register or Memory
+0x3D,DCR_A,DCR,A,OpDCR<I8080_Reg::A>,1,5,0,ZPSA,0,Decrement Register or Memory
+0x0B,DCX_B,DCX,B,OpDCX<I8080_Pair::B>,1,5,0,-,0,Decrement Register Pair
+0x1B,DCX_D,DCX,D,OpDCX<I8080_Pair::D>,1,5,0,-,0,Decrement Register Pair
+0x2B,DCX_H,DCX,H,OpDCX<I8080_Pair::H>,1,5,0,-,0,Decrement Register Pair
+0x3B,DCX_SP,DCX,SP,OpDCX<I8080_Pair::SP>,1,5,0,-,0,Decrement Register Pair
+0xF3,DI,DI,,I8080_DI,1,4,0,-,0,Disable Interrupts
+0xFB,EI,EI,,I8080_EI,1,4,0,-,0,Enable Interrupts
+0x76,HLT,HLT,,I8080_HLT,1,7,0,-,0,Halt CPU
+0xDB,IN,IN,port,I8080_IN,2,10,0,-,0,Input data to accumulator from outcome device
+0x04,INR_B,INR,B,OpINR<I8080_Reg::B>,1,5,0,ZPSA,0,Increment Register or Memory
+0x0C,INR_C,INR,C,OpINR<I8080_Reg::C>,1,5,0,ZPSA,0,Increment Register or Memory
+0x14,INR_D,INR,D,OpINR<I8080_Reg::D>,1,5,0,ZPSA,0,Increment Register or Memory
+0x1C,INR_E,INR,E,OpINR<I8080_Reg::E>,1,5,0,ZPSA,0,Increment Register or Memory
+0x24,INR_H,INR,H,OpINR<I8080_Reg::H>,1,5,0,ZPSA,0,Increment Register or Memory
+0x2C,INR_L,INR,L,OpINR<I8080_Reg::L>,1,5,0,ZPSA,0,Increment Register or Memory
+0x34,INR_M,INR,M,OpINR<I8080_Reg::M>,1,10,0,ZPSA,0,Increment Register or Memory
+0x3C,INR_A,INR,A,OpINR<I8080_Reg::A>,1,5,0,ZPSA,0,Increment Register or Memory
+0x03,INX_B,INX,B,OpINX<I8080_Pair::B>,1,5,0,-,0,Increment Register Pair
+0x13,INX_D,INX,D,OpINX<I8080_Pair::D>,1,5,0,-,0,Increment Register Pair
+0x23,INX_H,INX,H,OpINX<I8080_Pair::H>,1,5,0,-,0,Increment Register Pair
+0x33,INX_SP,INX,SP,OpINX<I8080_Pair::SP>,1,5,0,-,0,Increment Register Pair
+0xDA,JC,JC,nn,OpJump<I8080_Condition::C>,3,10,0,-,0,Jump if Carry bit is one
+0xFA,JM,JM,nn,OpJump<I8080_Condition::M>,3,10,0,-,0,Jump if sign bit is one
+0xC3,JMP,JMP,nn,OpJMP,3,10,0,-,0,Jump
+0xCB,JMP_CB,JMP,nn,OpJMP,3,10,0,-,1,Jump
+0xD2,JNC,JNC,nn,OpJump<I8080_Condition::NC>,3,10,0,-,0,Jump if Carry bit is zero
+0xC2,JNZ,JNZ,nn,OpJump<I8080_Condition::NZ>,3,10,0,-,0,Jump if Zero bit is zero
+0xF2,JP,JP,nn,OpJump<I8080_Condition::P>,3,10,0,-,0,Jump if sign bit is zero
+0xEA,JPE,JPE,nn,OpJump<I8080_Condition::PE>,3,10,0,-,0,Jump if Parity Even
+0xE2,JPO,JPO,nn,OpJump<I8080_Condition::PO>,3,10,0,-,0,Jump if Parity Odd
+0xCA,JZ,JZ,nn,OpJump<I8080_Condition::Z>,3,10,0,-,0,Jump if Zero bit is one
+0x3A,LDA,LDA,nn,I8080_LDA,3,13,0,-,0,Load Data from Accumulator to Memory
+0x0A,LDAX_B,LDAX,B,I8080_LDAX_B,1,7,0,-,0,"Load Accumulator data addressed by B and C, or D and E Registers"
+0x1A,LDAX_D,LDAX,D,I8080_LDAX_D,1,7,0,-,0,"Load Accumulator data addressed by B and C, or D and E Registers"
+0x2A,LHLD,LHLD,nn,I8080_LHLD,3,16,0,-,0,Load H and L Registers from Memory
+0x01,LXI_B,LXI,"B,nn",OpLXI<I8080_Pair::B>,3,10,0,-,0,Load Immediate data into paired Register or SP
+0x11,LXI_D,LXI,"D,nn",OpLXI<I8080_Pair::D>,3,10,0,-,0,Load Immediate data into paired Register or SP
+0x21,LXI_H,LXI,"H,nn",OpLXI<I8080_Pair::H>,3,10,0,-,0,Load Immediate data into paired Register or SP
+0x31,LXI_SP,LXI,"SP,nn",OpLXI<I8080_Pair::SP>,3,10,0,-,0,Load Immediate data into paired Register or SP
+0x40,MOV_B_B,MOV,"B,B","OpMOV<I8080_Reg::B, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x41,MOV_B_C,MOV,"B,C","OpMOV<I8080_Reg::B, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x42,MOV_B_D,MOV,"B,D","OpMOV<I8080_Reg::B, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x43,MOV_B_E,MOV,"B,E","OpMOV<I8080_Reg::B, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x44,MOV_B_H,MOV,"B,H","OpMOV<I8080_Reg::B, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x45,MOV_B_L,MOV,"B,L","OpMOV<I8080_Reg::B, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x46,MOV_B_M,MOV,"B,M","OpMOV<I8080_Reg::B, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x47,MOV_B_A,MOV,"B,A","OpMOV<I8080_Reg::B, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x48,MOV_C_B,MOV,"C,B","OpMOV<I8080_Reg::C, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x49,MOV_C_C,MOV,"C,C","OpMOV<I8080_Reg::C, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x4A,MOV_C_D,MOV,"C,D","OpMOV<I8080_Reg::C, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x4B,MOV_C_E,MOV,"C,E","OpMOV<I8080_Reg::C, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x4C,MOV_C_H,MOV,"C,H","OpMOV<I8080_Reg::C, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x4D,MOV_C_L,MOV,"C,L","OpMOV<I8080_Reg::C, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x4E,MOV_C_M,MOV,"C,M","OpMOV<I8080_Reg::C, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x4F,MOV_C_A,MOV,"C,A","OpMOV<I8080_Reg::C, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x50,MOV_D_B,MOV,"D,B","OpMOV<I8080_Reg::D, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x51,MOV_D_C,MOV,"D,C","OpMOV<I8080_Reg::D, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x52,MOV_D_D,MOV,"D,D","OpMOV<I8080_Reg::D, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x53,MOV_D_E,MOV,"D,E","OpMOV<I8080_Reg::D, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x54,MOV_D_H,MOV,"D,H","OpMOV<I8080_Reg::D, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x55,MOV_D_L,MOV,"D,L","OpMOV<I8080_Reg::D, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x56,MOV_D_M,MOV,"D,M","OpMOV<I8080_Reg::D, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x57,MOV_D_A,MOV,"D,A","OpMOV<I8080_Reg::D, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x58,MOV_E_B,MOV,"E,B","OpMOV<I8080_Reg::E, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x59,MOV_E_C,MOV,"E,C","OpMOV<I8080_Reg::E, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x5A,MOV_E_D,MOV,"E,D","OpMOV<I8080_Reg::E, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x5B,MOV_E_E,MOV,"E,E","OpMOV<I8080_Reg::E, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x5C,MOV_E_H,MOV,"E,H","OpMOV<I8080_Reg::E, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x5D,MOV_E_L,MOV,"E,L","OpMOV<I8080_Reg::E, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x5E,MOV_E_M,MOV,"E,M","OpMOV<I8080_Reg::E, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x5F,MOV_E_A,MOV,"E,A","OpMOV<I8080_Reg::E, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x60,MOV_H_B,MOV,"H,B","OpMOV<I8080_Reg::H, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x61,MOV_H_C,MOV,"H,C","OpMOV<I8080_Reg::H, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x62,MOV_H_D,MOV,"H,D","OpMOV<I8080_Reg::H, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x63,MOV_H_E,MOV,"H,E","OpMOV<I8080_Reg::H, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x64,MOV_H_H,MOV,"H,H","OpMOV<I8080_Reg::H, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x65,MOV_H_L,MOV,"H,L","OpMOV<I8080_Reg::H, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x66,MOV_H_M,MOV,"H,M","OpMOV<I8080_Reg::H, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x67,MOV_H_A,MOV,"H,A","OpMOV<I8080_Reg::H, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x68,MOV_L_B,MOV,"L,B","OpMOV<I8080_Reg::L, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x69,MOV_L_C,MOV,"L,C","OpMOV<I8080_Reg::L, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x6A,MOV_L_D,MOV,"L,D","OpMOV<I8080_Reg::L, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x6B,MOV_L_E,MOV,"L,E","OpMOV<I8080_Reg::L, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x6C,MOV_L_H,MOV,"L,H","OpMOV<I8080_Reg::L, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x6D,MOV_L_L,MOV,"L,L","OpMOV<I8080_Reg::L, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x6E,MOV_L_M,MOV,"L,M","OpMOV<I8080_Reg::L, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x6F,MOV_L_A,MOV,"L,A","OpMOV<I8080_Reg::L, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x70,MOV_M_B,MOV,"M,B","OpMOV<I8080_Reg::M, I8080_Reg::B>",1,7,0,-,0,Transfer Data between Register or Memory
+0x71,MOV_M_C,MOV,"M,C","OpMOV<I8080_Reg::M, I8080_Reg::C>",1,7,0,-,0,Transfer Data between Register or Memory
+0x72,MOV_M_D,MOV,"M,D","OpMOV<I8080_Reg::M, I8080_Reg::D>",1,7,0,-,0,Transfer Data between Register or Memory
+0x73,MOV_M_E,MOV,"M,E","OpMOV<I8080_Reg::M, I8080_Reg::E>",1,7,0,-,0,Transfer Data between Register or Memory
+0x74,MOV_M_H,MOV,"M,H","OpMOV<I8080_Reg::M, I8080_Reg::H>",1,7,0,-,0,Transfer Data between Register or Memory
+0x75,MOV_M_L,MOV,"M,L","OpMOV<I8080_Reg::M, I8080_Reg::L>",1,7,0,-,0,Transfer Data between Register or Memory
+0x77,MOV_M_A,MOV,"M,A","OpMOV<I8080_Reg::M, I8080_Reg::A>",1,7,0,-,0,Transfer Data between Register or Memory
+0x78,MOV_A_B,MOV,"A,B","OpMOV<I8080_Reg::A, I8080_Reg::B>",1,5,0,-,0,Transfer Data between Register or Memory
+0x79,MOV_A_C,MOV,"A,C","OpMOV<I8080_Reg::A, I8080_Reg::C>",1,5,0,-,0,Transfer Data between Register or Memory
+0x7A,MOV_A_D,MOV,"A,D","OpMOV<I8080_Reg::A, I8080_Reg::D>",1,5,0,-,0,Transfer Data between Register or Memory
+0x7B,MOV_A_E,MOV,"A,E","OpMOV<I8080_Reg::A, I8080_Reg::E>",1,5,0,-,0,Transfer Data between Register or Memory
+0x7C,MOV_A_H,MOV,"A,H","OpMOV<I8080_Reg::A, I8080_Reg::H>",1,5,0,-,0,Transfer Data between Register or Memory
+0x7D,MOV_A_L,MOV,"A,L","OpMOV<I8080_Reg::A, I8080_Reg::L>",1,5,0,-,0,Transfer Data between Register or Memory
+0x7E,MOV_A_M,MOV,"A,M","OpMOV<I8080_Reg::A, I8080_Reg::M>",1,7,0,-,0,Transfer Data between Register or Memory
+0x7F,MOV_A_A,MOV,"A,A","OpMOV<I8080_Reg::A, I8080_Reg::A>",1,5,0,-,0,Transfer Data between Register or Memory
+0x06,MVI_B,MVI,"B,nn",OpMVI<I8080_Reg::B>,2,7,0,-,0,Move Immediate Data in specified Register
+0x0E,MVI_C,MVI,"C,nn",OpMVI<I8080_Reg::C>,2,7,0,-,0,Move Immediate Data in specified Register
+0x16,MVI_D,MVI,"D,nn",OpMVI<I8080_Reg::D>,2,7,0,-,0,Move Immediate Data in specified Register
+0x1E,MVI_E,MVI,"E,nn",OpMVI<I8080_Reg::E>,2,7,0,-,0,Move Immediate Data in specified Register
+0x26,MVI_H,MVI,"H,nn",OpMVI<I8080_Reg::H>,2,7,0,-,0,Move Immediate Data in specified Register
+0x2E,MVI_L,MVI,"L,nn",OpMVI<I8080_Reg::L>,2,7,0,-,0,Move Immediate Data in specified Register
+0x36,MVI_M,MVI,"M,nn",OpMVI<I8080_Reg::M>,2,10,0,-,0,Move Immediate Data in specified Register
+0x3E,MVI_A,MVI,"A,nn",OpMVI<I8080_Reg::A>,2,7,0,-,0,Move Immediate Data in specified Register
+0x00,NOP,NOP,,I8080_NOP,1,4,0,-,0,No operation
+0x08,NOP_08,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x10,NOP_10,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x18,NOP_18,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x20,NOP_20,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x28,NOP_28,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x30,NOP_30,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0x38,NOP_38,NOP,,I8080_NOP,1,4,0,-,1,No operation
+0xB0,ORA_B,ORA,"A,B","OpALU<I8080_AluOp::Ora, I8080_Reg::B>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB1,ORA_C,ORA,"A,C","OpALU<I8080_AluOp::Ora, I8080_Reg::C>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB2,ORA_D,ORA,"A,D","OpALU<I8080_AluOp::Ora, I8080_Reg::D>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB3,ORA_E,ORA,"A,E","OpALU<I8080_AluOp::Ora, I8080_Reg::E>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB4,ORA_H,ORA,"A,H","OpALU<I8080_AluOp::Ora, I8080_Reg::H>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB5,ORA_L,ORA,"A,L","OpALU<I8080_AluOp::Ora, I8080_Reg::L>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB6,ORA_M,ORA,"A,M","OpALU<I8080_AluOp::Ora, I8080_Reg::M>",1,7,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xB7,ORA_A,ORA,"A,A","OpALU<I8080_AluOp::Ora, I8080_Reg::A>",1,4,0,CZPSA,0,Logical OR Register or Memory with Accumulator
+0xF6,ORI,ORI,"A,nn",OpALUImmediate<I8080_AluOp::Ora>,2,7,0,CZPSA,0,Logical OR Immediate Data with Accumulator
+0xD3,OUT,OUT,port,I8080_OUT,2,10,0,-,0,Output data from accumulator to outcome device
+0xE9,PCHL,PCHL,,I8080_PCHL,1,5,0,-,0,Insert into program counter data from H and L Registers
+0xC1,POP_B,POP,B,OpPOP<I8080_Pair::B>,1,10,0,-,0,Pop Data off Stack
+0xD1,POP_D,POP,D,OpPOP<I8080_Pair::D>,1,10,0,-,0,Pop Data off Stack
+0xE1,POP_H,POP,H,OpPOP<I8080_Pair::H>,1,10,0,-,0,Pop Data off Stack
+0xF1,POP_PSW,POP,PSW,OpPOP_PSW,1,10,0,-,0,Pop Data off Stack
+0xC5,PUSH_B,PUSH,B,OpPUSH<I8080_Pair::B>,1,11,0,-,0,Push Data on Stack
+0xD5,PUSH_D,PUSH,D,OpPUSH<I8080_Pair::D>,1,11,0,-,0,Push Data on Stack
+0xE5,PUSH_H,PUSH,H,OpPUSH<I8080_Pair::H>,1,11,0,-,0,Push Data on Stack
+0xF5,PUSH_PSW,PUSH,PSW,OpPUSH_PSW,1,11,0,-,0,Push Data on Stack
+0x17,RAL,RAL,,I8080_RAL,1,4,0,C,0,Rotate Accumulator through Carry
+0x1F,RAR,RAR,,I8080_RAR,1,4,0,C,0,Rotate Accumulator through Carry
+0xD8,RC,RC,,OpReturn<I8080_Condition::C>,1,5,11,-,0,Return if Carry bit is one
+0xC9,RET,RET,,OpRET,1,10,0,-,0,Return
+0xD9,RET_D9,RET,,OpRET,1,10,0,-,1,Return
+0x07,RLC,RLC,,I8080_RLC,1,4,0,C,0,Rotate Accumulator Left
+0xF8,RM,RM,,OpReturn<I8080_Condition::M>,1,5,11,-,0,Return if Sign bit is one
+0xD0,RNC,RNC,,OpReturn<I8080_Condition::NC>,1,5,11,-,0,Return if Carry bit is zero
+0xC0,RNZ,RNZ,,OpReturn<I8080_Condition::NZ>,1,5,11,-,0,Return if Zero bit is zero
+0xF0,RP,RP,,OpReturn<I8080_Condition::P>,1,5,11,-,0,Return if Sign bit is zero
+0xE8,RPE,RPE,,OpReturn<I8080_Condition::PE>,1,5,11,-,0,Return if Parity Even
+0xE0,RPO,RPO,,OpReturn<I8080_Condition::PO>,1,5,11,-,0,Return if Parity Odd
+0x0F,RRC,RRC,,I8080_RRC,1,4,0,C,0,Rotate Accumulator Right
+0xC7,RST_0,RST,0,OpRST<0>,1,11,0,-,0,Reset
+0xCF,RST_1,RST,1,OpRST<1>,1,11,0,-,0,Reset
+0xD7,RST_2,RST,2,OpRST<2>,1,11,0,-,0,Reset
+0xDF,RST_3,RST,3,OpRST<3>,1,11,0,-,0,Reset
+0xE7,RST_4,RST,4,OpRST<4>,1,11,0,-,0,Reset
+0xEF,RST_5,RST,5,OpRST<5>,1,11,0,-,0,Reset
+0xF7,RST_6,RST,6,OpRST<6>,1,11,0,-,0,Reset
+0xFF,RST_7,RST,7,OpRST<7>,1,11,0,-,0,Reset
+0xC8,RZ,RZ,,OpReturn<I8080_Condition::Z>,1,5,11,-,0,Return if Zero bit is one
+0x98,SBB_B,SBB,"A,B","OpALU<I8080_AluOp::Sbb, I8080_Reg::B>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x99,SBB_C,SBB,"A,C","OpALU<I8080_AluOp::Sbb, I8080_Reg::C>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9A,SBB_D,SBB,"A,D","OpALU<I8080_AluOp::Sbb, I8080_Reg::D>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9B,SBB_E,SBB,"A,E","OpALU<I8080_AluOp::Sbb, I8080_Reg::E>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9C,SBB_H,SBB,"A,H","OpALU<I8080_AluOp::Sbb, I8080_Reg::H>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9D,SBB_L,SBB,"A,L","OpALU<I8080_AluOp::Sbb, I8080_Reg::L>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9E,SBB_M,SBB,"A,M","OpALU<I8080_AluOp::Sbb, I8080_Reg::M>",1,7,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0x9F,SBB_A,SBB,"A,A","OpALU<I8080_AluOp::Sbb, I8080_Reg::A>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator with Borrow
+0xDE,SBI,SBI,"A,nn",OpALUImmediate<I8080_AluOp::Sbb>,2,7,0,CZPSA,0,Subtract Immediate Data from Accumulator with Borrow
+0x22,SHLD,SHLD,nn,I8080_SHLD,3,16,0,-,0,Store H and L Register in Memory
+0xF9,SPHL,SPHL,,I8080_SPHL,1,5,0,-,0,Load SP from H and L Registers
+0x32,STA,STA,nn,I8080_STA,3,13,0,-,0,Store Accumulator Data from Memory
+0x02,STAX_B,STAX,B,I8080_STAX_B,1,7,0,-,0,"Store Accumulator data in memory addressed by B and C, or D and E Registers"
+0x12,STAX_D,STAX,D,I8080_STAX_D,1,7,0,-,0,"Store Accumulator data in memory addressed by B and C, or D and E Registers"
+0x37,STC,STC,,I8080_STC,1,4,0,C,0,Set Carry
+0x90,SUB_B,SUB,"A,B","OpALU<I8080_AluOp::Sub, I8080_Reg::B>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x91,SUB_C,SUB,"A,C","OpALU<I8080_AluOp::Sub, I8080_Reg::C>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x92,SUB_D,SUB,"A,D","OpALU<I8080_AluOp::Sub, I8080_Reg::D>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x93,SUB_E,SUB,"A,E","OpALU<I8080_AluOp::Sub, I8080_Reg::E>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x94,SUB_H,SUB,"A,H","OpALU<I8080_AluOp::Sub, I8080_Reg::H>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x95,SUB_L,SUB,"A,L","OpALU<I8080_AluOp::Sub, I8080_Reg::L>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x96,SUB_M,SUB,"A,M","OpALU<I8080_AluOp::Sub, I8080_Reg::M>",1,7,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0x97,SUB_A,SUB,"A,A","OpALU<I8080_AluOp::Sub, I8080_Reg::A>",1,4,0,CZPSA,0,Subtract Register or Memory From Accumulator
+0xD6,SUI,SUI,"A,nn",OpALUImmediate<I8080_AluOp::Sub>,2,7,0,CZPSA,0,Subtract Immediate Data from Accumulator
+0xEB,XCHG,XCHG,,I8080_XCHG,1,4,0,-,0,Exchange 16-bit data in H/L with 16-bit data in D/E
+0xA8,XRA_B,XRA,"A,B","OpALU<I8080_AluOp::Xra, I8080_Reg::B>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xA9,XRA_C,XRA,"A,C","OpALU<I8080_AluOp::Xra, I8080_Reg::C>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAA,XRA_D,XRA,"A,D","OpALU<I8080_AluOp::Xra, I8080_Reg::D>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAB,XRA_E,XRA,"A,E","OpALU<I8080_AluOp::Xra, I8080_Reg::E>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAC,XRA_H,XRA,"A,H","OpALU<I8080_AluOp::Xra, I8080_Reg::H>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAD,XRA_L,XRA,"A,L","OpALU<I8080_AluOp::Xra, I8080_Reg::L>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAE,XRA_M,XRA,"A,M","OpALU<I8080_AluOp::Xra, I8080_Reg::M>",1,7,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xAF,XRA_A,XRA,"A,A","OpALU<I8080_AluOp::Xra, I8080_Reg::A>",1,4,0,CZPSA,0,Logical Exclusive-Or Register or Memory with Accumulator
+0xEE,XRI,XRI,"A,nn",OpALUImmediate<I8080_AluOp::Xra>,2,7,0,CZPSA,0,Logical Exclusive-Or Immediate Data with Accumulator
+0xE3,XTHL,XTHL,,I8080_XTHL,1,18,0,-,0,Exchange 16-bit data in H/L with 16-bit data in address from Stack

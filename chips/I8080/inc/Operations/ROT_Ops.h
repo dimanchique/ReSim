@@ -15,8 +15,8 @@
 FORCE_INLINE void PerformRotateLeft(I8080 &cpu, const bool isThroughCarry) {
     const bool carry = cpu.A & (1 << 7);
     cpu.A <<= 1;
-    cpu.A |= isThroughCarry ? cpu.Status.C : carry;
-    cpu.Status.C = carry;
+    cpu.A |= isThroughCarry ? cpu.Status.C() : carry;
+    cpu.Status.C(carry);
 }
 
 /**
@@ -33,8 +33,8 @@ FORCE_INLINE void PerformRotateLeft(I8080 &cpu, const bool isThroughCarry) {
 FORCE_INLINE void PerformRotateRight(I8080 &cpu, const bool isThroughCarry) {
     const bool carry = cpu.A & 1;
     cpu.A >>= 1;
-    cpu.A |= (isThroughCarry ? cpu.Status.C : carry) << 7;
-    cpu.Status.C = carry;
+    cpu.A |= (isThroughCarry ? cpu.Status.C() : carry) << 7;
+    cpu.Status.C(carry);
 }
 
 /**

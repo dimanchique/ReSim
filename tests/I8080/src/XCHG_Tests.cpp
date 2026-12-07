@@ -9,7 +9,7 @@ public:
         mem[0x0000] = XCHG;
         mem[0x0001] = RET;
 
-        cyclesExpected = 5;
+        cyclesExpected = 4;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();

@@ -1,20 +1,29 @@
 #ifdef PRINT_DIAGNOSTICS
 #include <iomanip>
+#include <iostream>
+
+#include "I8080_OpMetadata_Main.h"
 #endif
+
 #include "I8080.h"
-#include "I8080_OpHelpers.h"
+#include "I8080_OpCodes_Main.h"
+#include "I8080_OpHandlers_Main.h"
 
 void I8080::Reset() noexcept {
     PC = 0x0000;
     SP = 0xFFFF;
-    Status.Value = 0;
+    Status.Value = I8080_Status::FixedBits;
 
     // Accumulator and general-purpose registers are not defined after reset and may contain arbitrary values.
     stop_requested = false;
     cycles = 0;
+
 }
 
 StepResult I8080::Step() {
+    if (bus == nullptr)
+        return StepResult::Trap;
+
 #ifdef PRINT_DIAGNOSTICS
     std::cout << std::hex
               << std::setfill('0')
@@ -22,13 +31,34 @@ StepResult I8080::Step() {
               << PC << ": ";
 #endif
     const BYTE opCode = FetchByte();
-    return DecodeInstruction(opCode, *this);
+    if (opCode == I8080_OpCodes_Main::RET && SP == 0xFFFF)
+        return StepResult::Stopped;
+
+    const I8080_OpHandler instruction = I8080_OpHandlers_Main[opCode];
+
+#ifdef PRINT_DIAGNOSTICS
+    std::cout << I8080_OpMetadata_Main[opCode].name
+    << " ("
+    << std::hex
+    << int(opCode)
+    << ") ";
+#endif
+
+    if (instruction == nullptr)
+        return StepResult::InvalidOpcode;
+
+    instruction(*this);
+    ++cycles;  // additional decode cycle
+    return StepResult::Ok;
 }
 
 U32 I8080::RunImpl(const RunMode mode) {
     U32 total_cycles = 0;
     StepResult result = StepResult::Stopped;
     const bool paced = mode == RunMode::Paced;
+
+    if (stop_requested)
+        return 0;
 
     do {
         cycles = 0;
@@ -38,14 +68,16 @@ U32 I8080::RunImpl(const RunMode mode) {
 #endif
         result = Step();
 #ifdef PRINT_DIAGNOSTICS
-        WORD newPC = PC;
-        WORD size = newPC - prevPC;
-        size = size >= 3 ? 3 : size;
+        if (bus != nullptr) {
+            WORD newPC = PC;
+            WORD size = newPC - prevPC;
+            size = size >= 3 ? 3 : size;
 
-        for (BYTE i = 1; i < size; i++) {
-            std::cout << std::hex
-                      << std::setfill('0')
-                      << std::setw(2) << (int) bus->Read(prevPC + i) << " ";
+            for (BYTE i = 1; i < size; i++) {
+                std::cout << std::hex
+                          << std::setfill('0')
+                          << std::setw(2) << (int) bus->Read(prevPC + i) << " ";
+            }
         }
         std::cout << "\n";
 #endif
@@ -56,7 +88,7 @@ U32 I8080::RunImpl(const RunMode mode) {
             Pace(cycles);
     } while (result == StepResult::Ok && !stop_requested);
 
-    if (result != StepResult::Ok) {
+    if (result != StepResult::Ok && result != StepResult::Trap) {
         total_cycles -= 3;  // revert the fetch of the never-executed opcode
         PC--;               // revert the extra PC increment
     }

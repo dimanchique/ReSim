@@ -30,8 +30,30 @@ public:
     DECLARE_PAIRED_REG(BYTE, WORD, D, E);   /**< Paired DE Register */
     DECLARE_PAIRED_REG(BYTE, WORD, H, L);   /**< Paired HL Register */
 
-    void SetDataBusInstance(Bus<WORD>* new_bus) { dataBus = new_bus; }
-    Bus<WORD>* GetDataBus() const { return dataBus; }
+    /**
+     * @brief Set the memory bus used for instruction fetch and data access.
+     * @note Prefer this over the inherited SetBusInstance().
+     */
+    void SetMemoryBus(Bus<WORD>* new_bus) { bus = new_bus; }
+
+    /** @brief Memory bus currently attached to the CPU. */
+    [[nodiscard]] Bus<WORD>* GetMemoryBus() const { return bus; }
+
+    /**
+     * @brief Set the separate 8080 I/O bus used by IN/OUT.
+     * @details The 8080 has a 256-byte I/O address space independent from
+     * memory, so this is intentionally a separate bus.
+     */
+    void SetIoBus(Bus<WORD>* new_bus) { ioBus = new_bus; }
+
+    /** @brief I/O bus currently attached to the CPU. */
+    [[nodiscard]] Bus<WORD>* GetIoBus() const { return ioBus; }
+
+    /** @brief Attach both memory and I/O buses at once. */
+    void SetBuses(Bus<WORD>* newMemoryBus, Bus<WORD>* newIoBus) {
+        bus = newMemoryBus;
+        ioBus = newIoBus;
+    }
 
     void Reset() noexcept override;
 
@@ -117,13 +139,15 @@ public:
 
     /**
      * @brief Push two bytes of data to stack.
+     * @details Writes the high byte first (at the higher address, SP-1) and the
+     * low byte second (at SP-2), matching PUSH B/D/H/PSW on the 8080.
      * @note Increments cycles count by 7. Decrements the Stack Pointer by 2.
-     * @param lsb Low byte to push.
-     * @param msb High byte to push.
+     * @param high High byte to push (B/D/H/A).
+     * @param low Low byte to push (C/E/L/F).
      */
-    FORCE_INLINE void PushDataToStack(const BYTE &lsb, const BYTE &msb) {
-        WriteByte(lsb, --SP);
-        WriteByte(msb, --SP);
+    FORCE_INLINE void PushDataToStack(const BYTE &high, const BYTE &low) {
+        WriteByte(high, --SP);
+        WriteByte(low, --SP);
         ++cycles;
     }
 
@@ -147,15 +171,17 @@ public:
 
     /**
      * @brief Pop two bytes of data from stack.
+     * @details Reads the low byte first (from SP) and the high byte second
+     * (from SP+1), matching POP B/D/H/PSW on the 8080.
      * @note Increments cycles count by 10. Increments the Stack Pointer by 2.
-     * @param lsb Low byte ref to write-back to.
-     * @param msb High byte ref to write-back to.
+     * @param high High byte ref to write back to (B/D/H/A).
+     * @param low Low byte ref to write back to (C/E/L/F).
      */
-    FORCE_INLINE void PopDataFromStack(BYTE* lsb, BYTE* msb) {
-        *msb = ReadByte(SP++);
-        *lsb = ReadByte(SP++);
+    FORCE_INLINE void PopDataFromStack(BYTE* high, BYTE* low) {
+        *low = ReadByte(SP++);
+        *high = ReadByte(SP++);
     }
 
 protected:
-    Bus<WORD>* dataBus = nullptr;
+    Bus<WORD>* ioBus = nullptr;
 };

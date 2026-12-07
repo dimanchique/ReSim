@@ -9,8 +9,8 @@
 void I8080_IN(I8080 &cpu) {
     const BYTE deviceAddress = cpu.FetchByte();
     cpu.cycles += 3;  // 10 T-states total with the base I/O cost
-    Bus<WORD>* dataBus = cpu.GetDataBus();
-    cpu.A = dataBus ? dataBus->Read(deviceAddress) : 0xFF;
+    Bus<WORD>* ioBus = cpu.GetIoBus();
+    cpu.A = ioBus ? ioBus->Read(deviceAddress) : 0xFF;
 }
 
 /**
@@ -21,7 +21,7 @@ void I8080_IN(I8080 &cpu) {
 void I8080_OUT(I8080 &cpu) {
     const BYTE deviceAddress = cpu.FetchByte();
     cpu.cycles += 3;  // OUT is 10 T-states total
-    Bus<WORD>* dataBus = cpu.GetDataBus();
-    if (dataBus)
-        dataBus->Write(deviceAddress, cpu.A);
+    Bus<WORD>* ioBus = cpu.GetIoBus();
+    if (ioBus)
+        ioBus->Write(deviceAddress, cpu.A);
 }

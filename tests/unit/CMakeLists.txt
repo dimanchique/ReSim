@@ -33,3 +33,9 @@ add_test(
     COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/gen_mos6502.py --check
 )
 set_tests_properties(mos6502-codegen-check PROPERTIES LABELS "unit;codegen")
+
+add_test(
+    NAME i8080-codegen-check
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/gen_i8080.py --check
+)
+set_tests_properties(i8080-codegen-check PROPERTIES LABELS "unit;codegen")

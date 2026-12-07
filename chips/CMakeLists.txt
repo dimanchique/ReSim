@@ -19,6 +19,14 @@ foreach(chipdir ${subdirs})
                 if(NOT mos6502_codegen_result EQUAL 0)
                     message(FATAL_ERROR "MOS6502 code generation failed")
                 endif()
+            elseif(chipdir_name STREQUAL "I8080")
+                execute_process(
+                    COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/gen_i8080.py
+                    RESULT_VARIABLE i8080_codegen_result
+                )
+                if(NOT i8080_codegen_result EQUAL 0)
+                    message(FATAL_ERROR "I8080 code generation failed")
+                endif()
             else()
                 execute_process(COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/code_gen.py ${chipdir_name})
             endif()

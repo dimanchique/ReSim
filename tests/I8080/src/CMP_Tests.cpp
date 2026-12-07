@@ -18,8 +18,8 @@ public:
         cyclesPassed = cpu.RunUnpaced();
 
         // then:
-        EXPECT_EQ(cpu.Status.Z, expectedZero);
-        EXPECT_EQ(cpu.Status.C, expectedCarry);
+        EXPECT_EQ(cpu.Status.Z(), expectedZero);
+        EXPECT_EQ(cpu.Status.C(), expectedCarry);
         CheckCyclesCount();
     }
 
@@ -209,4 +209,16 @@ TEST_F(I8080_CMPFixture, CPI_3) {
 
 TEST_F(I8080_CMPFixture, CPI_4) {
     CPI_CanCompareImmediateValue((BYTE)-0x1B, 0x05, false, false);
+}
+
+TEST_F(I8080_CMPFixture, CMP_SetsAuxiliaryCarryWhenAdderCarriesOutOfBit3) {
+    cpu.B = 0x0A;
+    CMP_CanCompareReg(CMP_B, 0x1F, false, false);
+    EXPECT_TRUE(cpu.Status.AC());
+}
+
+TEST_F(I8080_CMPFixture, CMP_ClearsAuxiliaryCarryWhenAdderDoesNotCarryOutOfBit3) {
+    cpu.B = 0x18;
+    CMP_CanCompareReg(CMP_B, 0x10, false, true);
+    EXPECT_FALSE(cpu.Status.AC());
 }

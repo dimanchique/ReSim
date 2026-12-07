@@ -4,7 +4,7 @@ class I8080_JMFixture : public I8080_TestFixture {};
 
 TEST_F(I8080_JMFixture, JM_CanJumpOnSignSet) {
     // given:
-    cpu.Status.S = 1;
+    cpu.Status.S(1);
     mem[0x0000] = JM;
     mem[0x0001] = 0x3C;
     mem[0x0002] = 0x00;
@@ -22,7 +22,7 @@ TEST_F(I8080_JMFixture, JM_CanJumpOnSignSet) {
 
 TEST_F(I8080_JMFixture, JM_CannotJumpOnSignReset) {
     // given:
-    cpu.Status.S = 0;
+    cpu.Status.S(0);
     mem[0x0000] = JM;
     mem[0x0001] = 0x3C;
     mem[0x0002] = 0x00;
@@ -42,7 +42,7 @@ class I8080_JPFixture : public I8080_TestFixture {};
 
 TEST_F(I8080_JPFixture, JP_CanJumpOnSignReset) {
     // given:
-    cpu.Status.S = 0;
+    cpu.Status.S(0);
     mem[0x0000] = JP;
     mem[0x0001] = 0x3C;
     mem[0x0002] = 0x00;
@@ -60,7 +60,7 @@ TEST_F(I8080_JPFixture, JP_CanJumpOnSignReset) {
 
 TEST_F(I8080_JPFixture, JP_CannotJumpOnSignSet) {
     // given:
-    cpu.Status.S = 1;
+    cpu.Status.S(1);
     mem[0x0000] = JP;
     mem[0x0001] = 0x3C;
     mem[0x0002] = 0x00;

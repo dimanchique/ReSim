@@ -6,6 +6,8 @@ project(test
 
 message("Configuring ReSim testing suite...")
 
+option(RESIM_ENABLE_LONG_TESTS "Enable long-running CPU conformance tests" OFF)
+
 
 # ------------------------ CONFIGURE GTEST UTILITY ------------------------
 

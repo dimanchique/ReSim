@@ -5,7 +5,7 @@ public:
     void CP_CanCall(const bool canCall, const bool canReturn) {
         // given:
         cpu.A = 0xFF;
-        cpu.Status.S = !canCall;
+        cpu.Status.S(!canCall);
         mem[0x0000] = CP;
         mem[0x0001] = 0x3C;
         mem[0x0002] = 0x00;

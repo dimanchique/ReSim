@@ -42,20 +42,20 @@ TEST_F(I8080_DCRFixture, DCR_A) {
 
 TEST_F(I8080_DCRFixture, DCR_A_Zero) {
     DCR_CanDecrementValue(DCR_A, cpu.A, 0x01);
-    EXPECT_TRUE(cpu.Status.Z);
+    EXPECT_TRUE(cpu.Status.Z());
 }
 
 TEST_F(I8080_DCRFixture, DCR_A_Signed_Parity) {
     DCR_CanDecrementValue(DCR_A, cpu.A, 0x82);
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_TRUE(cpu.Status.P);
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_TRUE(cpu.Status.P());
 }
 
 TEST_F(I8080_DCRFixture, DCR_A_Auxiliary_NoParity) {
     DCR_CanDecrementValue(DCR_A, cpu.A, 0xC8); //0xC8 (0b11001000) - 1 = 0xC7 (0b11000111)
-    EXPECT_TRUE(cpu.Status.S);
-    EXPECT_FALSE(cpu.Status.P);
-    EXPECT_TRUE(cpu.Status.AC);
+    EXPECT_TRUE(cpu.Status.S());
+    EXPECT_FALSE(cpu.Status.P());
+    EXPECT_TRUE(cpu.Status.AC());
 }
 
 TEST_F(I8080_DCRFixture, DCR_B) {

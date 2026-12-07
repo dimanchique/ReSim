@@ -20,7 +20,7 @@ public:
                               value & 1;
 
         const BYTE carryBit = throughCarry ?
-                              cpu.Status.C :
+                              cpu.Status.C() :
                               newCarry;
 
         const BYTE newA = direction == RotateDirection::LEFT ?
@@ -32,7 +32,7 @@ public:
 
         // then:
         EXPECT_EQ(cpu.A, newA);
-        EXPECT_EQ(cpu.Status.C, newCarry);
+        EXPECT_EQ(cpu.Status.C(), newCarry);
         EXPECT_EQ(expectedA, newA);
         EXPECT_EQ(expectedCarry, newCarry);
         CheckCyclesCount();
@@ -81,48 +81,48 @@ TEST_F(I8080_ROTFixture, RLC_CanRotateRight_4) {
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateLeftThroughCarry_1) {
     constexpr BYTE value = 0b11001100;
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     ROT_CanRotate(RAL, value, RotateDirection::LEFT, true, 0b10011000, 1);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateLeftThroughCarry_2) {
     constexpr BYTE value = 0b11001100;
-    cpu.Status.C = 1;
+    cpu.Status.C(1);
     ROT_CanRotate(RAL, value, RotateDirection::LEFT, true, 0b10011001, 1);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateLeftThroughCarry_3) {
     constexpr BYTE value = 0b10101101;
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     ROT_CanRotate(RAL, value, RotateDirection::LEFT, true, 0b01011010, 1);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateLeftThroughCarry_4) {
     constexpr BYTE value = 0b10101101;
-    cpu.Status.C = 1;
+    cpu.Status.C(1);
     ROT_CanRotate(RAL, value, RotateDirection::LEFT, true, 0b01011011, 1);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateRightThroughCarry_1) {
     constexpr BYTE value = 0b01001100;
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     ROT_CanRotate(RAR, value, RotateDirection::RIGHT, true, 0b00100110, 0);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateRightThroughCarry_2) {
     constexpr BYTE value = 0b01001100;
-    cpu.Status.C = 1;
+    cpu.Status.C(1);
     ROT_CanRotate(RAR, value, RotateDirection::RIGHT, true, 0b10100110, 0);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateRightThroughCarry_3) {
     constexpr BYTE value = 0b00101101;
-    cpu.Status.C = 0;
+    cpu.Status.C(0);
     ROT_CanRotate(RAR, value, RotateDirection::RIGHT, true, 0b00010110, 1);
 }
 
 TEST_F(I8080_ROTFixture, RLC_CanRotateRightThroughCarry_4) {
     constexpr BYTE value = 0b00101101;
-    cpu.Status.C = 1;
+    cpu.Status.C(1);
     ROT_CanRotate(RAR, value, RotateDirection::RIGHT, true, 0b10010110, 1);
 }

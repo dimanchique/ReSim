@@ -19,7 +19,7 @@ public:
         mem[0x0003] = SPHL;     // Set SP = HL (0xFFFF) <-- Stack top
         mem[0x0004] = RET;      // Return
 
-        cyclesExpected = 5 + 18 + 5 + 5;
+        cyclesExpected = 5 + 18 + 4 + 5;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();

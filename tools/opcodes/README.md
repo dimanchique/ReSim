@@ -41,3 +41,44 @@ CMake runs the generator during configure for the MOS6502 chip.
 The `mos6502-codegen-check` CTest enforces that generated files are current.
 
 Do not edit the generated files by hand.
+
+## I8080
+
+`i8080.csv` is the single source of truth for the I8080 instruction set.
+`tools/gen_i8080.py` generates:
+
+- `chips/I8080/inc/I8080_OpCodes_Main.h` — opcode enum;
+- `chips/I8080/inc/I8080_OpHandlers_Main.h` — 256-slot hot dispatch table;
+- `chips/I8080/inc/I8080_OpMetadata_Main.h` — cold metadata table;
+- `chips/I8080/INSTRUCTIONS_Main.MD` — instruction list and encoding table.
+
+### Columns
+
+| Column | Meaning |
+|---|---|
+| `opcode` | Opcode value, hex (`0x80`). |
+| `name` | Enum name, preserved from the existing `I8080_OpCodes_Main` (`ADD_B`, `MOV_A_M`, `DAD_SP`, …). |
+| `mnemonic` | CPU mnemonic (`ADD`, `MOV`, `JNZ`, …). |
+| `operands` | Human-readable operands (`A,B`, `A,nn`, `nn`, `PSW`, …). |
+| `handler` | Handler expression used by the hot table. Currently a wrapper (`I8080_ADD_B`); later a template (`OpADD<Reg::B>`). |
+| `bytes` | Instruction length in bytes (1–3). |
+| `cycles` | Base / not-taken T-states. |
+| `cycles_taken` | Taken T-states for conditional `RET`/`CALL`; `0` when not applicable. |
+| `flags` | Affected flags: `C`, `Z`, `P`, `S`, `A` (auxiliary carry); `-` for none. |
+| `undocumented` | `1` for undocumented NOPs and aliases (`NOP_08`, `JMP_CB`, `RET_D9`, `CALL_DD`, …). |
+| `description` | Human-readable description used by generated documentation and enum comments. |
+
+The hot table uses the handler column verbatim, so B5 only has to replace
+`I8080_ADD_B` with `OpADD<Reg::B>` in the CSV.
+
+### Usage
+
+```bash
+python3 tools/gen_i8080.py          # regenerate
+python3 tools/gen_i8080.py --check  # CI: fail if generated files are stale
+```
+
+CMake runs the generator during configure for the I8080 chip.
+The `i8080-codegen-check` CTest enforces that generated files are current.
+
+Do not edit the generated files by hand.

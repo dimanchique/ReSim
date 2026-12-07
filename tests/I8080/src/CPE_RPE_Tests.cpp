@@ -5,7 +5,7 @@ public:
     void CPE_CanCall(const bool canCall, const bool canReturn) {
         // given:
         cpu.A = canCall ? 0b11111111 : 0b11111110;
-        cpu.Status.P = canCall;
+        cpu.Status.P(canCall);
         mem[0x0000] = CPE;
         mem[0x0001] = 0x3C;
         mem[0x0002] = 0x00;

@@ -4,7 +4,7 @@ class I8080_CNC_RNCFixture : public I8080_TestFixture {
 public:
     void CNC_CanCall(const bool canCall, const bool canReturn) {
         // given:
-        cpu.Status.C = !canCall;
+        cpu.Status.C(!canCall);
         mem[0x0000] = CNC;
         mem[0x0001] = 0x3C;
         mem[0x0002] = 0x00;

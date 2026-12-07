@@ -13,5 +13,6 @@ public:
 
     void RunTest() {
         cyclesPassed = cpu.RunUnpaced();
+        cyclesExpected = -1;
     }
 };

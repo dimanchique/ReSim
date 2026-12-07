@@ -5,7 +5,7 @@ public:
     void CZ_CanCall(const bool canCall, const bool canReturn) {
         // given:
         cpu.A = 0xFF;
-        cpu.Status.Z = canCall;
+        cpu.Status.Z(canCall);
         mem[0x0000] = CZ;
         mem[0x0001] = 0x3C;
         mem[0x0002] = 0x00;

@@ -24,7 +24,7 @@ public:
         // then:
         EXPECT_EQ(cpu.H, expectedH);
         EXPECT_EQ(cpu.L, expectedL);
-        EXPECT_EQ(cpu.Status.C, expectedCarry);
+        EXPECT_EQ(cpu.Status.C(), expectedCarry);
         CheckCyclesCount();
     }
 };

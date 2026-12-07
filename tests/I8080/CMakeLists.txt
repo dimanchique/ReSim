@@ -24,3 +24,33 @@ add_custom_command(TARGET i8080-test POST_BUILD
         "${CMAKE_CURRENT_BINARY_DIR}/asm/"
 )
 target_compile_definitions(i8080-test PRIVATE TESTS_SOURCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/asm")
+
+# ---------------------------------------------------------------------------
+# CP/M conformance programs
+# ---------------------------------------------------------------------------
+
+add_executable(i8080-cpm-runner cpm/cpm_runner.cpp)
+target_link_libraries(i8080-cpm-runner PRIVATE ReSim::chip::i8080)
+
+add_test(
+    NAME i8080-cpm-pre
+    COMMAND $<TARGET_FILE:i8080-cpm-runner> "${CMAKE_CURRENT_SOURCE_DIR}/cpm/8080PRE.COM"
+)
+set_tests_properties(i8080-cpm-pre PROPERTIES
+    LABELS "functional;isa;i8080;cpm"
+    TIMEOUT 60
+    PASS_REGULAR_EXPRESSION "8080 Preliminary tests complete"
+)
+
+if(RESIM_ENABLE_LONG_TESTS)
+    add_test(
+        NAME i8080-cpm-ex1
+        COMMAND $<TARGET_FILE:i8080-cpm-runner> "${CMAKE_CURRENT_SOURCE_DIR}/cpm/8080EX1.COM"
+    )
+    set_tests_properties(i8080-cpm-ex1 PROPERTIES
+        LABELS "functional;isa;i8080;cpm;long"
+        TIMEOUT 1800
+        PASS_REGULAR_EXPRESSION "Tests complete"
+        FAIL_REGULAR_EXPRESSION "ERROR"
+    )
+endif()

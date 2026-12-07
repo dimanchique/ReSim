@@ -41,3 +41,18 @@ TEST_F(I8080_POPFixture, POP_CanPOPH) {
 TEST_F(I8080_POPFixture, POP_CanPOPPSW) {
     POP_CanPOP(POP_PSW, &cpu.A, (BYTE*)&cpu.Status);
 }
+
+TEST_F(I8080_POPFixture, POP_PSWMasksUndefinedFlagBits) {
+    cpu.SP = 0xFFFD;
+    mem[0xFFFD] = 0xFF;
+    mem[0xFFFE] = 0x12;
+    mem[0x0000] = POP_PSW;
+    mem[0x0001] = RET;
+
+    cyclesExpected = 10;
+    cyclesPassed = cpu.RunUnpaced();
+
+    EXPECT_EQ(cpu.A, 0x12);
+    EXPECT_EQ(cpu.Status.Value, 0xD7); // (0xFF & 0xD5) | 0x02
+    CheckCyclesCount();
+}

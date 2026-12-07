@@ -18,5 +18,5 @@ void I8080_CMA(I8080 &cpu) {
  * @param cpu I8080 struct instance.
  */
 void I8080_CMC(I8080 &cpu) {
-    cpu.Status.C = !cpu.Status.C;
+    cpu.Status.C(!cpu.Status.C());
 }

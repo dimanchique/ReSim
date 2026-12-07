@@ -42,5 +42,21 @@ TEST_F(I8080_PUSHFixture, PUSH_CanPushH) {
 TEST_F(I8080_PUSHFixture, PUSH_CanPushPSW) {
     cpu.A = 0xDD;
     cpu.Status.Value = 0xEE;
-    PUSH_CanPush(PUSH_PSW, cpu.A, cpu.Status.Value);
+    // Bit 1 is hard-wired to one and bits 3/5 read back as zero in the F byte.
+    PUSH_CanPush(PUSH_PSW, cpu.A, 0xC6);
+}
+
+TEST_F(I8080_PUSHFixture, PUSH_POP_RoundTripPreservesByteOrder) {
+    cpu.SP = 0x8000;
+    BYTE high = 0;
+    BYTE low = 0;
+
+    cpu.PushDataToStack(0x12, 0x34);
+    EXPECT_EQ(mem[0x7FFF], 0x12);
+    EXPECT_EQ(mem[0x7FFE], 0x34);
+
+    cpu.PopDataFromStack(&high, &low);
+    EXPECT_EQ(high, 0x12);
+    EXPECT_EQ(low, 0x34);
+    EXPECT_EQ(cpu.SP, 0x8000);
 }
