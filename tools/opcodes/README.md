@@ -4,7 +4,6 @@
 `tools/gen_mos6502.py` generates:
 
 - `chips/MOS6502/inc/MOS6502_OpCodes_Main.h` — opcode enum;
-- `chips/MOS6502/inc/MOS6502_OpNames_Main.h` — 256-slot names table (tests/docs);
 - `chips/MOS6502/inc/MOS6502_OpHandlers_Main.h` — 256-slot hot dispatch table;
 - `chips/MOS6502/inc/MOS6502_OpMetadata_Main.h` — cold metadata table;
 - `chips/MOS6502/INSTRUCTIONS_Main.MD` — instruction list and encoding table;
@@ -29,7 +28,7 @@ The enum name is derived as `<mnemonic>_<mode suffix>`:
 
 The hot table does not use runtime modes. Operations with a generic
 `PerformX(cpu, mode)` body use the `OpX<Mode>` template from
-`Operations/OpTemplates.h` (for example `OpADC<MOS6502_AddressingMode::Immediate>`).
+`Operations/OpTemplates.h` (for example `OpADC<MOS6502_OpMode::Immediate>`).
 Unique handlers keep their `MOS6502_<name>` function.
 
 ## Usage

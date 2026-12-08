@@ -9,7 +9,7 @@
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformINC(MOS6502 &cpu, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true) {
+FORCE_INLINE void PerformINC(MOS6502 &cpu, const MOS6502_OpMode addressing, bool shouldCheckPageCross = true) {
     const WORD address = cpu.GetAddressingModeAddress(addressing, shouldCheckPageCross);
 
     BYTE memoryValue = cpu.ReadByte(address);

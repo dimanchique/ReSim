@@ -9,7 +9,7 @@
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformEOR(MOS6502 &cpu, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true) {
+FORCE_INLINE void PerformEOR(MOS6502 &cpu, const MOS6502_OpMode addressing, bool shouldCheckPageCross = true) {
     const BYTE value = cpu.GetAddressingModeValue(addressing, shouldCheckPageCross);
 
     cpu.A ^= value;

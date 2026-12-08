@@ -9,7 +9,7 @@
  * @param targetRegister Register to compare with.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformCM(MOS6502 &cpu, const BYTE &targetRegister, const MOS6502_AddressingMode addressing) {
+FORCE_INLINE void PerformCM(MOS6502 &cpu, const BYTE &targetRegister, const MOS6502_OpMode addressing) {
     const BYTE memoryValue = cpu.GetAddressingModeValue(addressing);
 
     const BYTE compareResult = targetRegister - memoryValue;
@@ -24,7 +24,7 @@ FORCE_INLINE void PerformCM(MOS6502 &cpu, const BYTE &targetRegister, const MOS6
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformCMP(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformCMP(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformCM(cpu, cpu.A, addressing);
 }
 
@@ -35,7 +35,7 @@ FORCE_INLINE void PerformCMP(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformCPX(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformCPX(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformCM(cpu, cpu.X, addressing);
 }
 
@@ -46,6 +46,6 @@ FORCE_INLINE void PerformCPX(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformCPY(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformCPY(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformCM(cpu, cpu.Y, addressing);
 }

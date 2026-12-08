@@ -10,7 +10,7 @@
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformST(MOS6502 &cpu, const BYTE &targetRegister, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross) {
+FORCE_INLINE void PerformST(MOS6502 &cpu, const BYTE &targetRegister, const MOS6502_OpMode addressing, bool shouldCheckPageCross) {
     const WORD targetAddress = cpu.GetAddressingModeAddress(addressing, shouldCheckPageCross);
     cpu.WriteByte(targetRegister, targetAddress);
 }
@@ -23,7 +23,7 @@ FORCE_INLINE void PerformST(MOS6502 &cpu, const BYTE &targetRegister, const MOS6
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformSTA(MOS6502 &cpu, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true){
+FORCE_INLINE void PerformSTA(MOS6502 &cpu, const MOS6502_OpMode addressing, bool shouldCheckPageCross = true){
     PerformST(cpu, cpu.A, addressing, shouldCheckPageCross);
 }
 
@@ -36,7 +36,7 @@ FORCE_INLINE void PerformSTA(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformSTX(MOS6502 &cpu, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true){
+FORCE_INLINE void PerformSTX(MOS6502 &cpu, const MOS6502_OpMode addressing, bool shouldCheckPageCross = true){
     PerformST(cpu, cpu.X, addressing, shouldCheckPageCross);
 }
 
@@ -49,6 +49,6 @@ FORCE_INLINE void PerformSTX(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param addressing MOS6502 Addressing mode.
  * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
  */
-FORCE_INLINE void PerformSTY(MOS6502 &cpu, const MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true){
+FORCE_INLINE void PerformSTY(MOS6502 &cpu, const MOS6502_OpMode addressing, bool shouldCheckPageCross = true){
     PerformST(cpu, cpu.Y, addressing, shouldCheckPageCross);
 }

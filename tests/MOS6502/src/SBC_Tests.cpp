@@ -223,7 +223,7 @@ TEST_F(MOS6502_SBCFixture, SBC_ABSX_CanSubtractValue) {
     mem[effectiveAddress++] = RTS_IMPL;
     mem[0x4402 + cpu.X] = 0x02;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.X);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(SBC_ABSX, 0x4402, cpu.X);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -246,7 +246,7 @@ TEST_F(MOS6502_SBCFixture, SBC_ABSY_CanSubtractValue) {
     mem[effectiveAddress++] = RTS_IMPL;
     mem[0x4402 + cpu.Y] = 0x02;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.Y);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(SBC_ABSY, 0x4402, cpu.Y);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();

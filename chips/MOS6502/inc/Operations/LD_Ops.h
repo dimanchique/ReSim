@@ -9,7 +9,7 @@
  * @param targetRegister Register to load to.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformLD(MOS6502 &cpu, BYTE &targetRegister, const MOS6502_AddressingMode addressing) {
+FORCE_INLINE void PerformLD(MOS6502 &cpu, BYTE &targetRegister, const MOS6502_OpMode addressing) {
     const BYTE value = cpu.GetAddressingModeValue(addressing);
 
     targetRegister = value;
@@ -23,7 +23,7 @@ FORCE_INLINE void PerformLD(MOS6502 &cpu, BYTE &targetRegister, const MOS6502_Ad
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformLDA(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformLDA(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformLD(cpu, cpu.A, addressing);
 }
 
@@ -34,7 +34,7 @@ FORCE_INLINE void PerformLDA(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformLDX(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformLDX(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformLD(cpu, cpu.X, addressing);
 }
 
@@ -45,6 +45,6 @@ FORCE_INLINE void PerformLDX(MOS6502 &cpu, const MOS6502_AddressingMode addressi
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformLDY(MOS6502 &cpu, const MOS6502_AddressingMode addressing){
+FORCE_INLINE void PerformLDY(MOS6502 &cpu, const MOS6502_OpMode addressing){
     PerformLD(cpu, cpu.Y, addressing);
 }

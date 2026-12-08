@@ -224,7 +224,7 @@ TEST_F(MOS6502_ADCFixture, ADC_ABSX_CanAddValue) {
     mem[0xFF03] = RTS_IMPL;
     mem[0x4402 + cpu.X] = 0x02;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.X);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(ADC_ABSX, 0x4402, cpu.X);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -247,7 +247,7 @@ TEST_F(MOS6502_ADCFixture, ADC_ABSY_CanAddValue) {
     mem[0xFF03] = RTS_IMPL;
     mem[0x4402 + cpu.Y] = 0x02;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, cpu.Y);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(ADC_ABSY, 0x4402, cpu.Y);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/types.h"
+#include "MOS6502_CycleReferenceTable.h"
 
 // Independent test-side cycle reference for MOS6502 addressing modes.
 // Deliberately does not call the production IsPageCrossed() helper: otherwise
@@ -11,10 +12,15 @@ constexpr bool PageCrossed(const WORD a, const WORD b) noexcept {
     return ((a ^ b) & 0xFF00) != 0;
 }
 
-// LDA/LDX/LDY/AND/ORA/EOR/ADC/SBC/CMP with absolute,X or absolute,Y.
-constexpr U32 AbsIndexedCycles(const WORD base, const BYTE offset) noexcept {
+// Absolute,X / Absolute,Y read instructions: base cycles plus the documented
+// page-cross penalty, both taken from the independent generated table.
+constexpr U32 AbsIndexedCycles(const BYTE opcode, const WORD base,
+                               const BYTE offset) noexcept {
     const WORD effective = static_cast<WORD>(base + offset);
-    return PageCrossed(effective, base) ? 5u : 4u;
+    const U32 penalty = PageCrossed(effective, base)
+                            ? MOS6502CycleReferenceTable::PageCrossCycles[opcode]
+                            : 0u;
+    return MOS6502CycleReferenceTable::BaseCycles[opcode] + penalty;
 }
 
 }  // namespace MOS6502TestReference

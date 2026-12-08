@@ -5,7 +5,7 @@
 #include "compute.h"
 #include "core/compilers_macro.h"
 #include "MOS6502_Status.h"
-#include "MOS6502_AddressingMode.h"
+#include "MOS6502_OpMetadata.h"
 #include "core/macro.h"
 
 /**
@@ -300,31 +300,35 @@ public:
      * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
      * @return Target address.
      */
-    FORCE_INLINE WORD GetAddressingModeAddress(MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true) {
+    FORCE_INLINE WORD GetAddressingModeAddress(MOS6502_OpMode addressing, bool shouldCheckPageCross = true) {
         switch (addressing) {
-            case MOS6502_AddressingMode::Immediate:
+            case MOS6502_OpMode::Immediate:
                 return PC++;
-            case MOS6502_AddressingMode::ZeroPage:
+            case MOS6502_OpMode::ZeroPage:
                 return FetchByte();
-            case MOS6502_AddressingMode::ZeroPage_X:
+            case MOS6502_OpMode::ZeroPage_X:
                 return GetZeroPageIndexedAddress(X);
-            case MOS6502_AddressingMode::ZeroPage_Y:
+            case MOS6502_OpMode::ZeroPage_Y:
                 return GetZeroPageIndexedAddress(Y);
-            case MOS6502_AddressingMode::Absolute:
+            case MOS6502_OpMode::Absolute:
                 return FetchWord();
-            case MOS6502_AddressingMode::Absolute_X:
+            case MOS6502_OpMode::Absolute_X:
                 return GetAbsIndexedAddress(X, shouldCheckPageCross);
-            case MOS6502_AddressingMode::Absolute_Y:
+            case MOS6502_OpMode::Absolute_Y:
                 return GetAbsIndexedAddress(Y, shouldCheckPageCross);
-            case MOS6502_AddressingMode::Indirect_X:
+            case MOS6502_OpMode::Indirect_X:
                 return GetIndXAddress();
-            case MOS6502_AddressingMode::Indirect_Y:
+            case MOS6502_OpMode::Indirect_Y:
                 return GetIndYAddress(shouldCheckPageCross);
-            case MOS6502_AddressingMode::Accumulator:
+            case MOS6502_OpMode::Accumulator:
                 // Accumulator operations are handled directly by OpASL/OpLSR/
                 // OpROL/OpROR and never ask for a memory address.
                 assert(false && "accumulator has no memory address");
                 return 0;
+            default:
+                // Invalid/Implied/Relative/Indirect have dedicated handlers and
+                // never reach the generic operand fetch.
+                break;
         }
         assert(false && "unreachable addressing mode");
         return 0;
@@ -337,7 +341,7 @@ public:
      * @param shouldCheckPageCross Whether this operation should check page crossing while target address is calculating.
      * @return Memory value.
      */
-    FORCE_INLINE BYTE GetAddressingModeValue(MOS6502_AddressingMode addressing, bool shouldCheckPageCross = true) {
+    FORCE_INLINE BYTE GetAddressingModeValue(MOS6502_OpMode addressing, bool shouldCheckPageCross = true) {
         const WORD address = GetAddressingModeAddress(addressing, shouldCheckPageCross);
         return ReadByte(address);
     }

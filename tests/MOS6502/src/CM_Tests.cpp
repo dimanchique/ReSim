@@ -77,7 +77,7 @@ void MOS6502_CMFixture::CM_ABS_CanCompare(MOS6502_OpCodes_Main opcode, BYTE &tar
     mem[effectiveAddress++] = RTS_IMPL;
     mem[0x4402 + affectingRegister] = memoryValue;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(opcode, 0x4402, affectingRegister);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();

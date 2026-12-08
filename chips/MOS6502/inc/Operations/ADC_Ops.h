@@ -9,7 +9,7 @@
  * @param cpu MOS6502 struct instance.
  * @param addressing MOS6502 Addressing mode.
  */
-FORCE_INLINE void PerformADC(MOS6502 &cpu, const MOS6502_AddressingMode addressing) {
+FORCE_INLINE void PerformADC(MOS6502 &cpu, const MOS6502_OpMode addressing) {
     const BYTE value = cpu.GetAddressingModeValue(addressing);
     const BYTE accumulator = cpu.A;
     const BYTE carryIn = cpu.Status.C();

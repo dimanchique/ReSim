@@ -120,7 +120,7 @@ void MOS6502_LDFixture::LD_ABS_CanLoadValue(MOS6502_OpCodes_Main opcode, BYTE &t
     mem[effectiveAddress++] = RTS_IMPL;
     mem[0x4402 + affectingRegister] = 0x37;
 
-    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
+    cyclesExpected = MOS6502TestReference::AbsIndexedCycles(opcode, 0x4402, affectingRegister);
 
     // when:
     cyclesPassed = cpu.RunUnpaced();

@@ -36,101 +36,101 @@ using MOS6502_OpHandler = void (*)(MOS6502 &);
  * but the wrapper source is a single template instead of one function per
  * opcode. Address-taken specializations are emitted once, just like wrappers.
  */
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpADC(MOS6502 &cpu) { PerformADC(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpAND(MOS6502 &cpu) { PerformAND(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpBIT(MOS6502 &cpu) { PerformBIT(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpCMP(MOS6502 &cpu) { PerformCMP(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpCPX(MOS6502 &cpu) { PerformCPX(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpCPY(MOS6502 &cpu) { PerformCPY(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpEOR(MOS6502 &cpu) { PerformEOR(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpLDA(MOS6502 &cpu) { PerformLDA(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpLDX(MOS6502 &cpu) { PerformLDX(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpLDY(MOS6502 &cpu) { PerformLDY(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpORA(MOS6502 &cpu) { PerformORA(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpSBC(MOS6502 &cpu) { PerformSBC(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpSTA(MOS6502 &cpu) {
     constexpr bool checkPageCross =
-            Mode != MOS6502_AddressingMode::Absolute_X &&
-            Mode != MOS6502_AddressingMode::Absolute_Y &&
-            Mode != MOS6502_AddressingMode::Indirect_Y;
+            Mode != MOS6502_OpMode::Absolute_X &&
+            Mode != MOS6502_OpMode::Absolute_Y &&
+            Mode != MOS6502_OpMode::Indirect_Y;
     PerformSTA(cpu, Mode, checkPageCross);
-    if constexpr (Mode == MOS6502_AddressingMode::Indirect_Y)
+    if constexpr (Mode == MOS6502_OpMode::Indirect_Y)
         ++cpu.cycles;  // STA (Indirect),Y is always 6 cycles
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpSTX(MOS6502 &cpu) { PerformSTX(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpSTY(MOS6502 &cpu) { PerformSTY(cpu, Mode); }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpASL(MOS6502 &cpu) {
-    if constexpr (Mode == MOS6502_AddressingMode::Accumulator) {
+    if constexpr (Mode == MOS6502_OpMode::Accumulator) {
         PerformASL_ACC(cpu);
     } else {
-        PerformASL(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+        PerformASL(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
     }
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpLSR(MOS6502 &cpu) {
-    if constexpr (Mode == MOS6502_AddressingMode::Accumulator) {
+    if constexpr (Mode == MOS6502_OpMode::Accumulator) {
         PerformLSR_ACC(cpu);
     } else {
-        PerformLSR(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+        PerformLSR(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
     }
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpROL(MOS6502 &cpu) {
-    if constexpr (Mode == MOS6502_AddressingMode::Accumulator) {
+    if constexpr (Mode == MOS6502_OpMode::Accumulator) {
         PerformROL_ACC(cpu);
     } else {
-        PerformROL(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+        PerformROL(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
     }
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpROR(MOS6502 &cpu) {
-    if constexpr (Mode == MOS6502_AddressingMode::Accumulator) {
+    if constexpr (Mode == MOS6502_OpMode::Accumulator) {
         PerformROR_ACC(cpu);
     } else {
-        PerformROR(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+        PerformROR(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
     }
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpINC(MOS6502 &cpu) {
-    PerformINC(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+    PerformINC(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
 }
 
-template<MOS6502_AddressingMode Mode>
+template<MOS6502_OpMode Mode>
 inline void OpDEC(MOS6502 &cpu) {
-    PerformDEC(cpu, Mode, Mode != MOS6502_AddressingMode::Absolute_X);
+    PerformDEC(cpu, Mode, Mode != MOS6502_OpMode::Absolute_X);
 }

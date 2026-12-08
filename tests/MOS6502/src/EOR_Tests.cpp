@@ -84,7 +84,7 @@ public:
         mem[effectiveAddress++] = RTS_IMPL;
         mem[0x4402 + affectingRegister] = memoryValue;
 
-        cyclesExpected = MOS6502TestReference::AbsIndexedCycles(0x4402, affectingRegister);
+        cyclesExpected = MOS6502TestReference::AbsIndexedCycles(opcode, 0x4402, affectingRegister);
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
