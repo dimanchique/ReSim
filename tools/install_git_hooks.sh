@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
-chmod +x .githooks/pre-commit .githooks/post-commit
+chmod +x .githooks/pre-commit .githooks/post-commit .githooks/post-merge .githooks/run-full.sh
 git config core.hooksPath .githooks
 
 echo "ReSim git hooks installed from .githooks."

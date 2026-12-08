@@ -216,10 +216,14 @@ Long term:
 
 The repository includes optional Git hooks in `.githooks/`:
 
-- **pre-commit** — Debug build + reduced CTest run (excludes `moo`, `klaus`,
-  `cpm` and `long`);
-- **post-commit** — Release build + full CTest run, including `8080EX1` and
-  the SingleStepTests/8086 MOO corpus.
+- **pre-commit** — Debug build + reduced CTest run on every commit (excludes
+  `moo`, `klaus`, `cpm` and `long`);
+- **post-commit** — full Release run for direct commits on `dev`;
+- **post-merge** — full Release run after merging into `dev`.
+
+The full run builds Release with `RESIM_ENABLE_LONG_TESTS=ON` and executes the
+entire CTest suite, including `8080EX1` and the SingleStepTests/8086 MOO
+corpus.
 
 Install them once per clone:
 
@@ -231,10 +235,15 @@ Skip the hooks for one command when needed:
 
 ```bash
 RESIM_SKIP_HOOKS=1 git commit -m "..."
+RESIM_SKIP_HOOKS=1 git merge ...
 ```
 
 The hook build directories are `out/build/hooks-debug` and
 `out/build/hooks-release`.
+
+CI mirrors the same split: a quick Debug job runs on merge requests, while the
+default branch/schedule runs the full Release suite. Local hooks and CI are
+independent — a merge performed on the Git server cannot run local hooks.
 
 ## License
 

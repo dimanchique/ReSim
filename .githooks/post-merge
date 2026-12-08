@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${RESIM_SKIP_HOOKS:-0}" == "1" ]]; then
+    echo "[post-merge] skipped (RESIM_SKIP_HOOKS=1)"
+    exit 0
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ "$branch" != "dev" ]]; then
+    echo "[post-merge] full checks only on dev (current: ${branch:-detached})"
+    exit 0
+fi
+
+exec "$root/.githooks/run-full.sh"

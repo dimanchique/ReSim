@@ -9,13 +9,10 @@ fi
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
-jobs="${RESIM_HOOK_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
-build_dir="out/build/hooks-release"
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+if [[ "$branch" != "dev" ]]; then
+    echo "[post-commit] full checks only on dev (current: ${branch:-detached})"
+    exit 0
+fi
 
-echo "[post-commit] Release build + full CTest (includes EX1 + MOO)"
-cmake -S . -B "$build_dir" \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DRESIM_BUILD_TESTING=ON \
-    -DRESIM_ENABLE_LONG_TESTS=ON >/dev/null
-cmake --build "$build_dir" -j "$jobs"
-ctest --test-dir "$build_dir" --output-on-failure -j "$jobs"
+exec "$root/.githooks/run-full.sh"
