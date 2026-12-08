@@ -139,8 +139,9 @@ All cores sample interrupts at instruction boundaries.
 - Prefixes, REP/REPNE loops, ModR/M/group timing and documented 8086 cycle
   tables are modeled. The prefetch queue and cycle-exact `tin_cycle` behavior
   are not.
-- `PUSHF`/`POPF`/`LAHF`/`SAHF` currently operate on the raw `Status.Value`;
-  undefined/reserved bit normalization is a known gap.
+- `PUSHF`/`POPF`/`LAHF`/`SAHF`/`IRET` expose normalized FLAGS: bit 1 and
+  bits 12-15 are forced to one, while bits 3 and 5 read zero (matching the
+  8086 and the SingleStepTests corpus).
 
 ## Generated tables
 

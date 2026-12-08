@@ -176,7 +176,7 @@ by hand.
 Short term:
 
 - Improve the internals/documentation and keep the three cores aligned.
-- Normalize 8086 `PUSHF`/`LAHF` reserved bits and add remaining flag tests.
+- Continue expanding 8086 flag/interrupt tests.
 - Continue reducing duplicated instruction test code.
 
 Medium term:
