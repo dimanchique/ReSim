@@ -1,14 +1,27 @@
 image: resim_base_image:latest
 
 stages:
-  - build
+  - quick
+  - full
 
-build:
-  stage: build
+# Merge-request gate: fast Debug build and the reduced CTest set.
+quick:
+  stage: quick
   rules:
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
   script:
-    - mkdir build
-    - cd build && cmake .. -DRESIM_BUILD_TESTING=ON -GNinja
-    - ninja -C . -j 4
-    - ctest -V -j 2
+    - cmake -S . -B build-quick -GNinja -DCMAKE_BUILD_TYPE=Debug -DRESIM_BUILD_TESTING=ON
+    - cmake --build build-quick -j 4
+    - ctest --test-dir build-quick --output-on-failure -LE "moo|klaus|cpm|long"
+
+# Default-branch / scheduled run: Release build and the full suite,
+# including 8080EX1 and the SingleStepTests/8086 MOO corpus.
+full:
+  stage: full
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  script:
+    - cmake -S . -B build-full -GNinja -DCMAKE_BUILD_TYPE=Release -DRESIM_BUILD_TESTING=ON -DRESIM_ENABLE_LONG_TESTS=ON
+    - cmake --build build-full -j 4
+    - ctest --test-dir build-full --output-on-failure -j 4
