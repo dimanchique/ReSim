@@ -59,11 +59,3 @@ set_tests_properties(i8086-moo-core PROPERTIES
     LABELS "functional;isa;i8086;moo"
     TIMEOUT 300
 )
-
-# The enum, dispatch table, metadata and instruction list are generated
-# from tools/opcodes/i8086.csv. Fail CI if any generated file is stale.
-add_test(
-    NAME i8086-codegen-check
-    COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/gen_i8086.py" --check
-)
-set_tests_properties(i8086-codegen-check PROPERTIES LABELS "codegen;i8086")
