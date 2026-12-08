@@ -11,6 +11,21 @@ TEST(I8086StatusUnit, RegisterIsTwoBytesAndDefinedMaskCoversNineFlags) {
               I8086_Status_I | I8086_Status_D | I8086_Status_O);
 }
 
+TEST(I8086StatusUnit, NormalizeForcesFixedAndReservedBits) {
+    EXPECT_EQ(I8086_Status::Normalize(0x0000), 0xF002u);
+    EXPECT_EQ(I8086_Status::Normalize(0xFFFF),
+              static_cast<WORD>(I8086_Status::DefinedMask | I8086_Status::FixedBits));
+
+    const WORD raw = I8086_Status_C | I8086_Status_Z | 0x0008 | 0x0020 | 0xF000;
+    EXPECT_EQ(I8086_Status::Normalize(raw),
+              static_cast<WORD>(I8086_Status_C | I8086_Status_Z | I8086_Status::FixedBits));
+
+    I8086_Status status{};
+    status.Value = raw;
+    EXPECT_EQ(status.Normalized(),
+              static_cast<WORD>(I8086_Status_C | I8086_Status_Z | I8086_Status::FixedBits));
+}
+
 TEST(I8086StatusUnit, UpdateStatusByValueRespectsMask) {
     I8086_Status status{};
     status.Value = 0xFFFF;

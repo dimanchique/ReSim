@@ -62,7 +62,7 @@ TEST_F(I8086_InterruptFixture, IntImmediatePushesFrameAndJumpsToVector) {
     EXPECT_EQ(cpu.CS, 0x5678);
     EXPECT_EQ(cpu.SP, STACK_OFF - 6);
     // Pushed FLAGS, then CS, then IP (IP ends up at the lowest address).
-    EXPECT_EQ(stackWord(STACK_OFF - 2), 0x0341);  // C|Z|T|I as pushed
+    EXPECT_EQ(stackWord(STACK_OFF - 2), 0xF343);  // Normalize(C|Z|T|I)
     EXPECT_EQ(stackWord(STACK_OFF - 4), CODE_SEG);
     EXPECT_EQ(stackWord(STACK_OFF - 6), CODE_OFF + 2);
     EXPECT_EQ(cpu.lastTrapVector, 0x21);
@@ -126,7 +126,8 @@ TEST_F(I8086_InterruptFixture, IretRestoresIpCsAndFlags) {
     EXPECT_EQ(cpu.PC, 0x4567);
     EXPECT_EQ(cpu.CS, 0x6789);
     EXPECT_EQ(cpu.SP, frame + 6);
-    EXPECT_EQ(cpu.Status.Value, I8086_Status_C | I8086_Status_I | I8086_Status_T);
+    EXPECT_EQ(cpu.Status.Value,
+              I8086_Status_C | I8086_Status_I | I8086_Status_T | I8086_Status::FixedBits);
 }
 
 TEST_F(I8086_InterruptFixture, IntrLineIsMaskedWhenIfIsClear) {
@@ -246,7 +247,8 @@ TEST_F(I8086_InterruptFixture, TrapFlagServicesVector1AfterInstruction) {
     EXPECT_EQ(cpu.PC, 0x1234);
     EXPECT_EQ(cpu.CS, 0x5678);
     EXPECT_EQ(cpu.SP, STACK_OFF - 6);
-    EXPECT_EQ(stackWord(STACK_OFF - 2), I8086_Status_T);
+    EXPECT_EQ(stackWord(STACK_OFF - 2),
+              static_cast<WORD>(I8086_Status_T | I8086_Status::FixedBits));
     EXPECT_EQ(stackWord(STACK_OFF - 4), CODE_SEG);
     EXPECT_EQ(stackWord(STACK_OFF - 6), CODE_OFF + 1);
     EXPECT_EQ(cpu.lastTrapVector, 1);

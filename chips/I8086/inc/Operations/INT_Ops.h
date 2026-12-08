@@ -34,7 +34,7 @@ FORCE_INLINE void I8086_Interrupt(I8086 &cpu, const WORD vector) {
     const WORD handlerIp = cpu.Read<WORD>(vectorAddress);
     const WORD handlerCs = cpu.Read<WORD>(vectorAddress + 2);
 
-    cpu.PushDataToStack(cpu.Status.Value);
+    cpu.PushDataToStack(cpu.Status.Normalized());
     cpu.Status.I(0);
     cpu.Status.T(0);
 
@@ -66,5 +66,5 @@ inline void I8086_INTO(BYTE, I8086 &cpu) {
 inline void I8086_IRET(BYTE, I8086 &cpu) {
     cpu.PC = cpu.PopDataFromStack();
     cpu.CS = cpu.PopDataFromStack();
-    cpu.Status.Value = cpu.PopDataFromStack();
+    cpu.Status.Value = I8086_Status::Normalize(cpu.PopDataFromStack());
 }

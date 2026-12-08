@@ -23,11 +23,11 @@ void I8086_POP_Ev(BYTE, I8086 &cpu) {
 }
 
 void I8086_PUSHF(BYTE, I8086 &cpu) {
-    cpu.PushDataToStack(cpu.Status.Value);
+    cpu.PushDataToStack(cpu.Status.Normalized());
 }
 
 void I8086_POPF(BYTE, I8086 &cpu) {
-    cpu.Status.Value = cpu.PopDataFromStack();
+    cpu.Status.Value = I8086_Status::Normalize(cpu.PopDataFromStack());
 }
 
 FORCE_INLINE void PUSH_Reg(I8086 &cpu, const BYTE regIdx) {

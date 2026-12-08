@@ -47,7 +47,20 @@ struct I8086_Status {
                                         I8086_Status_Z | I8086_Status_S | I8086_Status_T |
                                         I8086_Status_I | I8086_Status_D | I8086_Status_O;
 
+    /** Bits 1 and 12-15 are hard-wired to one on the 8086; bits 3 and 5 read zero. */
+    static constexpr WORD FixedBits = 0xF002;
+
     WORD Value = 0;
+
+    /** @brief Force the reserved FLAGS bits to their 8086 values. */
+    [[nodiscard]] static constexpr WORD Normalize(const WORD value) noexcept {
+        return static_cast<WORD>((value & DefinedMask) | FixedBits);
+    }
+
+    /** @brief FLAGS as the 8086 exposes them through PUSHF/LAHF. */
+    [[nodiscard]] FORCE_INLINE WORD Normalized() const noexcept {
+        return Normalize(Value);
+    }
 
     [[nodiscard]] FORCE_INLINE bool C() const noexcept { return Has(I8086_Status_C); }
     [[nodiscard]] FORCE_INLINE bool P() const noexcept { return Has(I8086_Status_P); }

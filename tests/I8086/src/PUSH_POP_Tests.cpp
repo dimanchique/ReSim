@@ -127,6 +127,10 @@ TEST_F(I8086_PUSH_POP_F_Fixture, PushPopFlag) {
     const WORD regValue = 0xDADA;
     const WORD statusValue = 0xBEBE;
 
+    // PUSHF exposes FLAGS with bit 1 and bits 12-15 forced.
+    const WORD pushedFlags = 0xFE96;  // Normalize(0xBEBE)
+    const WORD poppedFlags = 0xFAD2;  // Normalize(0xDADA)
+
     cpu.ES = regValue;
     cpu.Status.Value = statusValue;
     cpu.SP = 0x6000;
@@ -142,6 +146,6 @@ TEST_F(I8086_PUSH_POP_F_Fixture, PushPopFlag) {
     cyclesPassed = cpu.RunUnpaced();
 
     // then:
-    EXPECT_EQ(cpu.ES, statusValue);
-    EXPECT_EQ(cpu.Status.Value, regValue);
+    EXPECT_EQ(cpu.ES, pushedFlags);
+    EXPECT_EQ(cpu.Status.Value, poppedFlags);
 }
