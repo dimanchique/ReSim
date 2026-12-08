@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${RESIM_SKIP_HOOKS:-0}" == "1" ]]; then
+    echo "[pre-commit] skipped (RESIM_SKIP_HOOKS=1)"
+    exit 0
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+jobs="${RESIM_HOOK_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
+build_dir="out/build/hooks-debug"
+
+echo "[pre-commit] Debug build + reduced CTest"
+cmake -S . -B "$build_dir" \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DRESIM_BUILD_TESTING=ON >/dev/null
+cmake --build "$build_dir" -j "$jobs"
+ctest --test-dir "$build_dir" --output-on-failure \
+    -LE "moo|klaus|cpm|long"

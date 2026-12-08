@@ -212,6 +212,30 @@ Long term:
 - `chips/<CPU>/INSTRUCTIONS_Main.MD` — generated instruction tables.
 - `tools/opcodes/README.md` — CSV columns and generator usage.
 
+## Git Hooks
+
+The repository includes optional Git hooks in `.githooks/`:
+
+- **pre-commit** — Debug build + reduced CTest run (excludes `moo`, `klaus`,
+  `cpm` and `long`);
+- **post-commit** — Release build + full CTest run, including `8080EX1` and
+  the SingleStepTests/8086 MOO corpus.
+
+Install them once per clone:
+
+```bash
+./tools/install_git_hooks.sh
+```
+
+Skip the hooks for one command when needed:
+
+```bash
+RESIM_SKIP_HOOKS=1 git commit -m "..."
+```
+
+The hook build directories are `out/build/hooks-debug` and
+`out/build/hooks-release`.
+
 ## License
 
 ReSim is distributed under the GNU General Public License v3.0. See
