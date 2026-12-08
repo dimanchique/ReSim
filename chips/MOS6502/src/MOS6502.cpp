@@ -8,6 +8,7 @@ void MOS6502::Reset() noexcept {
     Status.Value = MOS6502_Status_I;
     A = X = Y = 0;
     cycles = 0;
+    PC = 0;
 
     if (bus)
         PC = static_cast<WORD>(bus->Read(0xFFFC) | (bus->Read(0xFFFD) << 8));

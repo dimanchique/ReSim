@@ -23,6 +23,13 @@ private:
 
 }  // namespace
 
+TEST_F(UtilsTests, ResetWithoutBusSetsPcToZero) {
+    MOS6502 cpu;
+    cpu.PC = 0xFFFF;
+    cpu.Reset();
+    EXPECT_EQ(cpu.PC, 0u);
+}
+
 TEST_F(UtilsTests, PageCrossingTest) {
     EXPECT_TRUE(IsPageCrossed(0x4001, 0x3ffe));
     EXPECT_TRUE(IsPageCrossed(0x4001, 0x4101));
