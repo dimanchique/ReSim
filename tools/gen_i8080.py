@@ -236,7 +236,6 @@ def render_metadata(ops: list[Op]) -> str:
         '#include "core/types.h"',
         "",
         "struct I8080_OpMetadata {",
-        "    BYTE opcode;",
         "    const char* name;",
         "    const char* mnemonic;",
         "    const char* operands;",
@@ -255,7 +254,7 @@ def render_metadata(ops: list[Op]) -> str:
         op = by_opcode[opcode]
         lines.append(
             "    {"
-            f"0x{opcode:02X}, {cpp_string(op.name)}, {cpp_string(op.mnemonic)}, "
+            f"{cpp_string(op.name)}, {cpp_string(op.mnemonic)}, "
             f"{cpp_string(op.operands)}, {op.nbytes}, {op.cycles}, {op.cycles_taken}, "
             f"0x{flag_mask(op.flags):02X}, {'true' if op.undocumented else 'false'}, "
             f"{cpp_string(op.description)}"
