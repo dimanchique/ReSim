@@ -1,176 +1,235 @@
 # ReSim - Retro Computing Simulator
 
-## Project Overview
+**ReSim** is a C++17 emulation framework for classic microprocessors. It
+provides a shared execution/bus/test infrastructure and independent cores for
+the MOS6502, Intel 8080 and Intel 8086.
 
-**ReSim** is a high-performance emulation framework for classic microprocessor units.
+## Status
 
-| Processor | Completion                                                 | Status |
-|-----------|------------------------------------------------------------|--------|
-| **MOS6502** | ![100%](https://progress-bar.xyz/100?style=flat&width=200) | Completed (documented opcodes) |
-| **Intel 8080** | ![100%](https://progress-bar.xyz/100?style=flat&width=200) | Completed |
-| **Intel 8086** | ![91%](https://progress-bar.xyz/91?style=flat&width=200)   | In Progress |
-| **Z80** | ![0%](https://progress-bar.xyz/0?style=flat&width=200)     | Scaffolding |
+| Processor | Status |
+|---|---|
+| **MOS6502** | Completed (documented opcodes; Klaus functional test passes) |
+| **Intel 8080** | Completed (all 256 slots mapped, including undocumented aliases) |
+| **Intel 8086** | Completed core (documented opcodes; SingleStepTests `v2_minimal/core` passes) |
+| **Z80** | Experimental scaffolding; disabled by default |
+
+The 8086 core does not model the prefetch queue or cycle-exact `tin_cycle` bus
+timing. See [Current Limitations](#current-limitations).
 
 ## Prerequisites
-- C++17 compatible compiler (GCC, Clang, or MSVC)
-- Python 3 (CPU opcodes table generation on project setup phase)
+
+- C++17 compiler (GCC, Clang or MSVC)
 - CMake 3.22+
-- Google Test (for testing purposes)
+- Python 3 (opcode table generation)
+- Network access on first configure for GoogleTest (`FetchContent`)
 
-## Building from Source
+## Building
+
 ```bash
-git clone https://github.com/dimanchique/ReSim.git
-cd ReSim
-mkdir build && cd build
-cmake ..
-make
+cmake -S . -B build
+cmake --build build -j
 ```
 
-If you want to build tests, you can build using this:
-```bash
-cmake .. -DRESIM_BUILD_TESTING=ON
-```
-Tests are built as separate executables:
-- `tests/MOS6502/mos6502-test`
-- `tests/I8080/i8080-test`
-- `tests/I8086/i8086-test`
-- `tests/unit/resim-unit-tests`
+With tests:
 
-For example:
 ```bash
-cd build/tests/MOS6502/
-./mos6502-test
+cmake -S . -B build -DRESIM_BUILD_TESTING=ON
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 ```
+
+Useful options:
+
+```bash
+-DRESIM_BUILD_TESTING=ON          # build tests
+-DRESIM_ENABLE_LONG_TESTS=ON      # include the long 8080EX1 CP/M test
+-DRESIM_ENABLE_Z80=ON             # build the experimental Z80 module
+```
+
+Test executables are built separately:
+
+- `build/tests/MOS6502/mos6502-test`
+- `build/tests/I8080/i8080-test`
+- `build/tests/I8086/i8086-test`
+- `build/tests/unit/resim-unit-tests`
 
 ## Architecture
-### Core Components
+
 ```
 ReSim/
-├── base/inc         # Shared infrastructure
-│   ├── memory.h     # Memory management
-│   ├── bus.h        # Bus and I/O system
-│   ├── io_device.h  # I/O device interface
-│   └── compute.h    # Base CPU interface
-│
-├── chips/           # CPU implementations
-│   ├── MOS6502/     # 6502 processor core
-│   ├── I8080/       # 8080/Z80 processor core  
-│   ├── I8086/       # 8086 processor core
-│   └── Z80/         # Z80 processor core
-│
-├── core/            # macro, functional libraries and types
-│
-└── tests/           # Test suites
+├── base/inc          # Compute<>, Bus<>, Memory<>, IO_Device<>, Pacer
+├── core/             # primitive types, compiler macros, small helpers
+├── chips/
+│   ├── MOS6502/      # 6502 core + generated tables
+│   ├── I8080/        # 8080 core + generated tables
+│   ├── I8086/        # 8086 core + generated tables
+│   └── Z80/          # experimental scaffolding (optional)
+├── tools/            # CSV opcode sources and Python generators
+├── tests/            # unit, functional, conformance and codegen checks
+├── applications/     # Wozmon, EhBASIC, CP/M
+└── docs/             # architecture and internals notes
 ```
 
+The CPU cores are plain C++ classes. They do not own memory or devices; the
+host owns the `Bus`, `Memory` and `IO_Device` instances.
+
+See [`docs/cpu-internals.md`](docs/cpu-internals.md) for the shared `Step`/
+`Run` contract, bus model, interrupt handling, code generation and test
+architecture.
+
 ## Example Usage
+
 ```cpp
-// Sample code demonstrating ReSim integration
+#include <cstdio>
+
 #include "MOS6502.h"
 
+Memory<WORD> ram(64 * 1024);
+Bus<WORD> bus;
 MOS6502 cpu;
-Memory<WORD> ram(64 * 1024);        // create 64KB RAM
-Bus<WORD> bus{};
 
-// Prepare infrastructure
-ram.Reset();                        // clear ram
-cpu.Reset();                        // reset CPU to its default state
-bus.Attach(&ram, 0x0000, 0xFFFF);   // attach ram to bus and map ram to address space
-cpu.SetBusInstance(&bus);           // set cpu bus instance
+ram.Reset();                        // fill with 0xFF
+bus.Attach(&ram, 0x0000, 0xFFFF);   // map RAM over the whole address space
+cpu.SetBusInstance(&bus);           // attach the memory bus
 
-// Load and execute program
-cpu.LoadROM("program.bin", ram);    // load binary into ram
-U32 cycles = cpu.Run();             // let CPU go
+cpu.LoadROM("program.bin", ram);    // load binary; LoadROM() calls Reset()
+const U32 cycles = cpu.RunUnpaced(); // run until a stop sentinel
 
-// Inspect results
-printf("Program completed in %u cycles\n", cycles);
-printf("Final state: A=0x%02X, PC=0x%04X\n", cpu.A, cpu.PC);
+std::printf("Completed in %u cycles\n", cycles);
+std::printf("A=0x%02X PC=0x%04X\n", cpu.A, cpu.PC);
 ```
 
 `Run()` throttles the CPU to its default clock (1 MHz for MOS6502, 2 MHz for
 I8080, 5 MHz for I8086). Use `SetClockHz()` to override it, or `RunUnpaced()`
 to run as fast as possible in tests and fast-forward scenarios.
 
+Direct single-stepping uses `Step()`:
+
+```cpp
+cpu.Reset();
+cpu.PC = 0x0200;
+const StepResult result = cpu.Step();
+```
+
+A missing memory bus is reported as `StepResult::Trap`; `Run()` returns 0 in
+that case. The optional 8080/8086 I/O bus is not required — an absent I/O bus
+behaves as an open bus.
+
 ## Demos and I/O Support
-You can find examples in `applications`. It contains EhBasic 2.22 and Wozmon programs that are located in `applications/MOS6502`.
-Both have assembled binaries and sources.
-Refer to them as examples for implementing TTY/Keyboard in your own integration. Or you can just have fun using Basic in emulator.
-Each application contains it's own readme with additional details and usage information.
 
-> For now only Memory Mapped I/O is implemented. Direct port I/O planned for future.
+`applications/` contains runnable examples:
+
+- **EhBASIC 2.22** (`MOS6502`) — `6502-eh-basic`
+- **Wozmon** (`MOS6502`) — `6502-wozmon`
+- **CP/M 2.2** (`I8080`) — `8080-cpm`
 
 ```bash
-mkdir build
-cd build
-cmake ..
-make 6502-basic
-```
-After building and launching `build/applications/MOS6502/basic/6502-basic` you will get EhBasic initial prompt `"6502 EhBASIC [C]old/[W]arm ?"`.
-You can learn EhBasic [here](http://retro.hansotten.nl/6502-sbc/lee-davison-web-site/enhanced-6502-basic/ehbasic-language-reference/). 
+cmake --build build --target 6502-eh-basic
+./build/applications/MOS6502/eh-basic/6502-eh-basic
 
-Wozmon printing memory content:
-```bash
-./6502-wozmon 
-Wozmon ready.
+cmake --build build --target 6502-wozmon
+./build/applications/MOS6502/Wozmon/6502-wozmon
 
-\
-8000.8016
-
-8000: D8 58 A0 7F 8C 12 D0 A9
-8008: A7 8D 11 D0 8D 13 D0 C9
-8010: DF F0 13 C9 9B F0 03
+cmake --build build --target 8080-cpm
+./build/applications/I8080/CP-M/8080-cpm
 ```
 
-## Principles
+I/O support:
 
-### Comprehensive Testing
-- **Unit tests** (`tests/unit`, CTest label `unit`) for pure helpers: byte/word manipulation, status flags, generated opcode tables, `Bus`/`Memory` with fake devices
-- **ISA functional tests** (CTest label `functional;isa;<cpu>`) — CPU-driven instruction conformance with cycle checks
-- **Program-level functional tests** — the `.s`/`.bin` assembly programs (CRC, memcpy, multiply)
-- **Continuous Validation**: CI testing every merge-request for regression prevention
+- **MOS6502** — memory-mapped I/O through `IO_Device`.
+- **Intel 8080** — separate 256-byte I/O bus
+  (`SetDataBusInstance(Bus<WORD>*)`) for `IN`/`OUT`.
+- **Intel 8086** — optional port device
+  (`SetDataBusInstance(IO_Device<WORD>*)`) for `IN`/`OUT`.
 
-### Developer Friendly
-- **Clean Architecture**: Consistent instruction decoding patterns
-- **Extensible Design**: Easy to add new CPU architectures
+The applications demonstrate TTY, keyboard and disk glue for their respective
+machines.
 
-### Design Philosophy
-- Accuracy First: Prioritize cycle accuracy over convenience
-- Performance Focus: Optimize for execution speed
-- Consistency: Uniform patterns across all CPU implementations
+## Testing
 
-## Roadmap & Future Plans
-### Short Term
-- Complete Intel 8086 instruction set
-- Improved documentation
+- **Unit tests** (`tests/unit`, CTest label `unit`) — helpers, status flags,
+  generated tables, `Bus`/`Memory`, codegen checks.
+- **ISA functional tests** (`tests/MOS6502`, `tests/I8080`, `tests/I8086`,
+  label `functional;isa;<cpu>`) — instruction semantics and cycle checks.
+- **External conformance**:
+  - Klaus 6502 functional test (`klaus6502`);
+  - CP/M `8080PRE` / optional long `8080EX1`
+    (`i8080-cpm-pre`, `i8080-cpm-ex1`);
+  - SingleStepTests/8086 `v2_minimal/core` (`i8086-moo-core`).
+- **Program-level tests** — the small 6502 assembly programs (CRC, memcpy,
+  multiply) in `tests/MOS6502/asm`.
 
-### Medium Term
-- Z80 implementation
-- Simple BIOS framework
-- Enhanced debugging capabilities
+Generated opcode files are checked by `mos6502-codegen-check`,
+`i8080-codegen-check` and `i8086-codegen-check`. Do not edit generated headers
+by hand.
 
-### Long Term Vision
-- Graphical debugger interface
-- Additional architectures (68000, 8051, etc.)
-- Plugin system for custom peripherals
+## Design Principles
+
+- **Accuracy first** — documented cycles, flags and interrupt behavior.
+- **Independent conformance** — external CPU test suites where available.
+- **Data-driven opcodes** — CSV is the source of truth; generators produce
+  enums, dispatch tables, metadata, documentation and test-side cycle tables.
+- **Explicit boundaries** — CPU cores do not own memory or devices.
+
+## Roadmap
+
+Short term:
+
+- Improve the internals/documentation and keep the three cores aligned.
+- Normalize 8086 `PUSHF`/`LAHF` reserved bits and add remaining flag tests.
+- Continue reducing duplicated instruction test code.
+
+Medium term:
+
+- Debugger primitives: breakpoints, watchpoints, execution controller.
+- Optional Z80 implementation (currently disabled scaffolding).
+- Save states / deterministic replay.
+
+Long term:
+
+- Graphical debugger / UI.
+- Additional architectures.
+- Host integrations beyond the console applications.
 
 ## Current Limitations
-- Debugging Tools: Basic execution tracing, no graphical debugger
-- MOS6502: documented opcodes only; IRQ/NMI are serviced at instruction boundaries rather than cycle-exactly; no RDY line or undocumented opcodes
-- Intel 8086: INT/IRET are trap stubs; there is no full interrupt controller yet
-- Z80: scaffolding only, not a usable core
 
-> Despite limitations, ReSim excels at running and testing assembly programs, making it ideal for education, prototyping, and low-level software development.
+- No graphical debugger or UI; only `Step()`/`Run()` APIs and console tools.
+- MOS6502: documented opcodes only; IRQ/NMI are serviced at instruction
+  boundaries; no RDY line or undocumented opcodes.
+- Intel 8086: prefetch queue and cycle-exact `tin_cycle` behavior are not
+  modeled; interrupt response timing is approximate; a few undefined-flag
+  details are not modeled.
+- Intel 8080: all slots are mapped, including undocumented NOPs and aliases.
+- Z80: scaffolding only; disabled unless `-DRESIM_ENABLE_Z80=ON`.
+- No snapshot/restore API; `Compute` copy/move is deleted.
+- No cycle-budget `Run()`; hosts that need execution slices should call
+  `Step()` in a loop.
+
+## Documentation
+
+- [`docs/cpu-internals.md`](docs/cpu-internals.md) — CPU/bus/codegen/test
+  architecture and the `Step`/`Run` contract.
+- `chips/<CPU>/INSTRUCTIONS_Main.MD` — generated instruction tables.
+- `tools/opcodes/README.md` — CSV columns and generator usage.
+
+## License
+
+ReSim is distributed under the GNU General Public License v3.0. See
+[`LICENSE`](LICENSE). Test ROMs and third-party conformance programs may carry
+their own licenses; see the `README.md` next to each test asset.
 
 ## Contributing
-We welcome contributions from the community! Whether you're interested in:
-- Adding new CPU architectures
-- Improving existing emulators
-- Writing tests and documentation
-- Enhancing performance
+
+Contributions are welcome: new CPU architectures, emulator improvements,
+tests, documentation and performance work. Please keep generated files in
+sync with their CSV sources and run the full CTest suite before submitting.
 
 ## Acknowledgments
-This project was originally inspired by DavePoo's 6502 Emulator but has evolved into a completely independent implementation with:
-- Novel Architecture: Custom instruction decoding and execution flow 
-- Enhanced Accuracy: Improved cycle counting and timing
-- Multi-CPU Support: Consistent framework across different architectures
-- Comprehensive Testing: Extensive test suites for validation
+
+The project was originally inspired by DavePoo's 6502 emulator and has since
+grown into an independent implementation with:
+
+- a shared execution/bus/test framework;
+- cycle and flag conformance tests for three CPUs;
+- data-driven opcode tables and generated documentation;
+- external conformance suites (Klaus, CP/M, SingleStepTests/8086).
