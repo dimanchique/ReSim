@@ -42,7 +42,7 @@ StepResult I8080::Step() {
               << PC << ": ";
 #endif
     const BYTE opCode = FetchByte();
-    if (opCode == I8080_OpCodes_Main::RET && SP == 0xFFFF)
+    if (stopPredicate != nullptr && stopPredicate(*this, opCode))
         return StepResult::Stopped;
 
     const I8080_OpHandler instruction = I8080_OpHandlers_Main[opCode];

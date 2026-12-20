@@ -8,8 +8,6 @@
 #include "I8086_Addressing.h"
 #include "I8086_Cycles.h"
 
-#define I8086_STOP_OPCODE I8086_OpCodes_Main::HLT // HLT instruction is pretty OK to use as a STOP opcode
-
 // The 8086 drives a 20-bit physical address bus. A segment:offset pair maps to
 //     (offset + segment * 16) mod 2^20
 // where the offset itself is 16 bits, so it wraps modulo 64 KiB before the
@@ -55,6 +53,23 @@ public:
     // FetchModRM() instead of performing a second bus read of the same byte.
     BYTE fetchedModRM = 0;
     bool modRMReady = false;
+
+    // HLT enters the halted state until an NMI, an unmasked INTR or a trap
+    // wakes the CPU. A host StopPredicate can instead stop execution before
+    // the HLT instruction is dispatched (finite-program tests use this).
+    bool halted = false;
+
+    // Program-level stop sentinel: called with the decoded opcode and the CPU
+    // after prefixes/interrupt sampling, before the instruction executes.
+    // Returning true makes Step() return Stopped without executing it.
+    using StopPredicate = bool (*)(const I8086 &, BYTE);
+    void SetStopPredicate(const StopPredicate predicate) noexcept {
+        stopPredicate = predicate;
+    }
+    [[nodiscard]] StopPredicate GetStopPredicate() const noexcept {
+        return stopPredicate;
+    }
+    [[nodiscard]] bool IsHalted() const noexcept { return halted; }
 
     // Observable interrupt/debug state. Kept per CPU instance so multiple
     // emulated CPUs and parallel tests never share trap records or counters.
@@ -507,6 +522,7 @@ public:
 
 private:
     IO_Device<WORD> *portDevice = nullptr;
+    StopPredicate stopPredicate = nullptr;
 };
 
 template<typename T>

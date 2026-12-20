@@ -10,7 +10,8 @@ enum class StepResult : BYTE {
     Ok,             /**< Instruction executed normally. */
     InvalidOpcode,  /**< Opcode is not implemented for this CPU. */
     Trap,           /**< Host-requested trap; no instruction was executed. */
-    Stopped,        /**< Program stop sentinel (RTS/RET/HLT) was reached. */
+    Stopped,        /**< Program stop predicate matched the fetched opcode. */
+    Halted,         /**< CPU is waiting for an interrupt; no instruction executed. */
 };
 
 [[nodiscard]] constexpr bool IsOk(const StepResult result) noexcept {
@@ -23,6 +24,7 @@ enum class StepResult : BYTE {
         case StepResult::InvalidOpcode: return "InvalidOpcode";
         case StepResult::Trap: return "Trap";
         case StepResult::Stopped: return "Stopped";
+        case StepResult::Halted: return "Halted";
     }
     return "Unknown";
 }

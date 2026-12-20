@@ -74,7 +74,7 @@ TEST_F(I8086_ST_CL_CM_Fixture, CM_CanComplementCarry_2) {
 
 TEST_F(I8086_ST_CL_CM_Fixture, HLT_StopsRunWithoutCycleUnderflow) {
     mem[effectiveAddress++] = NOP;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     const U32 cycles = cpu.RunUnpaced();
     EXPECT_LT(cycles, 64u);
@@ -103,10 +103,62 @@ TEST_F(I8086_ST_CL_CM_Fixture, ResetClearsStopRequest) {
     cpu.CS = 0x1000;
     cpu.PC = 0x1000;
     mem[effectiveAddress++] = NOP;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     const U32 cycles = cpu.RunUnpaced();
     EXPECT_LT(cycles, 64u);
     EXPECT_GT(cycles, 0u);
     EXPECT_EQ(cpu.PC, 0x1002);
+}
+
+TEST_F(I8086_ST_CL_CM_Fixture, HltWithoutPredicateWaitsForInterrupt) {
+    cpu.SetStopPredicate(nullptr);
+    mem[effectiveAddress++] = NOP;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, 0x1001);
+
+    const U32 beforeHlt = cpu.cycles;
+    ASSERT_EQ(cpu.Step(), StepResult::Ok) << "HLT itself executes and retires";
+    EXPECT_TRUE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, 0x1002);
+    EXPECT_EQ(cpu.cycles - beforeHlt, 2u);
+
+    const U32 beforeWait = cpu.cycles;
+    EXPECT_EQ(cpu.Step(), StepResult::Halted);
+    EXPECT_TRUE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, 0x1002);
+    EXPECT_EQ(cpu.cycles, beforeWait) << "waiting consumes no cycles";
+}
+
+TEST_F(I8086_ST_CL_CM_Fixture, StopPredicateSurvivesResetAndSeesCpuState) {
+    cpu.SetStopPredicate([](const I8086 &state, const BYTE opCode) {
+        return opCode == I8086_OpCodes_Main::NOP && state.AX == 0x1234;
+    });
+    cpu.Reset();
+    cpu.CS = 0x1000;
+    cpu.PC = 0x1000;
+    mem[EFFECTIVE_ADDRESS(0x1000, 0x1000)] = I8086_OpCodes_Main::NOP;
+    cpu.AX = 0x1234;
+
+    EXPECT_EQ(cpu.Step(), StepResult::Stopped);
+    EXPECT_EQ(cpu.PC, 0x1001);
+    EXPECT_TRUE(cpu.IsHalted() == false);
+}
+
+TEST_F(I8086_ST_CL_CM_Fixture, ResetClearsHaltedState) {
+    cpu.SetStopPredicate(nullptr);
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    ASSERT_TRUE(cpu.IsHalted());
+
+    cpu.Reset();
+    EXPECT_FALSE(cpu.IsHalted());
+
+    cpu.CS = 0x1000;
+    cpu.PC = 0x1000;
+    mem[EFFECTIVE_ADDRESS(0x1000, 0x1000)] = I8086_OpCodes_Main::NOP;
+    EXPECT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, 0x1001);
 }

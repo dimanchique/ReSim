@@ -43,6 +43,17 @@ public:
     /** @brief I/O bus currently attached to the CPU. */
     [[nodiscard]] Bus<WORD>* GetDataBusInstance() const { return ioBus; }
 
+    // Program-level stop sentinel: called with the fetched opcode before it is
+    // dispatched. Returning true makes Step() return Stopped without executing
+    // the instruction (the fetch/PC behaviour matches the old RET sentinel).
+    using StopPredicate = bool (*)(const I8080 &, BYTE);
+    void SetStopPredicate(const StopPredicate predicate) noexcept {
+        stopPredicate = predicate;
+    }
+    [[nodiscard]] StopPredicate GetStopPredicate() const noexcept {
+        return stopPredicate;
+    }
+
     void Reset() noexcept override;
 
     U32 RunImpl(RunMode mode) override;
@@ -240,4 +251,5 @@ private:
     bool eiDelay = false;
     bool intLine = false;
     BYTE intVector = 7;
+    StopPredicate stopPredicate = nullptr;
 };

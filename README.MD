@@ -83,6 +83,7 @@ architecture.
 #include <cstdio>
 
 #include "MOS6502.h"
+#include "MOS6502_OpCodes_Main.h"
 
 Memory<WORD> ram(64 * 1024);
 Bus<WORD> bus;
@@ -93,7 +94,11 @@ bus.Attach(&ram, 0x0000, 0xFFFF);   // map RAM over the whole address space
 cpu.SetBusInstance(&bus);           // attach the memory bus
 
 cpu.LoadROM("program.bin", ram);    // load binary; LoadROM() calls Reset()
-const U32 cycles = cpu.RunUnpaced(); // run until a stop sentinel
+// Optional: finite-program stop predicate (default: run real instructions).
+cpu.SetStopPredicate([](const MOS6502 &state, BYTE opcode) {
+    return opcode == MOS6502_OpCodes_Main::RTS_IMPL && state.SP == 0xFF;
+});
+const U32 cycles = cpu.RunUnpaced(); // run until stopped / halted / error
 
 std::printf("Completed in %u cycles\n", cycles);
 std::printf("A=0x%02X PC=0x%04X\n", cpu.A, cpu.PC);

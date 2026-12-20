@@ -116,7 +116,7 @@ TEST_F(I8086_NOT_NEG_Fixture, TEST_Ex_Ib_DoesNotWriteBack) {
     mem[effectiveAddress++] = GRP3a_Eb;
     mem[effectiveAddress++] = 0xC0; // reg=/0 TEST, rm=AL
     mem[effectiveAddress++] = 0xF0;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.AL = 0x0A;
     cpu.Status.C(0);

@@ -25,7 +25,7 @@ TEST_F(I8086_LOAD_Fixture, LOAD_Gv_M) {
     mem[effectiveAddress++] = modReg.MakeModByte();
     mem[effectiveAddress++] = 0x62;
     mem[effectiveAddress++] = 0x0F;
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -57,7 +57,7 @@ TEST_F(I8086_LOAD_Fixture, LES_Gv_Mp) {
     mem[effectiveAddress++] = modReg.MakeModByte();
     mem[effectiveAddress++] = 0x62;
     mem[effectiveAddress++] = 0x0F;
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     // Far pointer stored at DS:[BX+SI+0x0F62] == 0x2939E
     const DWORD farPointerAddress = EFFECTIVE_ADDRESS(0x0400 + 0x003C + 0x0F62, cpu.DS);
@@ -95,7 +95,7 @@ TEST_F(I8086_LOAD_Fixture, LDS_Gv_Mp) {
     mem[effectiveAddress++] = modReg.MakeModByte();
     mem[effectiveAddress++] = 0x62;
     mem[effectiveAddress++] = 0x0F;
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     // Far pointer stored at DS:[BX+SI+0x0F62] == 0x2939E
     const DWORD farPointerAddress = EFFECTIVE_ADDRESS(0x0400 + 0x003C + 0x0F62, cpu.DS);
@@ -131,7 +131,7 @@ TEST_F(I8086_LOAD_Fixture, LEA_Gv_M_BPSI_UsesSS) {
     mem[effectiveAddress++] = modReg.MakeModByte();
     mem[effectiveAddress++] = 0x00;
     mem[effectiveAddress++] = 0x01;
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -161,7 +161,7 @@ TEST_F(I8086_LOAD_Fixture, LES_Gv_Mp_SegmentOverride) {
     mem[effectiveAddress++] = ES;
     mem[effectiveAddress++] = LES_Gv_Mp;
     mem[effectiveAddress++] = modReg.MakeModByte();
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 

@@ -13,7 +13,7 @@ TEST_F(I8086_Prefix_Fixture, MOV_BX_AX_NoPrefix) {
 
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -35,7 +35,7 @@ TEST_F(I8086_Prefix_Fixture, ES_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = ES;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -56,7 +56,7 @@ TEST_F(I8086_Prefix_Fixture, CS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = CS;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -73,7 +73,7 @@ TEST_F(I8086_Prefix_Fixture, SS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = SS;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -89,7 +89,7 @@ TEST_F(I8086_Prefix_Fixture, DS_SegmentOverride_MOV_BX_AX) {
     mem[effectiveAddress++] = DS;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -108,7 +108,7 @@ TEST_F(I8086_Prefix_Fixture, LastPrefixWins) {
     mem[effectiveAddress++] = DS;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x07;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -130,7 +130,7 @@ TEST_F(I8086_Prefix_Fixture, SegmentOverrideRevertsAfterOneInstruction) {
     // Next MOV [BX], CX without prefix → should use DS
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x0F;         // MOV [BX], CX
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -162,7 +162,7 @@ TEST_F(I8086_Prefix_Fixture, MOV_BPSI_AX_UsesSSByDefault) {
     // MOV [BP+SI], AX
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x02; // mod=00, reg=AX, rm=[BP+SI]
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -185,7 +185,7 @@ TEST_F(I8086_Prefix_Fixture, MOV_BPDI_AX_UsesSSByDefault) {
     // MOV [BP+DI], AX
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x03; // mod=00, reg=AX, rm=[BP+DI]
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -210,7 +210,7 @@ TEST_F(I8086_Prefix_Fixture, ES_Override_BeatsSSForBPSI) {
     mem[effectiveAddress++] = ES;
     mem[effectiveAddress++] = 0x89;
     mem[effectiveAddress++] = 0x02;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 

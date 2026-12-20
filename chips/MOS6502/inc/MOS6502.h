@@ -52,7 +52,8 @@ public:
     /**
      * @brief Execute one instruction or service a pending interrupt.
      * @return Ok on success, InvalidOpcode for an unimplemented opcode,
-     * Trap for a host-requested trap, or Stopped for the RTS sentinel.
+     * Trap for a host-requested trap, or Stopped when the installed
+     * stop predicate matches the fetched opcode.
      */
     StepResult Step() override;
 
@@ -79,6 +80,17 @@ public:
 
     using InvalidOpcodeHandler = void (*)(MOS6502 &, BYTE);
     using TrapHandler = void (*)(MOS6502 &);
+    // Program-level stop sentinel: called with the fetched opcode before it is
+    // dispatched. Returning true makes Step() return Stopped without executing
+    // the instruction (the fetch/PC behaviour matches the old RTS sentinel).
+    using StopPredicate = bool (*)(const MOS6502 &, BYTE);
+
+    void SetStopPredicate(const StopPredicate predicate) noexcept {
+        stopPredicate = predicate;
+    }
+    [[nodiscard]] StopPredicate GetStopPredicate() const noexcept {
+        return stopPredicate;
+    }
 
     /** @name Host error hooks
      *  Called from the cold path only when an invalid opcode is decoded or a
@@ -488,5 +500,6 @@ private:
 
     InvalidOpcodeHandler invalidOpcodeHandler = nullptr;
     TrapHandler trapHandler = nullptr;
+    StopPredicate stopPredicate = nullptr;
     bool trapRequested = false;
 };

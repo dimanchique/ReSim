@@ -68,8 +68,8 @@ protected:
 
         mem[effectiveAddress++] = opcode;
         mem[effectiveAddress++] = 0x10; // +16 displacement
-        mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress + 0x10] = I8086_OpCodes_Main::HLT;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
 
         // when:
@@ -90,8 +90,8 @@ protected:
 
         mem[effectiveAddress++] = opcode;
         mem[effectiveAddress++] = 0x10;  // +16 displacement
-        mem[effectiveAddress + 0x10] = I8086_STOP_OPCODE;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress + 0x10] = I8086_OpCodes_Main::HLT;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         cyclesPassed = cpu.RunUnpaced();
         EXPECT_EQ(cpu.PC, initialPC + (taken ? 0x13 : 0x03));
@@ -153,10 +153,10 @@ TEST_F(I8086_JMP_Fixture, JumpBackwards) {
     // given:
     const DWORD initialPC = cpu.PC;
     cpu.Status.Z(true);
-    mem[effectiveAddress - 1] = I8086_STOP_OPCODE;
+    mem[effectiveAddress - 1] = I8086_OpCodes_Main::HLT;
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFD; // -3 displacement
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -170,10 +170,10 @@ TEST_F(I8086_JMP_Fixture, JumpBackwardsNotTaken) {
     // given:
     const DWORD initialPC = cpu.PC;
     cpu.Status.Z(false);
-    mem[effectiveAddress - 1] = I8086_STOP_OPCODE;
+    mem[effectiveAddress - 1] = I8086_OpCodes_Main::HLT;
     mem[effectiveAddress++] = JZ_Jb;
     mem[effectiveAddress++] = 0xFC; // -4 displacement
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -191,7 +191,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Ap) {
     mem[0x11002] = 0x01; // New PC = 0x0100
     mem[0x11003] = 0x00;
     mem[0x11004] = 0x20; // New CS = 0x2000
-    mem[0x20100] = I8086_STOP_OPCODE;
+    mem[0x20100] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -207,7 +207,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb) {
 
     mem[0x11000] = JMP_Jb;
     mem[0x11001] = 0x50; // PC offset = +0x0050
-    mem[0x11052] = I8086_STOP_OPCODE;
+    mem[0x11052] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -224,7 +224,7 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv) {
     mem[0x11000] = JMP_Jv;
     mem[0x11001] = 0x00;
     mem[0x11002] = 0x01; // PC offset = +0x0100
-    mem[0x11103] = I8086_STOP_OPCODE;
+    mem[0x11103] = I8086_OpCodes_Main::HLT;
 
     // when:
     cyclesPassed = cpu.RunUnpaced();
@@ -251,7 +251,7 @@ TEST_F(I8086_JMP_Fixture, JMP_GRP5_MP_FarIndirect_Address) {
     mem[0x23002] = 0x00;
     mem[0x23003] = 0x20; // New CS = 0x2000
 
-    mem[EFFECTIVE_ADDRESS(0x5678, 0x2000)] = I8086_STOP_OPCODE;
+    mem[EFFECTIVE_ADDRESS(0x5678, 0x2000)] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 
@@ -265,9 +265,9 @@ TEST_F(I8086_JMP_Fixture, JMP_Jb_Backwards) {
 
     mem[effectiveAddress++] = JMP_Jb;
     mem[effectiveAddress++] = 0xFC; // -4
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
-    mem[EFFECTIVE_ADDRESS(0x0FFE, cpu.CS)] = I8086_STOP_OPCODE;
+    mem[EFFECTIVE_ADDRESS(0x0FFE, cpu.CS)] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x0FFF);
@@ -279,9 +279,9 @@ TEST_F(I8086_JMP_Fixture, JMP_Jv_Backwards) {
     mem[effectiveAddress++] = JMP_Jv;
     mem[effectiveAddress++] = 0x00;
     mem[effectiveAddress++] = 0xFF; // -256
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
-    mem[EFFECTIVE_ADDRESS(0x0F03, cpu.CS)] = I8086_STOP_OPCODE;
+    mem[EFFECTIVE_ADDRESS(0x0F03, cpu.CS)] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
     EXPECT_EQ(cpu.PC, 0x0F04);

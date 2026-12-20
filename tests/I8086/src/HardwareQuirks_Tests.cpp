@@ -2,6 +2,7 @@
 #include <initializer_list>
 
 #include "I8086.h"
+#include "I8086_TestHelpers.h"
 #include "bus.h"
 #include "memory.h"
 
@@ -21,6 +22,7 @@ protected:
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
+        cpu.SetStopPredicate(&I8086_StopAtHlt);
         bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         cpu.CS = CODE_SEG;

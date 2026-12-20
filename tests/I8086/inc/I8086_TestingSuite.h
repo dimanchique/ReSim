@@ -4,6 +4,7 @@
 #include "I8086_OpCodes_Main.h"
 #include "ModRegConstructor.h"
 #include "I8086.h"
+#include "I8086_TestHelpers.h"
 #include "I8086_CycleReference.h"
 
 class I8086_TestFixture : public testing::Test {
@@ -19,6 +20,7 @@ public:
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
+        cpu.SetStopPredicate(&I8086_StopAtHlt);
         bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         cpu.PC = 0x1000;

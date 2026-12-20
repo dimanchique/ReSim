@@ -39,7 +39,7 @@ StepResult MOS6502::Step() {
         return StepResult::Ok;
 
     const BYTE opCode = FetchByte();
-    if (opCode == MOS6502_OpCodes_Main::RTS_IMPL && SP == 0xFF)
+    if (stopPredicate != nullptr && stopPredicate(*this, opCode))
         return StepResult::Stopped;
 
     const MOS6502_OpHandler instruction = MOS6502_OpHandlers_Main[opCode];

@@ -224,7 +224,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSB) {
 
     for (BYTE i = 0; i < dataSize; i++)
         mem[effectiveAddress++] = MOVSB;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -252,7 +252,7 @@ TEST_F(I8086_MOV_IMPL_Fixture, MOVSW) {
 
     for (BYTE i = 0; i < dataSize; i++)
         mem[effectiveAddress++] = MOVSW;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -307,7 +307,7 @@ TEST_F(I8086_MOV_Fixture, MOV_DoesNotModifyFlags) {
 
     mem[effectiveAddress++] = MOV_Ev_Gv;
     mem[effectiveAddress++] = 0xC0;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -323,7 +323,7 @@ TEST_F(I8086_MOV_Fixture, MOV_Immediate_DoesNotModifyFlags) {
     mem[effectiveAddress++] = 0xC0;
     mem[effectiveAddress++] = 0x34;
     mem[effectiveAddress++] = 0x12;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -346,7 +346,7 @@ TEST_F(I8086_MOV_Fixture, MOV_BPSI_UsesSSByDefault) {
 
     mem[effectiveAddress++] = MOV_Ev_Gv;
     mem[effectiveAddress++] = 0x02; // mod=00, reg=AX, rm=[BP+SI]
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cpu.RunUnpaced();
 
@@ -361,8 +361,8 @@ TEST_F(I8086_MOV_Fixture, MOV_Sw_Ew_CanWriteCS) {
 
     mem[effectiveAddress++] = MOV_Sw_Ew;
     mem[effectiveAddress++] = 0xC8; // mod=11, reg=CS (1), rm=AX (0)
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
-    mem[EFFECTIVE_ADDRESS(0x1002, 0xBEEF)] = I8086_STOP_OPCODE; // safety net
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
+    mem[EFFECTIVE_ADDRESS(0x1002, 0xBEEF)] = I8086_OpCodes_Main::HLT; // safety net
 
     cpu.RunUnpaced();
 

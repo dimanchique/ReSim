@@ -43,19 +43,25 @@ explicit snapshot/restore layer.
 
 | Result | Meaning |
 |---|---|
-| `Ok` | One instruction (or one serviced interrupt) completed. |
+| `Ok` | One instruction, one REP iteration, or one serviced interrupt completed. |
 | `InvalidOpcode` | The opcode was fetched but not implemented. |
 | `Trap` | A host breakpoint or a missing memory bus; no instruction executed. |
-| `Stopped` | The chip-specific stop sentinel was reached. |
+| `Stopped` | The installed stop predicate matched the fetched opcode. |
+| `Halted` | HLT wait state: no instruction executed and no interrupt woke the CPU. |
 
 `Run()` returns the number of cycles consumed by that call. A missing memory
 bus is handled as a host wiring error: `Step()` returns `Trap` and `Run()`
 returns 0. The optional I/O bus/device of the 8080/8086 is *not* required; its
 absence is defined as open-bus behavior (`0xFF` reads, ignored writes).
 
-Stop sentinels are deliberately simple test conventions:
+Stop sentinels are opt-in through a captureless predicate installed with
+`SetStopPredicate()`. The predicate receives `(const CPU&, BYTE opcode)` after
+the opcode is fetched and before it executes; returning true makes `Step()`
+return `Stopped`. With no predicate installed, every instruction has its real
+hardware behaviour (notably 8086 `HLT` waits for an interrupt). Finite-program
+test fixtures install their historical sentinels:
 
-| CPU | Sentinel |
+| CPU | Test fixture predicate |
 |---|---|
 | MOS6502 | `RTS` with `SP == 0xFF` |
 | I8080 | `RET` with `SP == 0xFFFF` |
@@ -101,6 +107,10 @@ All cores sample interrupts at instruction boundaries.
 - `RequestInterrupt(vector)` / `RequestNmi()` / `ClearInterruptRequests()`.
 - `INTR` is level-sensitive and masked by `IF`; `NMI` uses vector 2.
 - `TF`, `STI`/`POPF` delay and `POP sreg`/`MOV sreg` inhibition are modeled.
+- `HLT` enters a wait state (`IsHalted()`, `Step()` returns `Halted` with zero
+  cycles). NMI always wakes it; INTR wakes it only when `IF=1`; the waking
+  `Step()` services the interrupt with PC pointing after `HLT`. A fixture stop
+  predicate can intercept `HLT` before it executes instead.
 - `lastTrapVector`, `trapOccurred` and `escCount` are per-instance observability
   fields, not global state.
 
@@ -125,8 +135,8 @@ All cores sample interrupts at instruction boundaries.
   I/O bus.
 - No invalid opcodes: all 256 slots are mapped, including undocumented NOPs and
   aliases.
-- `RunImpl()` refunds the three-cycle fetch and rewinds `PC` when a sentinel or
-  invalid opcode stops execution.
+- `RunImpl()` refunds the three-cycle fetch and rewinds `PC` when a stop
+  predicate or invalid opcode stops execution.
 
 ### I8086
 
@@ -136,9 +146,15 @@ All cores sample interrupts at instruction boundaries.
   decoded in `Step()`.
 - `Step()` fetches the ModR/M byte once and caches it; handlers consume it via
   `FetchModRM()`.
-- Prefixes, REP/REPNE loops, ModR/M/group timing and documented 8086 cycle
-  tables are modeled. The prefetch queue and cycle-exact `tin_cycle` behavior
-  are not.
+- Prefixes, REP/REPNE/REPE loops, ModR/M/group timing and documented 8086
+  cycle tables are modeled. The prefetch queue and cycle-exact `tin_cycle`
+  behavior are not.
+- A REP-prefixed string instruction executes one iteration per `Step()`. While
+  repetitions remain, `PC` stays at the instruction start so pending
+  interrupts are sampled normally at the next `Step()` boundary; `IRET`
+  resumes the REP with updated `CX/SI/DI`. The one-time prefix + constant
+  cycle cost is charged on the completing iteration, keeping the total equal
+  to the documented `9 + N*CX` formula.
 - `PUSHF`/`POPF`/`LAHF`/`SAHF`/`IRET` expose normalized FLAGS: bit 1 and
   bits 12-15 are forced to one, while bits 3 and 5 read zero (matching the
   8086 and the SingleStepTests corpus).
@@ -206,8 +222,9 @@ cmake -S . -B build -DRESIM_BUILD_TESTING=ON -DRESIM_ENABLE_LONG_TESTS=ON
 4. Add a chip-level test fixture and at least one external conformance suite.
 5. Wire the CMake target, generator invocation and codegen check.
 6. Keep the `Step()`/`Run()` contract consistent with the existing cores:
-   `Step()` executes one instruction, missing memory bus is `Trap`, and
-   `Run()` returns cycles for the current call.
+   `Step()` executes one instruction (or one REP iteration / serviced
+   interrupt), missing memory bus is `Trap`, stop sentinels are opt-in
+   predicates, and `Run()` returns cycles for the current call.
 
 ## Known limitations
 

@@ -11,7 +11,7 @@ TEST_F(I8086_XLAT_Fixture, XLAT) {
     cpu.AL = 0x0F;
 
     mem[effectiveAddress++] = XLAT;
-    mem[effectiveAddress++] = I8086_STOP_OPCODE;
+    mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
     mem[0xF004F] = 0xDD;
 
@@ -34,7 +34,7 @@ TEST_F(I8086_XLAT_Fixture, XLAT_SegmentOverride) {
 
     mem[effectiveAddress++] = ES;
     mem[effectiveAddress++] = XLAT;
-    mem[effectiveAddress] = I8086_STOP_OPCODE;
+    mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
     cyclesPassed = cpu.RunUnpaced();
 

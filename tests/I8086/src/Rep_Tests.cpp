@@ -2,12 +2,14 @@
 #include <initializer_list>
 
 #include "I8086.h"
+#include "I8086_TestHelpers.h"
 #include "bus.h"
 #include "memory.h"
 
 // REP/REPE/REPNE tests use the same raw-opcode fixture as Integration_Tests.cpp.
-// The whole repeat runs inside one Step()/Run() of the prefixed string op, so
-// CX and the index registers can be inspected once the HLT is reached.
+// A REP instruction executes one iteration per Step(); Run() keeps stepping
+// until HLT. While iterations remain, PC stays at the instruction start so an
+// interrupt can be taken between iterations and IRET resumes the REP.
 class I8086_RepFixture : public testing::Test {
 protected:
     Memory<DWORD> mem{1024 * 1024};
@@ -32,6 +34,7 @@ protected:
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
+        cpu.SetStopPredicate(&I8086_StopAtHlt);
         bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         prepare();
@@ -196,4 +199,92 @@ TEST_F(I8086_RepFixture, LOCK_Prefix_MOVSB_RunsOnceAndLeavesCXAlone) {
     EXPECT_EQ(cpu.SI, 0x0201u);
     EXPECT_EQ(cpu.DI, 0x0401u);
     EXPECT_EQ(cpu.CX, 3u) << "LOCK is not a repeat prefix";
+}
+
+TEST_F(I8086_RepFixture, REP_MOVSB_ExecutesOneIterationPerStep) {
+    load({0xF3, 0xA4, 0xF4});  // REP MOVSB ; HLT
+    mem.Write(0x0200, 0x11);
+    mem.Write(0x0201, 0x22);
+    mem.Write(0x0202, 0x33);
+    cpu.SI = 0x0200;
+    cpu.DI = 0x0400;
+    cpu.CX = 3;
+    cpu.Status.D(0);
+    cpu.cycles = 0;
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, CODE_OFFSET) << "PC stays on the REP until it completes";
+    EXPECT_EQ(cpu.CX, 2u);
+    EXPECT_EQ(cpu.SI, 0x0201u);
+    EXPECT_EQ(cpu.DI, 0x0401u);
+    EXPECT_EQ(cpu.cycles, static_cast<U32>(I8086Cycles::RepeatPerIteration[0xA4]));
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, CODE_OFFSET);
+    EXPECT_EQ(cpu.CX, 1u);
+    EXPECT_EQ(cpu.SI, 0x0202u);
+    EXPECT_EQ(cpu.DI, 0x0402u);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, CODE_OFFSET + 2) << "the final iteration advances past REP";
+    EXPECT_EQ(cpu.CX, 0u);
+    EXPECT_EQ(cpu.SI, 0x0203u);
+    EXPECT_EQ(cpu.DI, 0x0403u);
+    EXPECT_EQ(cpu.cycles, static_cast<U32>(I8086Cycles::PrefixCycles +
+                                           I8086Cycles::RepeatConstant[0xA4] +
+                                           I8086Cycles::RepeatPerIteration[0xA4] * 3u));
+
+    EXPECT_EQ(mem.Read(0x0400), 0x11);
+    EXPECT_EQ(mem.Read(0x0401), 0x22);
+    EXPECT_EQ(mem.Read(0x0402), 0x33);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Stopped);
+    EXPECT_EQ(cpu.PC, CODE_OFFSET + 3);
+}
+
+TEST_F(I8086_RepFixture, REP_MOVSB_CanBeInterruptedBetweenIterations) {
+    load({0xF3, 0xA4, 0xF4});  // REP MOVSB ; HLT
+    mem.Write(0x0200, 0x11);
+    mem.Write(0x0201, 0x22);
+    const WORD vectorAddress = 0x08 * 4;
+    mem.Write(vectorAddress, 0x00);
+    mem.Write(vectorAddress + 1, 0x02);   // handler IP = 0x0200
+    mem.Write(vectorAddress + 2, cpu.CS & 0xFF);
+    mem.Write(vectorAddress + 3, cpu.CS >> 8);
+    mem.Write(EFFECTIVE_ADDRESS(0x0200, cpu.CS), 0xCF);  // IRET
+    cpu.SS = 0x2000;
+    cpu.SP = 0x1000;
+    cpu.SI = 0x0200;
+    cpu.DI = 0x0400;
+    cpu.CX = 2;
+    cpu.Status.D(0);
+    cpu.Status.I(1);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // first iteration
+    EXPECT_EQ(cpu.CX, 1u);
+    EXPECT_EQ(cpu.PC, CODE_OFFSET);
+
+    cpu.RequestInterrupt(0x08);
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // interrupt taken before iteration 2
+    EXPECT_EQ(cpu.PC, 0x0200);
+    EXPECT_EQ(cpu.CS, CODE_OFFSET);
+    EXPECT_EQ(cpu.lastTrapVector, 0x08);
+    EXPECT_EQ(cpu.CX, 1u) << "an interrupt must not consume a remaining iteration";
+    EXPECT_EQ(cpu.SI, 0x0201u);
+    EXPECT_EQ(cpu.DI, 0x0401u);
+    const DWORD frameIp = EFFECTIVE_ADDRESS(0x1000 - 6, cpu.SS);
+    EXPECT_EQ(cpu.Read<WORD>(frameIp), CODE_OFFSET)
+        << "the interrupt frame must return to the suspended REP";
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // IRET
+    EXPECT_EQ(cpu.PC, CODE_OFFSET);
+    EXPECT_EQ(cpu.CS, CODE_OFFSET);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // remaining iteration completes REP
+    EXPECT_EQ(cpu.PC, CODE_OFFSET + 2);
+    EXPECT_EQ(cpu.CX, 0u);
+    EXPECT_EQ(cpu.SI, 0x0202u);
+    EXPECT_EQ(cpu.DI, 0x0402u);
+    EXPECT_EQ(mem.Read(0x0400), 0x11);
+    EXPECT_EQ(mem.Read(0x0401), 0x22);
 }

@@ -2,11 +2,11 @@
 
 #include "I8086.h"
 
-// HLT ends CPU execution. DecodeInstruction() normally rejects the stop
-// opcode before dispatching, but request the stop here as well so HLT behaves
-// consistently even if it is ever routed through the regular dispatch table.
+// HLT stops instruction fetching until an NMI or unmasked INTR wakes the CPU.
+// Step() reports Halted while the CPU waits; interrupts are serviced on the
+// waking Step(), which returns Ok and leaves PC pointing after HLT.
 static void I8086_HLT(BYTE, I8086 &cpu) {
-    cpu.Stop();
+    cpu.halted = true;
 }
 
 // WAIT samples the TEST input. This core has no bus-wait/Test-pin model, so

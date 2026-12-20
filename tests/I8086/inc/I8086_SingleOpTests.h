@@ -17,7 +17,7 @@ public:
         mem[effectiveAddress++] = memValue & 0xFF;
         if (!std::is_same_v<T, BYTE>)
             mem[effectiveAddress++] = (memValue >> 8) & 0xFF;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -32,7 +32,7 @@ public:
 
         mem[effectiveAddress++] = opCode;
         mem[effectiveAddress++] = modRegConstructor.MakeModByte();
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -51,7 +51,7 @@ public:
         mem[effectiveAddress++] = memValue & 0xFF;
         if (!std::is_same_v<T, BYTE>)
             mem[effectiveAddress++] = (memValue >> 8) & 0xFF;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();

@@ -20,6 +20,9 @@ public:
         cpu.Reset();
         bus.Attach(&mem, 0x0000, 0xFFFF);
         cpu.SetBusInstance(&bus);
+        cpu.SetStopPredicate([](const MOS6502 &state, const BYTE opCode) {
+            return opCode == MOS6502_OpCodes_Main::RTS_IMPL && state.SP == 0xFF;
+        });
 
         mem[0xFFFC] = effectiveAddress & 0xFF;
         mem[0xFFFD] = (effectiveAddress >> 8) & 0xFF;

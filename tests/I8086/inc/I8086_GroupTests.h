@@ -33,7 +33,7 @@ public:
                 mem[effectiveAddress++] = (modRegConstructor.leftOp.memData.dispValue >> 8) & 0xFF;
         }
 
-        mem[effectiveAddress++] = I8086_STOP_OPCODE;
+        mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -65,7 +65,7 @@ public:
         mem[effectiveAddress++] = opCode;
         mem[effectiveAddress++] = modRegByte;
 
-        mem[effectiveAddress++] = I8086_STOP_OPCODE;
+        mem[effectiveAddress++] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();

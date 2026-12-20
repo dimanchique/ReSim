@@ -145,9 +145,23 @@ TEST_F(MOS6502_ErrorModelFixture, RunUnpacedStopsOnTrap) {
     EXPECT_EQ(ErrorRecorder::trapCount, 1);
 }
 
+TEST_F(MOS6502_ErrorModelFixture, RtsRunsNormallyWithoutStopPredicate) {
+    cpu.SetStopPredicate(nullptr);
+    cpu.PC = effectiveAddress;
+    cpu.SP = 0xFF;
+    mem[effectiveAddress] = RTS_IMPL;
+    mem[0x0200] = 0x00;
+    mem[0x0201] = 0x20;
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_EQ(cpu.PC, 0x2001u);
+    EXPECT_EQ(cpu.SP, 0x01u);
+}
+
 TEST(MOS6502ErrorModelUnit, StepResultNamesAreStable) {
     EXPECT_STREQ(StepResultToString(StepResult::Ok), "Ok");
     EXPECT_STREQ(StepResultToString(StepResult::InvalidOpcode), "InvalidOpcode");
     EXPECT_STREQ(StepResultToString(StepResult::Trap), "Trap");
     EXPECT_STREQ(StepResultToString(StepResult::Stopped), "Stopped");
+    EXPECT_STREQ(StepResultToString(StepResult::Halted), "Halted");
 }

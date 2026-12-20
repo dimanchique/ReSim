@@ -8,7 +8,7 @@ public:
         const DWORD instructionAddress = effectiveAddress;  // before any bytes are written
 
         mem[effectiveAddress++] = opCode;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();
@@ -27,7 +27,7 @@ public:
 
         mem[effectiveAddress++] = opCode;
         mem[effectiveAddress++] = immediate;
-        mem[effectiveAddress] = I8086_STOP_OPCODE;
+        mem[effectiveAddress] = I8086_OpCodes_Main::HLT;
 
         // when:
         cyclesPassed = cpu.RunUnpaced();

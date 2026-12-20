@@ -26,7 +26,9 @@ inline constexpr U16 LoopnzTakenExtra = 14;
 // Shift/rotate by CL (Table 97): 8+4*cl reg, 20+EA+4*cl mem.
 inline constexpr U16 ShiftByClPerBit = 4;
 
-// REP string: 9 + per_iteration * executed_iterations, charged once per Step.
+// REP string: 9 + per_iteration * executed_iterations. Each Step() executes
+// one iteration; the one-time constant (plus prefixes) is charged on the
+// completing slice, so the total matches the documented formula.
 // MOVS/CMPS/SCAS from Table 97 8086 column; STOS from Table 97 8086 column;
 // LODS from Intel Table 2-21 (Table 97 has no REP LODS row).
 inline constexpr U16 RepeatConstant[256] = {

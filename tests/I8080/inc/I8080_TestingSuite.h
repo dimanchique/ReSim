@@ -28,6 +28,9 @@ public:
         cpu.Reset();
         bus.Attach(&mem, 0x0000, 0xFFFF);
         cpu.SetBusInstance(&bus);
+        cpu.SetStopPredicate([](const I8080 &state, const BYTE opCode) {
+            return opCode == I8080_OpCodes_Main::RET && state.SP == 0xFFFF;
+        });
     }
 
     void CheckCyclesCount() const noexcept {

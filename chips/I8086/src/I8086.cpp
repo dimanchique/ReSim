@@ -37,12 +37,6 @@
 namespace {
 
 StepResult DecodeInstruction(const BYTE opcode, I8086 &cpu) {
-    if (opcode == I8086_STOP_OPCODE) {
-        // HLT is a deliberate stop, not an invalid opcode. Step() latches
-        // stop_requested for every non-Ok result.
-        return StepResult::Stopped;
-    }
-
     const I8086_OpSignature instruction = I8086_OpCodesList_Main[opcode];
     if (instruction == nullptr) {
         // Invalid opcodes stop the run loop as well, but are reported
@@ -66,6 +60,7 @@ void I8086::Reset() noexcept {
 
     // A previous Stop() must not leak into the next Run() after Reset().
     stop_requested = false;
+    halted = false;
 
     ResetTrapRecord();
     escCount = 0;
@@ -175,6 +170,35 @@ StepResult I8086::Step() {
     if (bus == nullptr)
         return StepResult::Trap;
 
+    // While halted the CPU does not fetch or charge cycles. NMI wakes it
+    // unconditionally, INTR only when IF is set, and a pending trap also
+    // wakes it; otherwise the host gets Halted and can advance time until a
+    // device asserts a line.
+    if (halted) {
+        if (nmiPending) {
+            nmiPending = false;
+            I8086_Interrupt(*this, 2);
+            halted = false;
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+        if (intrPending && Status.I()) {
+            intrPending = false;
+            I8086_Interrupt(*this, intrVector);
+            halted = false;
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+        if (pendingTrap) {
+            pendingTrap = false;
+            I8086_Interrupt(*this, 1);
+            halted = false;
+            AddCycles(InterruptResponseCycles);
+            return StepResult::Ok;
+        }
+        return StepResult::Halted;
+    }
+
     const WORD instructionPC = PC;
 
     // Reset segment to default (DS) before each instruction fetch.
@@ -187,7 +211,10 @@ StepResult I8086::Step() {
 
     // ---- instruction prefixes ------------------------------------------------
     // Each prefix costs 2 clocks (Intel 8086 Family User's Manual, Table 2-21).
-    // Table 97 excludes prefix bytes, so those clocks are added here.
+    // Table 97 excludes prefix bytes, so those clocks are added here. The cost
+    // is accumulated and charged only once the instruction actually executes;
+    // an interrupt taken before dispatch does not pay for fetched prefixes.
+    U32 prefixCycles = 0;
     BYTE opCode;
     do {
         opCode = Fetch<BYTE>();
@@ -197,15 +224,15 @@ StepResult I8086::Step() {
         // then we detect segment override opCode
         if (((opCode & 0b11100111) == I8086_OpCodes_Main::ES)) {
             PerformSegmentOverriding(opCode);
-            AddCycles(I8086Cycles::PrefixCycles);
+            prefixCycles += I8086Cycles::PrefixCycles;
         }
         else if (opCode == I8086_OpCodes_Main::LOCK) {
-            AddCycles(I8086Cycles::PrefixCycles);  // harmless prefix: no bus-locking model
+            prefixCycles += I8086Cycles::PrefixCycles;  // harmless prefix: no bus-locking model
         }
         else if (opCode == I8086_OpCodes_Main::REPNZ ||
                  opCode == I8086_OpCodes_Main::REPZ) {
             repeatPrefix = opCode;
-            AddCycles(I8086Cycles::PrefixCycles);
+            prefixCycles += I8086Cycles::PrefixCycles;
         }
         else break;
     } while (true);
@@ -277,6 +304,16 @@ StepResult I8086::Step() {
     if (inhibitIntrNow)
         inhibitIntr = false;
 
+    // Program-level stop sentinel (finite-program tests install one). It runs
+    // before ModRM/dispatch; the fetched opcode is not executed and no base
+    // cycles are charged, matching the old HLT sentinel contract. A match
+    // latches Stop() so a following Run() starts stopped.
+    if (stopPredicate != nullptr && stopPredicate(*this, opCode)) {
+        AddCycles(prefixCycles);
+        stop_requested = true;
+        return StepResult::Stopped;
+    }
+
     const auto finishInterruptState = [&]() {
         pendingTrap = sampledTF;
         if (IsInterruptInhibitingOpcode(opCode))
@@ -299,43 +336,51 @@ StepResult I8086::Step() {
     const bool memoryForm = hasModRM && modReg.mod != 3;
 
     // opCode is now a regular (non-prefix) instruction -> dispatch.
-    // DecodeInstruction() returns Stopped for HLT and InvalidOpcode for an
-    // unimplemented opcode: the opcode was fetched (so PC already points past
-    // it) but must not be executed again, and no base cycles are charged for a
-    // stopped instruction.
+    // InvalidOpcode fetched the opcode (so PC already points past it) but must
+    // not be executed again, and no base cycles are charged.
     //
-    // A REP prefix in front of a string opcode runs the whole repetition inside
-    // this single Step(). CX is decremented once per executed iteration; CX==0
-    // on entry means zero executions. Re-dispatching the already-fetched opcode
-    // avoids consuming phantom ModRM/immediate bytes.
+    // A REP prefix in front of a string opcode executes ONE iteration per
+    // Step(). While repetitions remain, PC is rewound to the instruction start
+    // (including any prefixes); interrupts are then sampled normally at the
+    // next Step() boundary and IRET resumes the same REP with updated CX/SI/DI.
+    // This needs no explicit "in progress" flag: the architectural state and
+    // PC describe the suspended REP exactly like a real 8086 restart.
+    //
+    // The one-time prefix + constant overhead is charged on the completing
+    // slice, so an uninterrupted REP still totals prefix + 9 + N*iterations
+    // while every intermediate slice costs exactly one iteration.
     if (repeatPrefix != 0 && IsStringOpcode(opCode)) {
         const bool conditional = IsConditionalStringOpcode(opCode);
-        U32 iterations = 0;
-        while (CX != 0) {
+        if (CX != 0) {
             const StepResult result = DecodeInstruction(opCode, *this);
             if (result != StepResult::Ok) {
+                AddCycles(prefixCycles);
                 stop_requested = true;
                 return result;
             }
             --CX;  // once per iteration, including the first
-            ++iterations;
 
-            if (conditional) {
+            bool keepGoing = CX != 0;
+            if (keepGoing && conditional) {
                 // ZF now reflects the comparison just performed. REPZ/REPE keeps
                 // going while ZF=1; REPNZ/REPNE keeps going while ZF=0.
-                const bool keepGoing = repeatPrefix == I8086_OpCodes_Main::REPZ
-                                       ? Status.Z() != 0
-                                       : Status.Z() == 0;
-                if (!keepGoing)
-                    break;
+                keepGoing = repeatPrefix == I8086_OpCodes_Main::REPZ
+                            ? Status.Z() != 0
+                            : Status.Z() == 0;
             }
+
+            if (keepGoing) {
+                PC = instructionPC;  // restart point for the next iteration
+                AddCycles(I8086Cycles::RepeatPerIteration[opCode]);
+                finishInterruptState();
+                return StepResult::Ok;
+            }
+            AddCycles(I8086Cycles::RepeatPerIteration[opCode]);
         }
-        // Charge the documented repeat formula ONCE per Step, using the number
-        // of iterations actually executed. Table 97: 9 + N*CX on the 8086
-        // (N=17 MOVS/CMPS, 15 SCAS, 10 STOS; LODS uses Intel Table 2-21's
-        // 9+13/rep). CX==0 still costs the formula's constant 9.
-        AddCycles(I8086Cycles::RepeatConstant[opCode] +
-                  I8086Cycles::RepeatPerIteration[opCode] * iterations);
+        // Completing slice: CX was zero on entry or this was the last
+        // iteration. Table 97: 9 + N*CX (N=17 MOVS/CMPS, 15 SCAS, 10 STOS;
+        // LODS uses Intel Table 2-21's 9+13/rep).
+        AddCycles(prefixCycles + I8086Cycles::RepeatConstant[opCode]);
         finishInterruptState();
         return StepResult::Ok;
     }
@@ -352,10 +397,11 @@ StepResult I8086::Step() {
 
     const StepResult result = DecodeInstruction(opCode, *this);
     if (result != StepResult::Ok) {
+        AddCycles(prefixCycles);
         stop_requested = true;
         return result;
     }
-    AddCycles(cyclesForInstruction);
+    AddCycles(prefixCycles + cyclesForInstruction);
     finishInterruptState();
     return StepResult::Ok;
 }

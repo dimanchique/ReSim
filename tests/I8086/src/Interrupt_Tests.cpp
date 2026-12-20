@@ -2,6 +2,7 @@
 #include <initializer_list>
 
 #include "I8086.h"
+#include "I8086_TestHelpers.h"
 #include "bus.h"
 #include "memory.h"
 
@@ -21,6 +22,7 @@ protected:
     void SetUp() override {
         mem.Reset();
         cpu.Reset();
+        cpu.SetStopPredicate(&I8086_StopAtHlt);
         bus.Attach(&mem, 0x0000, 0x000FFFFF);
         cpu.SetBusInstance(&bus);
         cpu.CS = CODE_SEG;
@@ -275,4 +277,92 @@ TEST_F(I8086_InterruptFixture, PopSregDelaysNmiByOneInstruction) {
     EXPECT_EQ(cpu.CS, 0x6789);
     EXPECT_EQ(cpu.SP, STACK_OFF - 4);
     EXPECT_EQ(cpu.lastTrapVector, 2);
+}
+
+// ---- HLT wait mode ---------------------------------------------------------
+// With no stop predicate installed, HLT is a real wait-for-interrupt
+// instruction: PC moves past it, Step() returns Halted while waiting, and an
+// NMI or unmasked INTR wakes the CPU by servicing its vector at the address
+// after HLT.
+
+TEST_F(I8086_InterruptFixture, StiHltCliWakesOnPendingIntrAndReturnsToCli) {
+    cpu.SetStopPredicate(nullptr);
+    load({0xFB, 0xF4, 0xFA, 0x90});  // STI ; HLT ; CLI ; NOP
+    setVector(0x08, 0x0200, CODE_SEG);
+    mem[EFFECTIVE_ADDRESS(0x0200, CODE_SEG)] = 0xCF;  // IRET
+
+    cpu.Status.I(0);
+    cpu.RequestInterrupt(0x08);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // STI: IF=1, one-instruction delay
+    EXPECT_EQ(cpu.PC, CODE_OFF + 1);
+    EXPECT_TRUE(cpu.Status.I());
+    EXPECT_FALSE(cpu.trapOccurred);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // HLT executes despite pending INTR
+    EXPECT_TRUE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, CODE_OFF + 2);
+    EXPECT_FALSE(cpu.trapOccurred);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // INTR wakes and vectors
+    EXPECT_FALSE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, 0x0200);
+    EXPECT_EQ(cpu.CS, CODE_SEG);
+    EXPECT_EQ(cpu.lastTrapVector, 0x08);
+    EXPECT_FALSE(cpu.Status.I());
+    EXPECT_EQ(stackWord(STACK_OFF - 6), CODE_OFF + 2)
+        << "IRET must resume on the instruction after HLT";
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // IRET
+    EXPECT_EQ(cpu.PC, CODE_OFF + 2);
+    EXPECT_EQ(cpu.CS, CODE_SEG);
+    EXPECT_TRUE(cpu.Status.I());
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // CLI
+    EXPECT_EQ(cpu.PC, CODE_OFF + 3);
+    EXPECT_FALSE(cpu.Status.I());
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);  // NOP
+    EXPECT_EQ(cpu.PC, CODE_OFF + 4);
+}
+
+TEST_F(I8086_InterruptFixture, HltStaysHaltedWhileIfIsClear) {
+    cpu.SetStopPredicate(nullptr);
+    load({0xF4, 0x90});  // HLT ; NOP
+    setVector(0x08, 0x0200, CODE_SEG);
+    cpu.Status.I(0);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_TRUE(cpu.IsHalted());
+
+    cpu.RequestInterrupt(0x08);
+    EXPECT_EQ(cpu.Step(), StepResult::Halted);
+    EXPECT_TRUE(cpu.IsHalted());
+    EXPECT_TRUE(cpu.intrPending);
+    EXPECT_EQ(cpu.PC, CODE_OFF + 1);
+
+    cpu.Status.I(1);
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_FALSE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, 0x0200);
+    EXPECT_EQ(cpu.lastTrapVector, 0x08);
+    EXPECT_FALSE(cpu.intrPending);
+}
+
+TEST_F(I8086_InterruptFixture, NmiWakesHaltedCpuEvenWithIfClear) {
+    cpu.SetStopPredicate(nullptr);
+    load({0xF4, 0x90});  // HLT ; NOP
+    setVector(2, 0x0088, 0x4000);
+    cpu.Status.I(0);
+
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    ASSERT_TRUE(cpu.IsHalted());
+
+    cpu.RequestNmi();
+    ASSERT_EQ(cpu.Step(), StepResult::Ok);
+    EXPECT_FALSE(cpu.IsHalted());
+    EXPECT_EQ(cpu.PC, 0x0088);
+    EXPECT_EQ(cpu.CS, 0x4000);
+    EXPECT_EQ(cpu.lastTrapVector, 2);
+    EXPECT_EQ(stackWord(STACK_OFF - 6), CODE_OFF + 1);
 }
