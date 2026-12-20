@@ -124,7 +124,7 @@ U32 MOS6502::RunImpl(const RunMode mode) {
             break;
 
         if (result != StepResult::Ok) {
-            // InvalidOpcode and the RTS sentinel both fetched one byte that
+            // InvalidOpcode and a matched stop predicate both fetched one byte that
             // was not executed. Keep the historical Run() contract: refund
             // that fetch and rewind PC so the caller sees the stopping opcode.
             if (total_cycles > 0)
